@@ -2,6 +2,7 @@
 
 > **Học phần:** CH2021 — Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)  
 > **Nhóm thực hiện:** `[Điền tên nhóm]` • **Giảng viên hướng dẫn:** `[Điền họ tên GVHD]`  
+> **Tải file cài đặt Android (R8 ~2.3 MB):** [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk)  
 > **Landing Page MVP (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
 > **Demo tương tác 4 tab trên trình duyệt:** [`prototype-preview.html`](prototype-preview.html)  
 > **Link Google Form khảo sát khách hàng:** `[Điền link Google Form khảo sát của nhóm]`
@@ -37,7 +38,7 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 | Tiêu chí | Lương Ngày (MVP) | App ghi chép truyền thống (Money Lover, MISA...) | Safe to Spend 365 / one sec |
 | :--- | :--- | :--- | :--- |
 | **Thời điểm tác động** | **Tiền kiểm ngay khi mở app bank trước lúc quét QR** | Hậu kiểm (sau khi đã chi tiền) | Chỉ hiển thị sau khi nhập hoặc chỉ tạo độ trễ thở |
-| **Thu thập giao dịch** | **Tự động đọc thông báo cục bộ đa ngân hàng VN** (`MB, VCB, BIDV, TCB, ACB, MoMo, ZaloPay`), chặn OTP | Nhập tay hoặc thu phí gói đồng bộ | Nhập tay / không hỗ trợ thông báo ngân hàng VN |
+| **Thu thập giao dịch** | **Tự động đọc thông báo cục bộ 6 ngân hàng/ví VN phổ biến** (`VCB, VietinBank iPay, BIDV, Techcombank, MB Bank, MoMo`), chặn OTP | Nhập tay hoặc thu phí gói đồng bộ | Nhập tay / không hỗ trợ thông báo ngân hàng VN |
 | **Ngữ cảnh sinh viên** | Quy đổi ra **`suất cơm cuối tháng`** (`30.000đ/suất`), nút **`[Trả hộ / Chia tiền]`** treo 24h, **`[Chỉ xem số dư]`** 10 phút | Danh mục tài chính chung chung | Không có |
 | **Tâm lý & Chi phí** | Cân bằng `00:00` nhẹ nhàng không phán xét; **bản lõi 0đ trọn đời** | Gói mở rộng `~59.000đ – 79.000đ/tháng` | Giới hạn tính năng / thu phí |
 
@@ -142,15 +143,16 @@ Theo lý thuyết Tinh gọn (Lean Startup), dự án kết hợp **2 loại hì
 - **H3 (Không phán xét):** Tự động san đều khoản vượt chi lúc `00:00` (giữ định mức ngày mới `>= 10.000đ`) giúp sinh viên tiếp tục dùng app thay vì bỏ cuộc.
 
 ### 6.2 Cấu trúc mã nguồn & Công cụ triển khai MVP
-- [`index.html`](index.html) — **Landing Page MVP** (trình bày Vấn đề → Giải pháp UVP → Bảng giá Freemium & Cổng giả Đăng ký dùng thử → Khảo sát Google Form & xuất Markdown).
-- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** trên trình duyệt (`Pin ngày`, `Lá chắn QR`, `Kiểm chứng`, `Mô hình KD`) kèm Android Home Widget mô phỏng.
-- [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`):
-  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/quảng cáo & trích xuất biến động số dư 7 ngân hàng/ví VN.
+- [`index.html`](index.html) — **Landing Page MVP** (trình bày Vấn đề → Giải pháp UVP → Phễu Thị trường & BMC → Tải APK ~2.3 MB & Cổng giả Đăng ký dùng thử → Khảo sát Google Form & xuất Markdown).
+- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** trên trình duyệt (`Pin ngày`, `Cài đặt`, `Kiểm chứng`, `Mô hình KD`) kèm Android Home Widget mô phỏng.
+- [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk) — **Bản cài đặt Android Release (R8 minify & shrink, ~2.3 MB)** cài trực tiếp lên điện thoại Android 9.0+ khi thử nghiệm thực địa.
+- [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`, Adaptive Launcher Icon):
+  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/quảng cáo & trích xuất biến động số dư 6 ngân hàng/ví VN phổ biến (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`).
   - `domain/BudgetCalculator.kt` — Tính định mức ngày, suất cơm `30.000đ`, Burn-rate, cân bằng `00:00` và quyết định vòng lặp *Build–Measure–Learn* (`Persevere / Iterate / Pivot`).
   - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), quản lý `Trả hộ 24h`, Cooldown `10 phút`, số liệu MVP & xuất báo cáo kiểm chứng.
-  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/CognitivePauseNotifier.kt` — Lắng nghe biến động & bật Heads-up Notification kèm 3 nút `[Giữ lại tiền]`, `[Trả hộ / Chia tiền]`, `[Chỉ xem số dư]`.
+  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/FloatingPauseBanner.kt`, `notification/CognitivePauseNotifier.kt` — Lắng nghe biến động & bật **Thẻ nổi mép trên (`SYSTEM_ALERT_WINDOW`)** + Heads-up Notification kèm đủ 3 nút `[Giữ lại tiền]`, `[Trả hộ / Chia tiền]`, `[Chỉ xem số dư]`.
   - `widget/FinancialBatteryWidgetProvider.kt` & `worker/MidnightRecalibrationWorker.kt` — Widget màn hình chính & lịch cân bằng `00:05`.
-  - `ui/screens/` — `OnboardingScreen.kt`, `HomeDashboardScreen.kt`, `ShieldMonitorScreen.kt`, `MvpValidationScreen.kt`, `BusinessModelScreen.kt`.
+  - `ui/screens/` — `OnboardingScreen.kt` (2 bước trực quan), `HomeDashboardScreen.kt` (`Pin ngày`), `SettingsScreen.kt` (`Cài đặt & 5 quyền`), `MvpValidationScreen.kt` (`Kiểm chứng`), `BusinessModelScreen.kt` (`Mô hình KD`).
   - `app/src/test/java/com/dmst/luongngay/BudgetAndParserTest.kt` — Bộ **8 Unit Tests** kiểm chứng logic tính toán, lọc Regex và vòng lặp MVP.
 
 ### 6.3 Hướng dẫn bật GitHub Pages & Build file `.APK`
@@ -158,10 +160,10 @@ Theo lý thuyết Tinh gọn (Lean Startup), dự án kết hợp **2 loại hì
    - Vào **Settings → Pages** trên repo GitHub `AppQuanLyTaiChinhCaNhan_DMST`.
    - Mục **Source** chọn `Deploy from a branch`, chọn nhánh `main` / thư mục `/ (root)` → **Save**.
    - Truy cập `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/` (và `/prototype-preview.html` cho bản Demo 4 tab).
-2. **Build `.APK` bằng Android Studio / Gradle:**
+2. **Build `.APK` R8 gọn nhẹ (~2.3 MB) bằng Android Studio / Gradle:**
    - Mở thư mục `SafeSpendAndroid/` bằng Android Studio (JDK 17/21, Android SDK 35).
-   - Chạy kiểm thử & build từ terminal: `.\gradlew.bat testDebugUnitTest assembleDebug`
-   - File cài đặt xuất ra tại: `SafeSpendAndroid/app/build/outputs/apk/debug/app-debug.apk`.
+   - Chạy kiểm thử & build bản Release R8 từ terminal: `.\gradlew.bat testDebugUnitTest assembleRelease`
+   - File cài đặt xuất ra tại: `SafeSpendAndroid/app/build/outputs/apk/release/app-release.apk` (đã đóng gói sẵn tại [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk)).
 
 ### 6.4 Kịch bản Demo MVP khi thuyết trình (`3–5 phút`)
 1. Mở Landing Page [`index.html`](index.html) giới thiệu giá trị cốt lõi & chuyển sang bản Demo [`prototype-preview.html`](prototype-preview.html) (hoặc App Android thật).

@@ -61,7 +61,7 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--green), var(--blue));
+      background: linear-gradient(135deg, #10b981, #047857);
       color: #fff;
       display: grid;
       place-items: center;
@@ -70,7 +70,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       font-size: 14px;
       font-weight: 600;
       color: var(--muted);
@@ -85,7 +85,7 @@
       gap: 8px;
       border: none;
       border-radius: 12px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -94,6 +94,7 @@
     .btn:hover { opacity: 0.93; transform: translateY(-1px); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
     .btn-outline { background: #fff; color: var(--dark); border: 1px solid #cbd5e1; }
     .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
 
@@ -131,9 +132,9 @@
     .hero-sub {
       font-size: 17px;
       color: #475569;
-      margin: 0 0 26px;
+      margin: 0 0 24px;
     }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
     .hero-trust {
       margin-top: 20px;
       display: flex;
@@ -163,14 +164,14 @@
     .pause-mock {
       margin-top: 14px;
       background: #f0fdf4;
-      border: 1px solid #86efac;
+      border: 1.5px solid #16a34a;
       border-radius: 16px;
       padding: 14px;
     }
 
     /* Sections */
     section { padding: 64px 0; }
-    .section-head { text-align: center; max-width: 720px; margin: 0 auto 36px; }
+    .section-head { text-align: center; max-width: 740px; margin: 0 auto 36px; }
     .section-head h2 {
       margin: 0 0 10px;
       font-size: 30px;
@@ -198,6 +199,35 @@
       font-size: 22px;
       font-weight: 800;
     }
+
+    /* Funnel & BMC */
+    .funnel-row { margin-bottom: 16px; }
+    .funnel-row:last-child { margin-bottom: 0; }
+    .funnel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .bmc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .bmc-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .bmc-box h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--blue-dark);
+    }
+    .bmc-box p { font-size: 13px; color: #334155; }
 
     /* Comparison table */
     .table-wrap {
@@ -272,7 +302,7 @@
     }
 
     @media (max-width: 880px) {
-      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero-grid, .grid-3, .grid-2, .bmc-grid { grid-template-columns: 1fr; }
       h1 { font-size: 30px; }
       .nav-links { display: none; }
     }
@@ -283,16 +313,20 @@
   <header class="navbar">
     <div class="container nav-inner">
       <a href="#top" class="brand">
-        <span class="brand-icon">🔋</span>
+        <span class="brand-icon">💳</span>
         <span>Lương Ngày <span style="font-weight:500;color:#64748b;font-size:14px;">(SafeSpend)</span></span>
       </a>
       <nav class="nav-links">
         <a href="#van-de">Thực trạng</a>
         <a href="#giai-phap">Giải pháp & UVP</a>
-        <a href="#fake-door">Bảng giá & Dùng thử</a>
+        <a href="#thi-truong">Thị trường & BMC</a>
+        <a href="#fake-door">Bảng giá & APK</a>
         <a href="#khao-sat">Khảo sát KH</a>
       </nav>
-      <a href="prototype-preview.html" class="btn btn-green btn-sm">▶ Mở Demo 4 Tab</a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="releases/LuongNgay-MVP.apk" download class="btn btn-outline btn-sm">⬇ APK (~2.3 MB)</a>
+        <a href="prototype-preview.html" class="btn btn-green btn-sm">▶ Demo 4 Tab</a>
+      </div>
     </div>
   </header>
 
@@ -304,15 +338,17 @@
         <h1>Biết ngay hôm nay còn tiêu được bao nhiêu — trước khi quét mã QR</h1>
         <p class="hero-sub">
           <strong>Lương Ngày</strong> chuyển hóa khoản trợ cấp đầu tháng của sinh viên sống tự lập thành
-          <strong>Pin tài chính theo ngày</strong>, nhắc nhẹ đúng lúc bạn mở app ngân hàng để tránh vung tay quá trán và không còn cảnh hụt tiền ăn cuối tháng.
+          <strong>Pin tài chính theo ngày</strong>, bật thẻ nổi mép trên ngay lúc mở 6 ứng dụng ngân hàng/ví phổ biến nhất để tránh vung tay quá trán và không còn cảnh hụt tiền ăn cuối tháng.
         </p>
         <div class="hero-cta">
-          <a href="prototype-preview.html" class="btn btn-green">▶ Trải nghiệm bản Demo 4 Tab</a>
-          <a href="#fake-door" class="btn btn-outline">🚀 Đăng ký dùng thử MVP</a>
+          <a href="releases/LuongNgay-MVP.apk" download class="btn btn-green">⬇ Tải APK Android (~2.3 MB)</a>
+          <a href="prototype-preview.html" class="btn btn-blue">▶ Demo tương tác 4 Tab</a>
+          <a href="#fake-door" class="btn btn-outline">🚀 Đăng ký dùng thử</a>
         </div>
         <div class="hero-trust">
-          <span>✅ 100% xử lý cục bộ (không đọc OTP)</span>
-          <span>✅ Không cần ghi chép thủ công</span>
+          <span>✅ 100% cục bộ (chặn OTP)</span>
+          <span>✅ 6 Ngân hàng/Ví VN phổ biến</span>
+          <span>✅ Thẻ nổi mép trên không che QR</span>
           <span>✅ Miễn phí 0đ cho sinh viên</span>
         </div>
       </div>
@@ -327,14 +363,14 @@
         <div style="font-size:13px;color:#475569;margin-bottom:10px;">🍚 Quy đổi: <strong>~ 3.0 suất cơm cuối tháng</strong></div>
         <div class="progress-track"><div class="progress-fill" style="width:100%;background:#16a34a;"></div></div>
         <div class="pause-mock">
-          <div style="font-size:11px;font-weight:800;color:#15803d;">🛡️ KHOẢNG DỪNG TRƯỚC KHI QUÉT QR • MB BANK</div>
+          <div style="font-size:11px;font-weight:800;color:#15803d;">💳 THẺ NỔI MÉP TRÊN • MB BANK (TỰ TẮT 8s)</div>
           <div style="font-size:13px;font-weight:700;color:#0f172a;margin:4px 0 10px;">
-            “Hôm nay bạn còn 90.000đ an toàn (~ 3.0 suất cơm). Cân nhắc trước khi quét QR nhé!”
+            “Hôm nay bạn còn 90.000đ an toàn (~ 3.0 suất cơm cuối tháng).”
           </div>
           <div style="display:flex;gap:6px;">
-            <span style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Giữ lại tiền</span>
-            <span style="flex:1;text-align:center;background:#1d4ed8;color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Trả hộ 24h</span>
-            <span style="flex:1;text-align:center;background:#fff;border:1px solid #cbd5e1;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Xem số dư</span>
+            <span style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;">Giữ lại tiền</span>
+            <span style="flex:1;text-align:center;background:#1d4ed8;color:#fff;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;">Trả hộ</span>
+            <span style="flex:1;text-align:center;background:#fff;border:1px solid #cbd5e1;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;">Xem số dư</span>
           </div>
         </div>
       </div>
@@ -377,16 +413,16 @@
       </div>
       <div class="grid-2" style="margin-bottom:32px;">
         <div class="card">
-          <h3>1. Tự động lọc biến động 100% cục bộ</h3>
-          <p>Đọc thông báo +/- VND từ MB, VCB, BIDV, Techcombank, ACB, MoMo, ZaloPay ngay trên máy; chặn tuyệt đối mã OTP, quảng cáo và tin nhắn riêng tư.</p>
+          <h3>1. Tự động lọc 6 ngân hàng/ví 100% cục bộ</h3>
+          <p>Đọc thông báo +/- VND từ <strong>Vietcombank, VietinBank iPay, BIDV SmartBanking, Techcombank, MB Bank, MoMo</strong> ngay trên máy; chặn tuyệt đối mã OTP, quảng cáo và tin nhắn riêng tư.</p>
         </div>
         <div class="card">
           <h3>2. Pin tài chính & quy đổi suất cơm</h3>
-          <p>Tách chi cố định (trọ, điện, nước), chia phần còn lại theo ngày và quy đổi thành số <strong>suất cơm cuối tháng (30.000đ/suất)</strong> trực quan ngay ngoài màn hình chính.</p>
+          <p>Onboarding 2 bước tách ngay chi cố định (trọ, điện, nước), chia phần còn lại theo ngày và quy đổi thành số <strong>suất cơm cuối tháng (30.000đ/suất)</strong> trên App & Home Widget.</p>
         </div>
         <div class="card">
-          <h3>3. Khoảng dừng nhận thức trước lúc quét QR</h3>
-          <p>Hiện thẻ nhắc ở mép trên khi mở app ngân hàng (không che camera QR) kèm 3 nút: <strong>[Giữ lại tiền]</strong>, <strong>[Trả hộ / Chia tiền]</strong> (treo 24h) và <strong>[Chỉ xem số dư]</strong>.</p>
+          <h3>3. Thẻ nổi mép trên 3 nút trước lúc quét QR</h3>
+          <p>Khi mở app ngân hàng, thẻ nổi gọn ở mép trên (không che camera QR) + Heads-up Notification kèm 3 nút: <strong>[Giữ lại tiền]</strong>, <strong>[Trả hộ / Chia tiền]</strong> (treo 24h) và <strong>[Chỉ xem số dư]</strong>.</p>
         </div>
         <div class="card">
           <h3>4. Tái cân bằng 00:00 không phán xét</h3>
@@ -413,7 +449,7 @@
             </tr>
             <tr>
               <td><strong>Tự động gom đa ngân hàng VN</strong></td>
-              <td><strong>Có (100% cục bộ, chặn OTP)</strong></td>
+              <td><strong>6 ngân hàng/ví phổ biến (100% cục bộ, chặn OTP)</strong></td>
               <td>Gói trả phí liên kết ngân hàng</td>
               <td>Nhập tay / Không tối ưu app VN</td>
             </tr>
@@ -424,8 +460,8 @@
               <td>Không có</td>
             </tr>
             <tr>
-              <td><strong>Chi phí cho sinh viên</strong></td>
-              <td><strong style="color:#16a34a;">0đ trọn đời (bản lõi)</strong></td>
+              <td><strong>Chi phí & Dung lượng</strong></td>
+              <td><strong style="color:#16a34a;">0đ trọn đời (bản lõi) • APK ~2.3 MB</strong></td>
               <td>~59.000đ – 79.000đ/tháng gói mở rộng</td>
               <td>Thu phí / Giới hạn tính năng</td>
             </tr>
@@ -435,12 +471,78 @@
     </div>
   </section>
 
-  <!-- BANG GIA & CONG GIA FAKE DOOR -->
-  <section id="fake-door">
+  <!-- THI TRUONG & BMC -->
+  <section id="thi-truong">
     <div class="container">
       <div class="section-head">
-        <h2>Mô hình Freemium & Cổng giả Đăng ký Dùng thử (Fake Door MVP)</h2>
-        <p>Đo lường mức độ quan tâm và sẵn sàng chi trả thực tế cho gói Lương Ngày Plus.</p>
+        <h2>Phân tích Thị trường (TAM – SAM – SOM) & Mô hình Kinh doanh (BMC)</h2>
+        <p>Tóm tắt trực quan định vị khách hàng mục tiêu và 9 cấu phần tạo giá trị bền vững cho dự án CH2021.</p>
+      </div>
+
+      <div class="grid-2" style="align-items:stretch;">
+        <div class="card">
+          <h3 style="margin-top:0;">📈 Phễu quy mô thị trường TAM – SAM – SOM</h3>
+          <p style="margin-bottom:16px;"><strong>Khách hàng chính:</strong> Sinh viên ĐH sống tự lập (dùng bản 0đ & nâng cấp Plus). <strong>Khách hàng thứ cấp:</strong> Phụ huynh & người mới đi làm.</p>
+
+          <div class="funnel-row">
+            <div class="funnel-head"><span>TAM (Toàn thể SV Việt Nam)</span><span style="color:#1d4ed8;">~264 tỷ đ/năm</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:100%;background:#1d4ed8;"></div></div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">~2,2 triệu SV ĐH–CĐ thanh toán số × 120.000đ/người/năm.</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-head"><span>SAM (SV xa nhà HN & TP.HCM)</span><span style="color:#16a34a;">~78 tỷ đ/năm</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:36%;background:#16a34a;"></div></div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">~650.000 SV sống xa nhà dùng Android & QR × 120.000đ/năm.</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-head"><span>SOM (Mục tiêu 1–2 năm đầu)</span><span style="color:#d97706;">25.000 SV (~99 tr+/năm)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:14%;background:#d97706;"></div></div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">25.000 SV tại các trường ĐH Hà Nội; chuyển đổi Plus 4% (~1.000 thuê bao × 99k/năm).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">🧩 4 trụ cột Business Model Canvas (9 ô)</h3>
+          <div class="bmc-grid">
+            <div class="bmc-box">
+              <h4>1. Khách hàng & Kênh</h4>
+              <p>Chính: SV sống tự lập; Thứ cấp: Phụ huynh. Kênh: APK trực tiếp, Google Play, Landing Page, CLB sinh viên & KTX.</p>
+            </div>
+            <div class="bmc-box">
+              <h4>2. Giải pháp giá trị</h4>
+              <p>Pin ngày + Suất cơm 30k, Thẻ nổi trước QR, Lọc 6 ngân hàng 100% cục bộ không OTP, Cân bằng 00:00.</p>
+            </div>
+            <div class="bmc-box">
+              <h4>3. Hạ tầng & Đối tác</h4>
+              <p>Mã nguồn Android Offline-first, Regex đa ngân hàng, CLB sinh viên & cố vấn tài chính/UX.</p>
+            </div>
+            <div class="bmc-box">
+              <h4>4. Chi phí & Doanh thu</h4>
+              <p>Server ~0đ; Doanh thu Freemium gói Plus (15k/tháng | 99k/năm) & đối tác ưu đãi SV minh bạch.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANG GIA, APK & CONG GIA FAKE DOOR -->
+  <section id="fake-door" style="background:#ffffff;border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Cài đặt MVP Android, Bảng giá Freemium & Cổng giả (Fake Door)</h2>
+        <p>Tải bản dùng thử gọn nhẹ (~2.3 MB) hoặc đăng ký gói Plus để kiểm chứng mức độ sẵn sàng chi trả.</p>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#86efac;">BẢN CÀI ĐẶT ANDROID THỰC TẾ (ĐÓNG GÓI R8)</div>
+          <h3 style="margin:4px 0;color:#fff;">Lương Ngày MVP • Android 9.0+ (~2.3 MB)</h3>
+          <p style="color:#cbd5e1;">Đầy đủ Onboarding 2 bước, Adaptive Icon, Thẻ nổi mép trên 3 nút, 4 tab CH2021 và Home Screen Widget.</p>
+        </div>
+        <a href="releases/LuongNgay-MVP.apk" download class="btn btn-green">⬇ Tải LuongNgay-MVP.apk</a>
       </div>
 
       <div class="grid-2" style="align-items:stretch;">
@@ -450,8 +552,8 @@
           <p style="margin:0;font-size:14px;color:#475569;">Đủ toàn bộ tính năng lõi để sinh viên sống tự lập không bị hụt tiền ăn cuối tháng.</p>
           <ul class="clean">
             <li>Pin tài chính theo ngày & Home Screen Widget</li>
-            <li>Tự đọc thông báo đa ngân hàng 100% cục bộ</li>
-            <li>Khoảng dừng nhận thức trước khi quét QR</li>
+            <li>Tự đọc thông báo 6 ngân hàng/ví 100% cục bộ</li>
+            <li>Thẻ nổi mép trên 3 nút trước khi quét QR</li>
             <li>Treo khoản Trả hộ / Chia tiền 24h & cân bằng 00:00</li>
           </ul>
           <div style="margin-top:auto;padding-top:12px;">
@@ -460,7 +562,10 @@
         </div>
 
         <div class="pricing-card featured">
-          <div style="font-size:12px;font-weight:800;color:#1d4ed8;">LƯƠNG NGÀY PLUS • KIỂM CHỨNG DOANH THU BMC</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:12px;font-weight:800;color:#1d4ed8;">LƯƠNG NGÀY PLUS • KIỂM CHỨNG DOANH THU BMC</span>
+            <span style="font-size:11px;font-weight:800;color:#d97706;background:#fef3c7;padding:3px 10px;border-radius:999px;">Gói năm: Tiết kiệm 45%</span>
+          </div>
           <div class="price-tag">15.000đ <span style="font-size:15px;font-weight:600;color:#64748b;">/ tháng hoặc 99.000đ / năm</span></div>
           <p style="margin:0;font-size:14px;color:#475569;">Dành cho sinh viên muốn lập quỹ mục tiêu hoặc chia sẻ sức khỏe tài chính an toàn với phụ huynh.</p>
           <ul class="clean">
@@ -476,7 +581,7 @@
         </div>
       </div>
 
-      <div class="form-box" style="margin-top:24px;">
+      <div class="form-box" style="margin-top:24px;background:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <h3 style="margin:0;font-size:19px;">Đăng ký dùng thử sớm & Ghi nhận nhu cầu gói Plus</h3>
           <span style="font-size:13px;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:6px 12px;border-radius:999px;">
@@ -489,7 +594,7 @@
             <input id="fdName" type="text" placeholder="VD: Minh Anh - SV năm 1 BKHN" />
           </div>
           <div class="field">
-            <label for="fdContact">Email hoặc SĐT nhận bản APK</label>
+            <label for="fdContact">Email hoặc SĐT nhận bản cập nhật</label>
             <input id="fdContact" type="text" placeholder="VD: email@sis.hust.edu.vn" />
           </div>
           <div class="field">
@@ -511,7 +616,7 @@
   </section>
 
   <!-- KHAO SAT & PHU LUC -->
-  <section id="khao-sat" style="background:#ffffff;border-top:1px solid var(--border);">
+  <section id="khao-sat" style="border-top:1px solid var(--border);">
     <div class="container">
       <div class="section-head">
         <h2>Khảo sát & Thu thập phản hồi khách hàng (Phụ lục CH2021)</h2>
@@ -528,12 +633,12 @@
             📝 Mở Google Form khảo sát ([Điền link Google Form khảo sát của nhóm])
           </a>
           <p style="margin-top:12px;font-size:12px;color:#64748b;">
-            Gợi ý triển khai: Thay thuộc tính <code>href</code> trong <code>index.html</code> bằng link Google Form của nhóm trước khi bật GitHub Pages.
+            Gợi ý triển khai: Thay thuộc tính <code>href</code> trong <code>index.html</code> bằng link Google Form của nhóm trước khi phát hành.
           </p>
         </div>
 
         <div class="card">
-          <h3>💬 Góp ý nhanh sau khi dùng Demo 4 Tab</h3>
+          <h3>💬 Góp ý nhanh sau khi dùng App / Demo 4 Tab</h3>
           <div class="field">
             <label for="svName">Tên / Trường / Năm học</label>
             <input id="svName" type="text" placeholder="VD: Tuấn - K70 Bách khoa" />
@@ -550,7 +655,7 @@
           </div>
           <div class="field">
             <label for="svNote">Điều bạn thích nhất hoặc muốn cải thiện</label>
-            <textarea id="svNote" rows="2" placeholder="VD: Thích quy đổi suất cơm, muốn thêm hũ tiết kiệm về quê..."></textarea>
+            <textarea id="svNote" rows="2" placeholder="VD: Thích thẻ nổi 3 nút trước QR, muốn thêm hũ tiết kiệm về quê..."></textarea>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-green btn-sm" onclick="submitSurveyFeedback()">Gửi góp ý nhanh</button>
@@ -568,7 +673,8 @@
         <strong style="color:#fff;">Lương Ngày (SafeSpend) — MVP Đổi mới Sáng tạo & Khởi nghiệp</strong><br/>
         <span>Học phần CH2021 • Đại học Bách khoa Hà Nội • [Điền tên nhóm / GVHD]</span>
       </div>
-      <div style="display:flex;gap:14px;">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="releases/LuongNgay-MVP.apk" download style="color:#86efac;font-weight:700;">Tải APK (~2.3 MB)</a>
         <a href="prototype-preview.html" style="color:#4ade80;font-weight:700;">Bản Demo 4 Tab</a>
         <a href="https://github.com/UnKnOwN2509/AppQuanLyTaiChinhCaNhan_DMST" target="_blank" rel="noopener" style="color:#93c5fd;font-weight:700;">GitHub Repo</a>
       </div>

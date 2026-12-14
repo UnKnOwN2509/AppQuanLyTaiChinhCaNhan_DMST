@@ -120,7 +120,7 @@
     }
     .progress-track {
       width: 100%;
-      height: 12px;
+      height: 10px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -236,6 +236,26 @@
       background: #f0fdf4;
       border-color: #86efac;
     }
+    .perm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .bank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -249,9 +269,9 @@
         <span>🔋 92%</span>
       </div>
 
-      <!-- Thong bao noi Heads-up o mep tren (Khong che QR) -->
+      <!-- The noi mep tren / Heads-up 3 nut (Khong che QR) -->
       <div id="headsUp" class="heads-up">
-        <div style="font-size:11px;font-weight:800;color:#16a34a;">🛡️ KHOẢNG DỪNG NHẬN THỨC • <span id="huBank">MB Bank</span></div>
+        <div style="font-size:11px;font-weight:800;color:#16a34a;">💳 THẺ NỔI MÉP TRÊN • <span id="huBank">MB Bank</span></div>
         <div id="huBody" style="font-size:13px;font-weight:700;margin:5px 0 8px;color:#0f172a;"></div>
         <div class="row" style="gap:5px;">
           <button class="btn btn-green" style="flex:1;padding:7px 4px;font-size:11px;" onclick="handleAvoidImpulse()">Giữ lại tiền</button>
@@ -269,7 +289,7 @@
 
       <div class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab(0, this)">🔋<span>Pin ngày</span></button>
-        <button class="nav-btn" onclick="switchTab(1, this)">🛡️<span>Lá chắn QR</span></button>
+        <button class="nav-btn" onclick="switchTab(1, this)">⚙️<span>Cài đặt</span></button>
         <button class="nav-btn" onclick="switchTab(2, this)">🧪<span>Kiểm chứng</span></button>
         <button class="nav-btn" onclick="switchTab(3, this)">💼<span>Mô hình KD</span></button>
       </div>
@@ -282,7 +302,7 @@
       <a href="index.html" class="back-link">← Về Landing Page MVP</a>
       <h2 style="margin:0 0 6px;font-size:18px;">Lương Ngày • Demo 4 Tab (CH2021)</h2>
       <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">
-        Bản mô phỏng tương tác khớp 1:1 với ứng dụng Android trong <code>SafeSpendAndroid/</code> cho môn <b>Đổi mới Sáng tạo & Khởi nghiệp (CH2021)</b>.
+        Bản mô phỏng tương tác đồng bộ 1:1 với ứng dụng Android (Onboarding 2 bước, 6 ngân hàng phổ biến, Thẻ nổi mép trên 3 nút & 4 tab CH2021).
       </p>
     </div>
 
@@ -295,7 +315,7 @@
         </div>
         <div id="wAmount" style="font-size:24px;font-weight:900;margin:4px 0 2px;">90.000đ</div>
         <div id="wMeals" style="font-size:12px;color:#64748b;margin-bottom:8px;">~ 3.0 suất cơm cuối tháng</div>
-        <div class="progress-track">
+        <div class="progress-track" style="height:12px;">
           <div id="wBar" class="progress-fill" style="width:100%;background:#16a34a;"></div>
         </div>
       </div>
@@ -328,6 +348,7 @@ const state = {
   totalDays: 30,
   safeStreak: 3,
   needsSetupPrompt: false,
+  monitorEnabled: true,
   cooldownUntil: 0,
   nextIsSplit: false,
   morningMsg: null,
@@ -335,6 +356,14 @@ const state = {
   h1Summary: '',
   statusNote: '',
   hypotheses: { h1: false, h2: false, h3: false },
+  bankApps: [
+    { pkg: 'com.VCB', name: 'Vietcombank', enabled: true },
+    { pkg: 'com.vietinbank.ipay', name: 'VietinBank iPay', enabled: true },
+    { pkg: 'com.vnpay.bidv', name: 'BIDV SmartBanking', enabled: true },
+    { pkg: 'vn.com.techcombank.bb.app', name: 'Techcombank', enabled: true },
+    { pkg: 'com.mbmobile', name: 'MB Bank', enabled: true },
+    { pkg: 'com.mservice.momotransfer', name: 'MoMo', enabled: true }
+  ],
   metrics: {
     pauseTriggered: 0,
     impulseAvoided: 0,
@@ -387,7 +416,7 @@ function switchTab(idx, btn) {
   if (btn) btn.classList.add('active');
   const titles = [
     'Lương Ngày • Pin Tài Chính',
-    'Lá Chắn QR & Ngân Hàng',
+    'Cài Đặt & Lá Chắn QR',
     'Kiểm Chứng MVP • CH2021',
     'Mô Hình Kinh Doanh • BMC'
   ];
@@ -436,7 +465,7 @@ function render() {
           ${s.todayRemaining >= 0 ? fmt(s.todayRemaining) : 'Vượt ' + fmt(-s.todayRemaining)}
         </div>
         <div style="font-size:12px;color:#475569;margin-bottom:10px;">🍚 ~ <b>${s.meals} suất cơm</b> cuối tháng (${fmt(state.mealPrice)}/suất)</div>
-        <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%;background:${s.color};"></div></div>
+        <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:${s.pct}%;background:${s.color};"></div></div>
         <div class="row space-between" style="font-size:11px;color:#64748b;margin-top:6px;">
           <span>Định mức hôm nay: ${fmt(s.todayAllowance)}</span>
           <span>Đã tiêu hôm nay: ${fmt(state.todaySpent)}</span>
@@ -452,16 +481,6 @@ function render() {
         <div style="font-size:11px;color:${s.spentPct > s.timePct + 5 ? '#ea580c' : '#64748b'};">
           ${s.spentPct > s.timePct + 5 ? '⚠️ Đang tiêu nhanh hơn tiến độ tháng, giữ nhịp chậm lại nhé!' : `✅ Nhịp ổn định! Quỹ còn ${fmt(s.remPool)} cho ${s.remDays} ngày.`}
         </div>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">⚡ Mô phỏng quét QR nhanh</div>
-        <div class="row" style="gap:6px;">
-          <button class="btn btn-outline" style="flex:1;padding:7px 4px;font-size:11px;" onclick="simExpense('MB Bank',25000,'Ăn sáng bánh mì')">-25k Sáng</button>
-          <button class="btn btn-outline" style="flex:1;padding:7px 4px;font-size:11px;" onclick="simExpense('MB Bank',35000,'Cơm trưa Bách Khoa')">-35k Trưa</button>
-          <button class="btn btn-outline" style="flex:1;padding:7px 4px;font-size:11px;" onclick="simExpense('MoMo',55000,'Trà sữa cùng bạn')">-55k Trà sữa</button>
-        </div>
-        <div style="font-size:10px;color:#64748b;margin-top:6px;">Trên máy thật, app tự đọc thông báo ngân hàng • Dùng nhanh nút trên khi demo.</div>
       </div>
 
       ${pendingSplits.length ? `
@@ -495,17 +514,46 @@ function render() {
     const inCooldown = Date.now() < state.cooldownUntil;
     c.innerHTML = `
       <div class="card">
-        <div style="font-weight:800;font-size:13px;">Lá chắn điểm chạm trước khi quét QR</div>
-        <div style="font-size:12px;color:#64748b;margin-top:4px;">Tự động hiện thẻ nhắc nhẹ ở mép trên khi bạn mở MB, VCB, BIDV, Techcombank, ACB, MoMo, ZaloPay (không che mã QR).</div>
-        ${inCooldown ? `<div style="margin-top:8px;padding:8px;background:#eff6ff;border-radius:10px;font-size:12px;color:#1d4ed8;">⏸️ Đang bật [Chỉ xem số dư] (Cooldown 10 phút). <a href="#" onclick="state.cooldownUntil=0;render();return false;">Tắt ngay</a></div>` : ''}
-        ${state.nextIsSplit ? `<div style="margin-top:8px;padding:8px;background:#dcfce7;border-radius:10px;font-size:12px;color:#166534;">🤝 Giao dịch chi kế tiếp sẽ tạm treo 24h (Trả hộ bạn).</div>` : ''}
+        <div class="row space-between" style="margin-bottom:8px;">
+          <span style="font-weight:800;font-size:13px;">Quyền hệ thống & Thẻ nổi</span>
+          <span class="badge" style="background:${state.monitorEnabled ? '#dcfce7' : '#fef3c7'};color:${state.monitorEnabled ? '#16a34a' : '#d97706'};">
+            ${state.monitorEnabled ? 'Đang chạy nền' : 'Đang tạm tắt'}
+          </span>
+        </div>
+        <div class="perm-row"><span>1. Thông báo nổi (Heads-up)</span><b style="color:#16a34a;">✓ Đã bật</b></div>
+        <div class="perm-row"><span>2. Thẻ nổi mép trên (Overlay)</span><b style="color:#16a34a;">✓ Đã bật</b></div>
+        <div class="perm-row"><span>3. Đọc thông báo biến động số dư</span><b style="color:#16a34a;">✓ Đã bật</b></div>
+        <div class="perm-row"><span>4. Truy cập dữ liệu sử dụng</span><b style="color:#16a34a;">✓ Đã bật</b></div>
+        <div class="perm-row"><span>5. Không tối ưu hóa pin</span><b style="color:#16a34a;">✓ Đã bật</b></div>
+        <button class="btn btn-green" style="width:100%;margin-top:6px;" onclick="triggerBankOpen('MB Bank')">Thử hiện thẻ nhắc ngay</button>
       </div>
-      <div class="card" style="background:#dcfce7;border-color:#86efac;">
-        <div style="font-size:11px;font-weight:800;color:#14532d;">XEM TRƯỚC THÔNG BÁO NỔI (HEADS-UP)</div>
-        <div style="font-size:13px;font-weight:700;margin:4px 0 8px;">${buildPauseText(s)}</div>
-        <div style="font-size:11px;color:#166534;margin-bottom:8px;">3 nút 1 chạm: [Giữ lại tiền] • [Trả hộ / Chia tiền] • [Chỉ xem số dư]</div>
-        <button class="btn btn-green" onclick="triggerBankOpen('MB Bank')">Thử bật thông báo nổi ngay</button>
+
+      <div class="card">
+        <div class="row space-between">
+          <div>
+            <div style="font-weight:800;font-size:13px;">Khoảng dừng nhận thức</div>
+            <div style="font-size:11px;color:#64748b;">Tự động bật thẻ nổi 3 nút khi mở App Bank</div>
+          </div>
+          <button class="btn ${state.monitorEnabled ? 'btn-green' : 'btn-outline'}" onclick="state.monitorEnabled=!state.monitorEnabled;render()">
+            ${state.monitorEnabled ? 'Đang BẬT' : 'Đang TẮT'}
+          </button>
+        </div>
+        ${inCooldown ? `<div style="margin-top:8px;padding:8px;background:#eff6ff;border-radius:10px;font-size:11.5px;color:#1d4ed8;">⏸️ Cooldown 10 phút [Chỉ xem số dư]. <a href="#" onclick="state.cooldownUntil=0;render();return false;">Tắt ngay</a></div>` : ''}
+        ${state.nextIsSplit ? `<div style="margin-top:8px;padding:8px;background:#dcfce7;border-radius:10px;font-size:11.5px;color:#166534;">🤝 Giao dịch chi kế tiếp sẽ tạm treo 24h (Trả hộ bạn).</div>` : ''}
       </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Ngân hàng & Ví điện tử hỗ trợ (${state.bankApps.length})</div>
+        ${state.bankApps.map((b, i) => `
+          <div class="bank-row">
+            <div><b>${b.name}</b><div style="font-size:10px;color:#64748b;">${b.pkg}</div></div>
+            <button class="btn ${b.enabled ? 'btn-green' : 'btn-outline'}" style="padding:5px 10px;font-size:11px;" onclick="state.bankApps[${i}].enabled=!state.bankApps[${i}].enabled;render()">
+              ${b.enabled ? 'Bật' : 'Tắt'}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+
       <div class="card">
         <div style="font-weight:800;font-size:13px;margin-bottom:6px;">Chỉnh định mức & Đơn vị suất cơm</div>
         <label style="font-size:11px;color:#64748b;">Trợ cấp tháng (đ)<input id="inAllow" type="number" value="${state.monthlyAllowance}"/></label>
@@ -516,6 +564,7 @@ function render() {
     `;
   } else if (state.tab === 2) {
     const hypCount = [state.hypotheses.h1, state.hypotheses.h2, state.hypotheses.h3].filter(Boolean).length;
+    const hypPct = Math.round((hypCount / 3) * 100);
     const fCount = state.feedbacks.length;
     const avgScore = fCount ? (state.feedbacks.reduce((a, b) => a + b.score, 0) / fCount).toFixed(1) : '—';
     const decision = fCount < 3
@@ -529,16 +578,30 @@ function render() {
       </div>
 
       <div class="card">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">1. Kiểm tra 3 giả thuyết cốt lõi (${hypCount}/3)</div>
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">⚡ Mô phỏng giao dịch nhanh khi Pitching</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button class="btn btn-blue" onclick="simAllowance()">+4,5tr Trợ cấp</button>
+          <button class="btn btn-outline" onclick="simExpense('Vietcombank',25000,'Ăn sáng bánh mì')">-25k Sáng</button>
+          <button class="btn btn-outline" onclick="simExpense('MB Bank',35000,'Cơm trưa Bách Khoa')">-35k Trưa</button>
+          <button class="btn btn-outline" onclick="simExpense('MoMo',55000,'Trà sữa cùng bạn')">-55k Trà sữa</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row space-between" style="margin-bottom:6px;">
+          <span style="font-weight:800;font-size:13px;">1. Kiểm tra 3 giả thuyết (${hypCount}/3)</span>
+          <span style="font-size:11px;font-weight:800;color:#16a34a;">${hypPct}%</span>
+        </div>
+        <div class="progress-track" style="height:8px;margin-bottom:10px;"><div class="progress-fill" style="width:${hypPct}%;background:#16a34a;"></div></div>
         <div class="hyp-card ${state.hypotheses.h1 ? 'done' : ''}">
-          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h1 ? '✓ H1 (Đã kiểm tra):' : 'H1:'} Tự động lọc đa ngân hàng & chặn OTP</div>
+          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h1 ? '✓ H1 (Đã kiểm tra):' : 'H1:'} Tự động lọc 6 ngân hàng & chặn OTP</div>
           <div style="font-size:11px;color:#64748b;margin:4px 0 6px;">Chạy 20 mẫu (10 giao dịch thật + 10 OTP/quảng cáo).</div>
           <button class="btn btn-green" style="width:100%;" onclick="runH1Test()">Chạy thử H1 (20 mẫu thông báo)</button>
         </div>
         <div class="hyp-card ${state.hypotheses.h2 ? 'done' : ''}">
-          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h2 ? '✓ H2 (Đã kiểm tra):' : 'H2:'} Khoảng dừng nhận thức trước quét QR</div>
+          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h2 ? '✓ H2 (Đã kiểm tra):' : 'H2:'} Thẻ nổi nhận thức trước quét QR</div>
           <div style="font-size:11px;color:#64748b;margin:4px 0 6px;">Nhắc ở mép trên khi mở app ngân hàng mà không che QR.</div>
-          <button class="btn btn-blue" style="width:100%;" onclick="runH2Test()">Mở MB Bank (Bật Khoảng dừng)</button>
+          <button class="btn btn-blue" style="width:100%;" onclick="runH2Test()">Mở MB Bank (Bật Thẻ nổi)</button>
         </div>
         <div class="hyp-card ${state.hypotheses.h3 ? 'done' : ''}">
           <div style="font-size:12px;font-weight:800;">${state.hypotheses.h3 ? '✓ H3 (Đã kiểm tra):' : 'H3:'} Tái cân bằng 00:00 không phán xét</div>
@@ -551,8 +614,11 @@ function render() {
       </div>
 
       <div class="card">
-        <div style="font-weight:800;font-size:13px;">2. Cổng giả (Fake Door) • Lương Ngày Plus</div>
-        <div style="font-size:11px;color:#16a34a;font-weight:700;margin:4px 0;">Bản Sinh viên: 0đ trọn đời (đủ 4 tính năng cốt lõi)</div>
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">2. Cổng giả (Fake Door) • Lương Ngày Plus</div>
+        <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="badge" style="background:#dcfce7;color:#16a34a;">Bản SV: 0đ trọn đời</span>
+          <span class="badge" style="background:#fef3c7;color:#d97706;">Gói năm: Tiết kiệm 45%</span>
+        </div>
         <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Thử nghiệm sẵn sàng trả phí cho: Tổng kết gửi phụ huynh ẩn danh, Hũ tiết kiệm mục tiêu, Xuất báo cáo tháng.</div>
         <div class="row" style="margin-bottom:8px;">
           <button class="btn ${state.metrics.fakeDoorPlan === '15.000đ / tháng' ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.metrics.fakeDoorPlan='15.000đ / tháng';render()">15.000đ / tháng</button>
@@ -593,10 +659,18 @@ function render() {
     `;
   } else {
     const blocks = [
-      '<b>1. Khách hàng:</b><br/>• <i>Chính:</i> SV ĐH sống tự lập (dùng bản 0đ & chuyển đổi gói Plus 15k/tháng).<br/>• <i>Thứ cấp:</i> Phụ huynh chu cấp con xa nhà, người mới đi làm.<br/><b>2. Giải pháp giá trị:</b> Pin tài chính ngày, Khoảng dừng trước QR, lọc cục bộ không OTP, cân bằng 00:00.<br/><b>3. Hạ tầng:</b> Kotlin/Compose Offline-first, Regex đa ngân hàng VN, đối tác CLB sinh viên.<br/><b>4. Tài chính:</b> Server ~0đ; Doanh thu Freemium Plus + đối tác tài chính sinh viên minh bạch.',
-      '<b>Hồ sơ khách hàng:</b> SV tự lập nhận trợ cấp đầu tháng, quét QR nhanh nên dễ hụt tiền cuối tháng, ngại ghi tay & sợ lộ OTP.<br/><br/><b>Bản đồ giá trị:</b> Pin ngày tự động + Khoảng dừng quy đổi suất cơm 30k + Nút [Trả hộ 24h] + Cân bằng 00:00 không phán xét.',
-      '<b>Khách hàng chính:</b> SV ĐH sống tự lập (trả phí nâng cấp Plus).<br/><b>Khách hàng thứ cấp:</b> Phụ huynh & người mới đi làm.<br/><br/><b>TAM:</b> ~2,2 triệu SV Việt Nam (~264 tỷ/năm).<br/><b>SAM:</b> ~650.000 SV xa nhà ở HN & TP.HCM dùng Android/QR (~78 tỷ/năm).<br/><b>SOM:</b> 25.000 SV tại HN năm 1–2 (mục tiêu 4% chuyển đổi Plus ~1.000 thuê bao).',
-      '<b>So với Money Lover / MISA:</b> Tiền kiểm trước lúc quét QR thay vì hậu kiểm; miễn phí 0đ bản lõi.<br/><b>So với Safe to Spend 365:</b> Tự động gom đa ngân hàng VN cục bộ.<br/><b>So với one sec:</b> Hiển thị số dư an toàn & suất cơm thay vì chỉ đếm thở.'
+      '<b>1. Khách hàng:</b><br/>• <i>Chính:</i> SV ĐH sống tự lập (dùng bản 0đ & chuyển đổi gói Plus 15k/tháng).<br/>• <i>Thứ cấp:</i> Phụ huynh chu cấp con xa nhà, người mới đi làm.<br/><b>2. Giải pháp giá trị:</b> Pin tài chính ngày, Thẻ nổi trước QR, lọc 6 ngân hàng cục bộ không OTP, cân bằng 00:00.<br/><b>3. Hạ tầng:</b> Kotlin/Compose Offline-first, Regex đa ngân hàng VN, CLB sinh viên.<br/><b>4. Tài chính:</b> Server ~0đ; Doanh thu Freemium Plus + đối tác tài chính sinh viên minh bạch.',
+      '<b>Hồ sơ khách hàng:</b> SV tự lập nhận trợ cấp đầu tháng, quét QR nhanh nên dễ hụt tiền cuối tháng, ngại ghi tay & sợ lộ OTP.<br/><br/><b>Bản đồ giá trị:</b> Pin ngày tự động từ 6 ngân hàng VN + Thẻ nổi quy đổi suất cơm 30k + Nút [Trả hộ 24h] + Cân bằng 00:00 không phán xét.',
+      `<b>Khách hàng chính:</b> SV ĐH sống tự lập (trả phí nâng cấp Plus).<br/><b>Khách hàng thứ cấp:</b> Phụ huynh & người mới đi làm.<br/><br/>
+       <div style="margin-top:6px;">
+         <div class="row space-between"><b>TAM</b><b style="color:#1d4ed8;">~264 tỷ/năm</b></div>
+         <div class="progress-track" style="height:7px;margin:3px 0 6px;"><div class="progress-fill" style="width:100%;background:#1d4ed8;"></div></div>
+         <div class="row space-between"><b>SAM</b><b style="color:#16a34a;">~78 tỷ/năm</b></div>
+         <div class="progress-track" style="height:7px;margin:3px 0 6px;"><div class="progress-fill" style="width:30%;background:#16a34a;"></div></div>
+         <div class="row space-between"><b>SOM (1–2 năm)</b><b style="color:#d97706;">25.000 SV</b></div>
+         <div class="progress-track" style="height:7px;margin:3px 0;"><div class="progress-fill" style="width:10%;background:#d97706;"></div></div>
+       </div>`,
+      '<b>So với Money Lover / MISA:</b> Tiền kiểm trước lúc quét QR thay vì hậu kiểm; miễn phí 0đ bản lõi.<br/><b>So với Safe to Spend 365:</b> Tự động gom 6 ngân hàng/ví VN cục bộ.<br/><b>So với one sec:</b> Hiển thị số dư an toàn & suất cơm thay vì chỉ đếm thở.'
     ];
     c.innerHTML = `
       <div class="card" style="background:#1e3a8a;color:#fff;">
@@ -621,6 +695,10 @@ function render() {
 }
 
 function triggerBankOpen(bank) {
+  if (!state.monitorEnabled) {
+    alert('Khoảng dừng nhận thức đang tạm tắt trong tab Cài đặt!');
+    return;
+  }
   if (Date.now() < state.cooldownUntil) {
     alert('Đang trong thời gian Cooldown 10 phút ([Chỉ xem số dư]) nên không làm phiền!');
     return;
@@ -659,14 +737,14 @@ function handlePauseCheckOnly() {
 function runH1Test() {
   state.hypotheses.h1 = true;
   runTwentyTest();
-  state.statusNote = 'H1 hoàn tất: Nhận diện đúng giao dịch thật & chặn 100% OTP/quảng cáo.';
+  state.statusNote = 'H1 hoàn tất: Nhận diện đúng 6 ngân hàng/ví & chặn 100% OTP/quảng cáo.';
   render();
 }
 
 function runH2Test() {
   state.hypotheses.h2 = true;
   triggerBankOpen('MB Bank');
-  state.statusNote = 'H2: Đã bật Khoảng dừng nhận thức ở mép trên! Thử bấm [Giữ lại tiền].';
+  state.statusNote = 'H2: Đã bật Thẻ nổi mép trên! Thử bấm [Giữ lại tiền].';
   render();
 }
 
@@ -749,11 +827,11 @@ function runTwentyTest() {
     { valid: true, text: 'MoMo: Thanh toan -45.000đ Highlands' },
     { valid: true, text: 'BIDV: GD -18.000 VND Gui xe' },
     { valid: true, text: 'Techcombank: -60.000 VND Bun dau' },
-    { valid: true, text: 'ACB ONE: -22.000 VND Mua do dung' },
+    { valid: true, text: 'VietinBank iPay: -22.000 VND Mua do dung' },
     { valid: true, text: 'MB Bank: GD +4.500.000 VND Tro cap thang' },
     { valid: true, text: 'MoMo: Nhan +50.000đ Minh Anh tra tien' },
     { valid: true, text: 'Vietcombank: -30.000 VND Com binh dan' },
-    { valid: true, text: 'ZaloPay: -15.000đ Ve xe buyt' },
+    { valid: true, text: 'VietinBank iPay: -15.000đ Ve xe buyt' },
     { valid: false, text: 'MB Bank: Ma OTP 482910' },
     { valid: false, text: 'MoMo: Uu dai voucher giam 50.000đ' },
     { valid: false, text: 'Vietcombank: SmartOTP 991204' },
@@ -761,7 +839,7 @@ function runTwentyTest() {
     { valid: false, text: 'BIDV: Bao tri he thong 01:00' },
     { valid: false, text: 'Messenger: Toi nay an lau 150.000đ nhe' },
     { valid: false, text: 'Shopee: Flash Sale 1.000đ!' },
-    { valid: false, text: 'ACB: Canh bao dang nhap moi' },
+    { valid: false, text: 'VietinBank iPay: Canh bao dang nhap moi' },
     { valid: false, text: 'MoMo: Moi ban be tang 500.000đ' },
     { valid: false, text: 'Gmail: Hoa don dien 180.000đ' }
   ];
@@ -792,7 +870,7 @@ function exportSummaryAlert() {
 }
 
 function showOnboardingModal() {
-  alert('Cam kết bảo mật 100% cục bộ:\n\n• Chỉ đọc thông báo biến động (+/- tiền) từ app ngân hàng/ví.\n• Chặn tuyệt đối mã OTP, Mật khẩu, tin nhắn riêng tư.\n• Không cần đăng nhập tài khoản ngân hàng, không gửi dữ liệu lên máy chủ.');
+  alert('Cam kết bảo mật 100% cục bộ:\n\n• Chỉ đọc thông báo biến động (+/- tiền) từ 6 ngân hàng/ví VN.\n• Chặn tuyệt đối mã OTP, Mật khẩu, tin nhắn riêng tư.\n• Không cần đăng nhập tài khoản ngân hàng, không gửi dữ liệu lên máy chủ.');
 }
 
 render();

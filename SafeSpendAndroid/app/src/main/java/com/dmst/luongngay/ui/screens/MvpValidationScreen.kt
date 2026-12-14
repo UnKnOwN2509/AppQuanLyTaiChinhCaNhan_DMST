@@ -2,6 +2,7 @@ package com.dmst.luongngay.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,13 +10,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -30,18 +47,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dmst.luongngay.data.AppUiState
 import com.dmst.luongngay.domain.BudgetCalculator
 import com.dmst.luongngay.domain.NotificationParser
 import com.dmst.luongngay.domain.ParseResult
+import com.dmst.luongngay.ui.theme.CautionAmber
 import com.dmst.luongngay.ui.theme.CautionAmberBg
 import com.dmst.luongngay.ui.theme.PrimaryBlue
 import com.dmst.luongngay.ui.theme.SafeGreen
 import com.dmst.luongngay.ui.theme.SafeGreenBg
 import com.dmst.luongngay.ui.theme.SoftAlertOrange
+import com.dmst.luongngay.ui.theme.SoftAlertOrangeBg
 import com.dmst.luongngay.ui.theme.TextDark
 import com.dmst.luongngay.ui.theme.TextMuted
 import java.util.Locale
@@ -51,6 +72,8 @@ import kotlin.math.roundToInt
 fun MvpValidationScreen(
     uiState: AppUiState,
     onSimulateNotification: (String, String, String) -> ParseResult,
+    onSimulateAllowance: () -> Unit,
+    onQuickDemoExpense: (Long, String) -> Unit,
     onTriggerCognitivePause: (String) -> Unit,
     onAvoidImpulseAction: () -> Unit,
     onPauseSplitAction: () -> Unit,
@@ -132,12 +155,21 @@ fun MvpValidationScreen(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Kiểm chứng MVP • Xây dựng – Đo lường – Học hỏi",
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Science,
+                            contentDescription = null,
+                            tint = Color(0xFF4ADE80),
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Kiểm chứng MVP • Xây dựng – Đo lường – Học hỏi",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
                     Text(
                         text = "Kết hợp MVP Đơn tính năng (kiểm chứng hành vi giữ tiền trước QR) & MVP Cổng giả (đo mức độ sẵn sàng chi trả gói Plus).",
                         style = MaterialTheme.typography.bodySmall,
@@ -225,16 +257,82 @@ fun MvpValidationScreen(
             }
         }
 
+        // Cum mo phong giao dich nhanh khi Pitching (chuyen tu Pin ngay sang day de Pin ngay sach dep)
+        item {
+            ValidationSectionCard(
+                icon = Icons.Default.Bolt,
+                title = "Mô phỏng giao dịch nhanh khi Pitching",
+                description = "Dùng nhanh khi thuyết trình hoặc kiểm thử trên máy ảo chưa có biến động ngân hàng thật:"
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            onSimulateAllowance()
+                            statusNote = "Đã mô phỏng nhận trợ cấp +4.500.000đ (bật thẻ tách chi cố định ở Pin ngày)."
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("+4,5tr Trợ cấp", style = MaterialTheme.typography.labelSmall)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            onQuickDemoExpense(25_000L, "Ăn sáng bánh mì & trà đá")
+                            statusNote = "Đã mô phỏng quét QR -25.000đ (Ăn sáng)."
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("-25k Sáng", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            onQuickDemoExpense(35_000L, "Cơm trưa Bách Khoa")
+                            statusNote = "Đã mô phỏng quét QR -35.000đ (Cơm trưa)."
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("-35k Trưa", style = MaterialTheme.typography.labelSmall)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            onQuickDemoExpense(55_000L, "Trà sữa cùng bạn")
+                            statusNote = "Đã mô phỏng quét QR -55.000đ (Trà sữa)."
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("-55k Trà sữa", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
         // Phan 1: Kiem tra 3 gia thuyet cot loi
         item {
             ValidationSectionCard(
+                icon = Icons.Default.CheckCircle,
                 title = "1. Kiểm tra 3 giả thuyết cốt lõi (${metrics.hypothesesTestedCount}/3)",
-                description = "Mục tiêu MVP: Kiểm tra giả thuyết giá trị với tân sinh viên sống tự lập."
+                description = "Mục tiêu MVP: Kiểm chứng giả thuyết giá trị với tân sinh viên sống tự lập."
             ) {
+                LinearProgressIndicator(
+                    progress = { metrics.hypothesesTestedCount / 3f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(6.dp)),
+                    color = SafeGreen,
+                    trackColor = Color(0xFFE2E8F0)
+                )
+
                 HypothesisRow(
                     code = "H1",
                     title = "Tự động lọc đa ngân hàng & bảo mật cục bộ",
-                    detail = "Sinh viên ngại ghi tay nhưng sợ lộ OTP. Chạy thử 20 mẫu (10 giao dịch + 10 OTP/quảng cáo).",
+                    detail = "Sinh viên ngại ghi tay nhưng sợ lộ OTP. Chạy thử 20 mẫu (10 giao dịch thật từ VCB, VietinBank, BIDV, Techcombank, MB, MoMo + 10 OTP/quảng cáo).",
                     tested = metrics.h1AutoFilterTested,
                     actions = {
                         Button(
@@ -351,16 +449,43 @@ fun MvpValidationScreen(
         // Phan 2: Thu muc do chap nhan - Cong gia (Fake Door MVP)
         item {
             ValidationSectionCard(
-                title = "2. Thử mức độ chấp nhận • Cổng giả (Lương Ngày Plus)",
-                description = "Bản Sinh viên miễn phí 0đ trọn đời cho 4 tính năng lõi. Đo nhu cầu nâng cấp gói Plus:"
+                icon = Icons.Default.Star,
+                title = "2. Cổng giả (Fake Door) • Lương Ngày Plus",
+                description = "Đo lường mức độ sẵn sàng chi trả thực tế cho gói nâng cao."
             ) {
-                Text(
-                    text = "• Hũ tiết kiệm mục tiêu (về quê, giáo trình, học phí)\n" +
-                        "• Tổng kết sức khỏe tài chính ẩn danh cuối tuần cho phụ huynh\n" +
-                        "• Xuất báo cáo chi tiêu cuối tháng (PDF / CSV)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(SafeGreenBg)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Bản SV: 0đ trọn đời",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SafeGreen
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(CautionAmberBg)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Gói năm: Tiết kiệm 45%",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = CautionAmber
+                        )
+                    }
+                }
+
+                PlusBenefitRow(Icons.Default.Savings, "Hũ tiết kiệm mục tiêu (về quê, giáo trình, học phí)")
+                PlusBenefitRow(Icons.Default.FamilyRestroom, "Tổng kết sức khỏe tài chính ẩn danh cuối tuần cho phụ huynh")
+                PlusBenefitRow(Icons.Default.Description, "Xuất báo cáo chi tiêu cuối tháng (PDF / CSV)")
+
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("15.000đ / tháng", "99.000đ / năm").forEach { plan ->
                         val isSelected = selectedPlan == plan
@@ -405,17 +530,20 @@ fun MvpValidationScreen(
         // Phan 3: Do luong & Quyet dinh vong lap
         item {
             ValidationSectionCard(
-                title = "3. Đo lường & Quyết định vòng lặp (Build – Measure – Learn)",
-                description = "Theo dõi chỉ số hành vi và mức độ sẵn sàng giới thiệu từ người dùng thật."
+                icon = Icons.Default.Assessment,
+                title = "3. Đo lường & Quyết định (Build – Measure – Learn)",
+                description = "Theo dõi chỉ số hành vi thực tế và mức độ sẵn sàng giới thiệu từ người dùng."
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetricTile(
+                        icon = Icons.Default.NotificationsActive,
                         label = "Khoảng dừng đã bật",
                         value = "${metrics.pauseTriggeredCount}",
                         accent = PrimaryBlue,
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
+                        icon = Icons.Default.TouchApp,
                         label = "Lần [Giữ lại tiền]",
                         value = "${metrics.impulseAvoidedCount}",
                         accent = SafeGreen,
@@ -424,30 +552,37 @@ fun MvpValidationScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetricTile(
+                        icon = Icons.Default.Star,
                         label = "Cổng giả gói Plus",
                         value = "${metrics.fakeDoorClicksCount} lượt",
-                        accent = Color(0xFFD97706),
+                        accent = CautionAmber,
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
+                        icon = Icons.Default.RateReview,
                         label = "Phản hồi KH (TB)",
                         value = "${feedbacks.size} ($avgScoreText)",
                         accent = Color(0xFF7C3AED),
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                val (decisionBg, decisionTint) = when {
+                    decisionTitle.contains("Persevere") -> SafeGreenBg to SafeGreen
+                    decisionTitle.contains("Iterate") -> CautionAmberBg to CautionAmber
+                    decisionTitle.contains("Pivot") -> SoftAlertOrangeBg to SoftAlertOrange
+                    else -> Color(0xFFEFF6FF) to PrimaryBlue
+                }
                 Card(
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (feedbacks.size >= 3) SafeGreenBg else CautionAmberBg
-                    )
+                    colors = CardDefaults.cardColors(containerColor = decisionBg)
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Quyết định vòng lặp: $decisionTitle",
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextDark
+                            color = decisionTint
                         )
                         Text(
                             text = decisionDesc,
@@ -462,6 +597,7 @@ fun MvpValidationScreen(
         // Phan 4: Thu thap phan hoi de cai tien
         item {
             ValidationSectionCard(
+                icon = Icons.Default.RateReview,
                 title = "4. Thu thập phản hồi khách hàng để cải tiến",
                 description = "Ghi nhận phản hồi sau trải nghiệm MVP để hoàn thiện sản phẩm và đưa vào Phụ lục báo cáo."
             ) {
@@ -562,13 +698,27 @@ fun MvpValidationScreen(
                     }
                     val addText = fb.tryNext.ifBlank { fb.suggestion }
                     if (addText.isNotBlank()) {
-                        Text(text = "💡 Muốn thêm: $addText", style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                        Text(text = "Đề xuất thêm: $addText", style = MaterialTheme.typography.bodySmall, color = TextMuted)
                     }
                 }
             }
         }
 
         item { Spacer(modifier = Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun PlusBenefitRow(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = PrimaryBlue,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = text, style = MaterialTheme.typography.bodySmall, color = TextDark)
     }
 }
 
@@ -592,12 +742,23 @@ private fun HypothesisRow(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
-                text = if (tested) "✓ $code (Đã kiểm tra): $title" else "$code: $title",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (tested) SafeGreen else TextDark
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (tested) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = SafeGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(
+                    text = if (tested) "$code (Đã kiểm tra): $title" else "$code: $title",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (tested) SafeGreen else TextDark
+                )
+            }
             Text(
                 text = detail,
                 style = MaterialTheme.typography.labelSmall,
@@ -610,6 +771,7 @@ private fun HypothesisRow(
 
 @Composable
 private fun ValidationSectionCard(
+    icon: ImageVector,
     title: String,
     description: String,
     content: @Composable () -> Unit
@@ -620,7 +782,16 @@ private fun ValidationSectionCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = title, fontWeight = FontWeight.Bold, color = TextDark)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = PrimaryBlue,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = title, fontWeight = FontWeight.Bold, color = TextDark)
+            }
             Text(text = description, style = MaterialTheme.typography.bodySmall, color = TextMuted)
             content()
         }
@@ -629,6 +800,7 @@ private fun ValidationSectionCard(
 
 @Composable
 private fun MetricTile(
+    icon: ImageVector,
     label: String,
     value: String,
     accent: Color,
@@ -639,9 +811,18 @@ private fun MetricTile(
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+            }
             Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = accent)
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextMuted)
         }
     }
 }

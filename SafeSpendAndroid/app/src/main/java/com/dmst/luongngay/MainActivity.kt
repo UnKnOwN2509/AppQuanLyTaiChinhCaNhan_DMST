@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BusinessCenter
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -44,7 +44,7 @@ import com.dmst.luongngay.ui.screens.BusinessModelScreen
 import com.dmst.luongngay.ui.screens.HomeDashboardScreen
 import com.dmst.luongngay.ui.screens.MvpValidationScreen
 import com.dmst.luongngay.ui.screens.OnboardingScreen
-import com.dmst.luongngay.ui.screens.ShieldMonitorScreen
+import com.dmst.luongngay.ui.screens.SettingsScreen
 import com.dmst.luongngay.ui.theme.LuongNgayTheme
 import com.dmst.luongngay.ui.theme.TextDark
 import com.dmst.luongngay.util.PermissionHelper
@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
                     permissions = PermissionHelper.checkAll(context)
                 }
 
-                // Cap nhat quyen khi nguoi dung quay lai tu Settings Android
+                // Cap nhat quyen va tu dong khoi dong dich vu theo doi khi quay lai app
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
                         if (event == Lifecycle.Event.ON_RESUME) {
@@ -86,28 +86,26 @@ class MainActivity : ComponentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
+                val requestPostNotif = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        PermissionHelper.openFloatingNotificationSettings(context)
+                    }
+                }
+
                 if (!uiState.budgetState.onboardingCompleted || forceShowOnboarding) {
                     OnboardingScreen(
                         uiState = uiState,
                         permissions = permissions,
-                        onQuickPresetAllowance = { allowance, fixed ->
-                            repo.updateAllowanceSettings(
-                                monthlyAllowance = allowance,
-                                fixedRent = fixed,
-                                fixedUtilities = 0L,
-                                fixedOther = 0L,
-                                mealPrice = uiState.budgetState.mealUnitPriceVnd
-                            )
-                        },
                         onRequestNotificationListener = { PermissionHelper.openNotificationListenerSettings(context) },
                         onRequestUsageStats = { PermissionHelper.openUsageAccessSettings(context) },
-                        onRequestPostNotification = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                postNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        },
+                        onRequestPostNotification = requestPostNotif,
+                        onRequestFloatingNotifSettings = { PermissionHelper.openFloatingNotificationSettings(context) },
+                        onRequestOverlayPermission = { PermissionHelper.openOverlayPermissionSettings(context) },
                         onRequestBatteryOptimization = { PermissionHelper.openBatteryOptimizationSettings(context) },
-                        onContinueToApp = {
+                        onCompleteWithAllowance = { allowance, rent, utilities, other, meal ->
+                            repo.updateAllowanceSettings(allowance, rent, utilities, other, meal)
                             repo.completeOnboarding()
                             forceShowOnboarding = false
                             if (permissions.usageStatsGranted && uiState.budgetState.monitorEnabled) {
@@ -123,7 +121,7 @@ class MainActivity : ComponentActivity() {
                                     Text(
                                         text = when (selectedTab) {
                                             0 -> "Lương Ngày • Pin Tài Chính"
-                                            1 -> "Lá Chắn QR & Ngân Hàng"
+                                            1 -> "Cài Đặt & Lá Chắn QR"
                                             2 -> "Kiểm Chứng MVP • CH2021"
                                             else -> "Mô Hình Kinh Doanh • BMC"
                                         },
@@ -145,8 +143,8 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = selectedTab == 1,
                                     onClick = { selectedTab = 1 },
-                                    icon = { Icon(Icons.Default.Shield, contentDescription = null) },
-                                    label = { Text("Lá chắn QR") }
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { Text("Cài đặt") }
                                 )
                                 NavigationBarItem(
                                     selected = selectedTab == 2,
@@ -167,7 +165,7 @@ class MainActivity : ComponentActivity() {
                             val reportText = repo.buildValidationSummaryReport()
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Báo cáo Kiểm chứng MVP - Lương Ngày")
+                                putExtra(Intent.EXTRA_SUBJECT, "Báo cáo Kiểm chứng MVP - Lương Ngày (CH2021)")
                                 putExtra(Intent.EXTRA_TEXT, reportText)
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "Chia sẻ báo cáo MVP"))
@@ -179,13 +177,10 @@ class MainActivity : ComponentActivity() {
                                     uiState = uiState,
                                     onUpdateAllowance = repo::updateAllowanceSettings,
                                     onDismissSetupPrompt = repo::dismissSetupPrompt,
-                                    onSettlePendingSplit = repo::settlePendingSplit,
-                                    onQuickDemoExpense = { amount, label ->
-                                        repo.addQuickDemoExpense(amount, label)
-                                    }
+                                    onSettlePendingSplit = repo::settlePendingSplit
                                 )
 
-                                1 -> ShieldMonitorScreen(
+                                1 -> SettingsScreen(
                                     uiState = uiState,
                                     permissions = permissions,
                                     onToggleMonitor = { enabled ->
@@ -198,7 +193,19 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onToggleBankApp = repo::toggleBankApp,
                                     onClearCooldown = repo::clearCooldown,
-                                    onOpenPermissionsSetup = { forceShowOnboarding = true },
+                                    onRestartMonitorService = {
+                                        if (permissions.usageStatsGranted) {
+                                            runCatching { BankAppMonitorService.start(context) }
+                                        } else {
+                                            PermissionHelper.openUsageAccessSettings(context)
+                                        }
+                                    },
+                                    onRequestNotificationListener = { PermissionHelper.openNotificationListenerSettings(context) },
+                                    onRequestUsageStats = { PermissionHelper.openUsageAccessSettings(context) },
+                                    onRequestPostNotification = requestPostNotif,
+                                    onRequestFloatingNotifSettings = { PermissionHelper.openFloatingNotificationSettings(context) },
+                                    onRequestOverlayPermission = { PermissionHelper.openOverlayPermissionSettings(context) },
+                                    onRequestBatteryOptimization = { PermissionHelper.openBatteryOptimizationSettings(context) },
                                     onPreviewHeadsUp = {
                                         repo.recordCognitivePauseTriggered()
                                         CognitivePauseNotifier.showCognitivePause(
@@ -206,12 +213,23 @@ class MainActivity : ComponentActivity() {
                                             "MB Bank",
                                             uiState.snapshot
                                         )
-                                    }
+                                    },
+                                    onOpenPermissionsSetup = { forceShowOnboarding = true }
                                 )
 
                                 2 -> MvpValidationScreen(
                                     uiState = uiState,
                                     onSimulateNotification = repo::processIncomingNotification,
+                                    onSimulateAllowance = {
+                                        repo.processIncomingNotification(
+                                            "com.mbmobile",
+                                            "MB Bank",
+                                            "TK 0987****12 GD: +4.500.000 VND Bo me chuyen tro cap dau thang"
+                                        )
+                                    },
+                                    onQuickDemoExpense = { amount, label ->
+                                        repo.addQuickDemoExpense(amount, label)
+                                    },
                                     onTriggerCognitivePause = { bankName ->
                                         repo.recordCognitivePauseTriggered()
                                         CognitivePauseNotifier.showCognitivePause(
