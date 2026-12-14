@@ -56,21 +56,21 @@
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.tdcn.luongngay.ACTION_REFRESH_WIDGET" />
+                <action android:name="com.dmst.luongngay.ACTION_REFRESH_WIDGET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/financial_battery_widget_info" />
         </receiver>
 
-        <!-- Khoi 3: Xu ly 2 nut nhanh [Tra ho / Chia tien] va [Chi xem so du] -->
+        <!-- Khoi 3: Xu ly 3 nut nhanh [Giu lai tien], [Tra ho / Chia tien] va [Chi xem so du] -->
         <receiver
             android:name=".receiver.PauseActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.tdcn.luongngay.ACTION_SPLIT_BILL" />
-                <action android:name="com.tdcn.luongngay.ACTION_JUST_CHECK_BALANCE" />
-                <action android:name="com.tdcn.luongngay.ACTION_AVOID_IMPULSE" />
+                <action android:name="com.dmst.luongngay.ACTION_SPLIT_BILL" />
+                <action android:name="com.dmst.luongngay.ACTION_JUST_CHECK_BALANCE" />
+                <action android:name="com.dmst.luongngay.ACTION_AVOID_IMPULSE" />
             </intent-filter>
         </receiver>
 

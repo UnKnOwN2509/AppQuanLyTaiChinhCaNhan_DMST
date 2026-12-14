@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lương Ngày MVP • Interactive Android Prototype</title>
+  <title>Lương Ngày MVP • Demo Tương tác 4 Tab (CH2021)</title>
   <style>
     :root {
       --green: #16a34a;
@@ -63,7 +63,6 @@
       color: var(--dark);
       border-bottom: 1px solid #f1f5f9;
     }
-    /* Heads-up notification overlay */
     .heads-up {
       position: absolute;
       top: 34px;
@@ -86,13 +85,14 @@
     .top-appbar {
       background: #fff;
       padding: 12px 16px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--dark);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
     .content {
       flex: 1;
@@ -188,7 +188,7 @@
       padding: 14px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
-    input[type="number"], input[type="text"] {
+    input[type="number"], input[type="text"], select {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
@@ -215,14 +215,26 @@
       font-size: 11px;
       line-height: 1.5;
     }
-    .qr-mock {
-      background: #f1f5f9;
-      border: 1px dashed #94a3b8;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-bottom: 8px;
+    }
+    .hyp-card {
+      background: #f8fafc;
       border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .hyp-card.done {
+      background: #f0fdf4;
+      border-color: #86efac;
     }
   </style>
 </head>
@@ -249,17 +261,17 @@
       </div>
 
       <div class="top-appbar">
-        <span id="appBarTitle">Pin Tài Chính</span>
-        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="showOnboardingModal()">🛡️ Quyền & Bảo mật</button>
+        <span id="appBarTitle">Lương Ngày • Pin Tài Chính</span>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="showOnboardingModal()">🛡️ Bảo mật</button>
       </div>
 
       <div id="tabContent" class="content"></div>
 
       <div class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab(0, this)">🔋<span>Pin ngày</span></button>
-        <button class="nav-btn" onclick="switchTab(1, this)">🛡️<span>Lá chắn</span></button>
-        <button class="nav-btn" onclick="switchTab(2, this)">🧪<span>Thử nghiệm</span></button>
-        <button class="nav-btn" onclick="switchTab(3, this)">💡<span>Khởi nghiệp</span></button>
+        <button class="nav-btn" onclick="switchTab(1, this)">🛡️<span>Lá chắn QR</span></button>
+        <button class="nav-btn" onclick="switchTab(2, this)">🧪<span>Kiểm chứng</span></button>
+        <button class="nav-btn" onclick="switchTab(3, this)">💼<span>Mô hình KD</span></button>
       </div>
     </div>
   </div>
@@ -267,9 +279,10 @@
   <!-- BANG DIEU KHIEN KICH BAN DEMO & HOME WIDGET -->
   <div class="side-panel">
     <div class="side-card">
-      <h2 style="margin:0 0 6px;font-size:18px;">Lương Ngày • Prototype MVP</h2>
+      <a href="index.html" class="back-link">← Về Landing Page MVP</a>
+      <h2 style="margin:0 0 6px;font-size:18px;">Lương Ngày • Demo 4 Tab (CH2021)</h2>
       <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">
-        Bản mô phỏng tương tác đầy đủ của ứng dụng Android trong thư mục <code>SafeSpendAndroid/</code>, thiết kế theo đúng tài liệu <b>Tư duy Công nghệ (EDP + Design Thinking)</b> và <b>Đổi mới Sáng tạo (MVP Build-Measure-Learn)</b>.
+        Bản mô phỏng tương tác khớp 1:1 với ứng dụng Android trong <code>SafeSpendAndroid/</code> cho môn <b>Đổi mới Sáng tạo & Khởi nghiệp (CH2021)</b>.
       </p>
     </div>
 
@@ -289,7 +302,7 @@
     </div>
 
     <div class="side-card">
-      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎬 Kịch bản Demo nhanh cho buổi Thuyết trình</div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎬 Kịch bản Demo nhanh khi Pitching (3–5 phút)</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn btn-green" onclick="simAllowance()">1. Nhận trợ cấp +4.5tr</button>
         <button class="btn btn-blue" onclick="triggerBankOpen('MB Bank')">2. Mở app quét QR</button>
@@ -318,10 +331,10 @@ const state = {
   cooldownUntil: 0,
   nextIsSplit: false,
   morningMsg: null,
-  test1Log: [],
-  test1Summary: '',
-  storyboardSteps: 0,
-  sceneNote: '',
+  h1Log: [],
+  h1Summary: '',
+  statusNote: '',
+  hypotheses: { h1: false, h2: false, h3: false },
   metrics: {
     pauseTriggered: 0,
     impulseAvoided: 0,
@@ -372,7 +385,12 @@ function switchTab(idx, btn) {
   state.tab = idx;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  const titles = ['Pin Tài Chính', 'Lá Chắn QR & Ngân Hàng', 'Thử Nghiệm • TDCN & TKKT', 'Khởi Nghiệp • ĐMST&KN'];
+  const titles = [
+    'Lương Ngày • Pin Tài Chính',
+    'Lá Chắn QR & Ngân Hàng',
+    'Kiểm Chứng MVP • CH2021',
+    'Mô Hình Kinh Doanh • BMC'
+  ];
   document.getElementById('appBarTitle').textContent = titles[idx];
   render();
 }
@@ -497,56 +515,39 @@ function render() {
       </div>
     `;
   } else if (state.tab === 2) {
-    c.innerHTML = `
-      <div class="card" style="background:#0f172a;color:#fff;">
-        <div style="font-weight:800;font-size:13px;">Tạo mẫu & Kiểm thử (TDCN & TKKT)</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Bảng phân cảnh nhập vai (4. PROTOTYPE), kiểm chứng 4 khối EDP và Lưới chụp phản hồi 4 ô (5. TEST).</div>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">🎭 Bảng phân cảnh nhập vai (${state.storyboardSteps}/4 cảnh)</div>
-        <div style="display:grid;gap:6px;">
-          <button class="btn btn-outline" style="text-align:left;" onclick="runStoryboard(1)">1. Đầu tháng nhận +4,5tr trợ cấp</button>
-          <button class="btn btn-outline" style="text-align:left;" onclick="runStoryboard(2)">2. Mở MB Bank chuẩn bị quét QR trà sữa</button>
-          <button class="btn btn-outline" style="text-align:left;" onclick="runStoryboard(3)">3. Tiêu vượt 150% -> Tự cân bằng 00:00</button>
-          <button class="btn btn-outline" style="text-align:left;" onclick="runStoryboard(4)">4. Kiểm chứng bộ lọc 20 mẫu Regex</button>
-        </div>
-        ${state.sceneNote ? `<div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-top:8px;">${state.sceneNote}</div>` : ''}
-        ${state.test1Summary ? `<div style="font-size:12px;font-weight:800;color:#16a34a;margin-top:6px;">${state.test1Summary}</div>` : ''}
-        ${state.test1Log.length ? `<div class="log-box" style="margin-top:6px;">${state.test1Log.join('<br/>')}</div>` : ''}
-      </div>
-
-      <div class="card">
-        <div style="font-weight:800;font-size:13px;">📋 Lưới chụp phản hồi 4 ô (5. TEST)</div>
-        <input id="fbName" type="text" placeholder="Tên sinh viên thử nghiệm..." />
-        <input id="fbKeep" type="text" placeholder="+ Điểm thích / Tiếp tục làm (Keep)..." />
-        <input id="fbStop" type="text" placeholder="- Điểm chưa ổn / Cần sửa (Stop)..." />
-        <input id="fbTry" type="text" placeholder="💡 Đề xuất muốn thử thêm (Try)..." />
-        <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="saveFb()">Lưu vào Evaluation Map</button>
-        ${state.feedbacks.map(f => `<div style="font-size:11px;margin-top:6px;color:#475569;">• <b>${f.name}</b> (${f.score}/5): Thích "${f.keep}" | Thử "${f.tryNext}"</div>`).join('')}
-      </div>
-    `;
-  } else {
+    const hypCount = [state.hypotheses.h1, state.hypotheses.h2, state.hypotheses.h3].filter(Boolean).length;
     const fCount = state.feedbacks.length;
     const avgScore = fCount ? (state.feedbacks.reduce((a, b) => a + b.score, 0) / fCount).toFixed(1) : '—';
-    const decision = fCount < 3 ? 'Đang thu thập dữ liệu (cần >= 3 lượt UAT)' : (Number(avgScore) >= 4.0 ? 'GIỮ HƯỚNG & MỞ RỘNG (Persevere)' : 'TINH CHỈNH NGUYÊN MẪU (Iterate)');
+    const decision = fCount < 3
+      ? 'Đang thu thập dữ liệu (cần >= 3 lượt phản hồi)'
+      : (Number(avgScore) >= 4.0 ? 'GIỮ HƯỚNG & MỞ RỘNG (Persevere)' : 'TINH CHỈNH NGUYÊN MẪU (Iterate)');
+
     c.innerHTML = `
-      <div class="card" style="background:#1e3a8a;color:#fff;">
-        <div style="font-weight:800;font-size:13px;">Khởi nghiệp ĐMST • Build – Measure – Learn</div>
-        <div style="font-size:11px;color:#dbeafe;margin-top:4px;">MVP Đơn tính năng + MVP Cổng giả (Fake Door) kiểm chứng giả thuyết giá trị & BMC.</div>
+      <div class="card" style="background:#0f172a;color:#fff;">
+        <div style="font-weight:800;font-size:13px;">Kiểm chứng MVP • Xây dựng – Đo lường – Học hỏi</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Kiểm tra 3 giả thuyết cốt lõi, thử mức độ chấp nhận gói Plus và thu thập phản hồi để cải tiến.</div>
       </div>
 
       <div class="card">
-        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">1. Đo lường & Học hỏi thực tế</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
-          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#1d4ed8;">${state.metrics.pauseTriggered}</b><div style="font-size:10px;color:#64748b;">Khoảng dừng đã bật</div></div>
-          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#16a34a;">${state.metrics.impulseAvoided}</b><div style="font-size:10px;color:#64748b;">Lần [Giữ lại tiền]</div></div>
-          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#7c3aed;">${fCount} (${avgScore})</b><div style="font-size:10px;color:#64748b;">Phản hồi UAT</div></div>
-          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#d97706;">${state.metrics.fakeDoorClicks}</b><div style="font-size:10px;color:#64748b;">Cổng giả gói Plus</div></div>
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">1. Kiểm tra 3 giả thuyết cốt lõi (${hypCount}/3)</div>
+        <div class="hyp-card ${state.hypotheses.h1 ? 'done' : ''}">
+          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h1 ? '✓ H1 (Đã kiểm tra):' : 'H1:'} Tự động lọc đa ngân hàng & chặn OTP</div>
+          <div style="font-size:11px;color:#64748b;margin:4px 0 6px;">Chạy 20 mẫu (10 giao dịch thật + 10 OTP/quảng cáo).</div>
+          <button class="btn btn-green" style="width:100%;" onclick="runH1Test()">Chạy thử H1 (20 mẫu thông báo)</button>
         </div>
-        <div style="margin-top:8px;padding:8px;border-radius:10px;background:${fCount >= 3 ? '#dcfce7' : '#fef3c7'};font-size:11px;font-weight:700;">
-          Quyết định vòng lặp: ${decision}
+        <div class="hyp-card ${state.hypotheses.h2 ? 'done' : ''}">
+          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h2 ? '✓ H2 (Đã kiểm tra):' : 'H2:'} Khoảng dừng nhận thức trước quét QR</div>
+          <div style="font-size:11px;color:#64748b;margin:4px 0 6px;">Nhắc ở mép trên khi mở app ngân hàng mà không che QR.</div>
+          <button class="btn btn-blue" style="width:100%;" onclick="runH2Test()">Mở MB Bank (Bật Khoảng dừng)</button>
         </div>
+        <div class="hyp-card ${state.hypotheses.h3 ? 'done' : ''}">
+          <div style="font-size:12px;font-weight:800;">${state.hypotheses.h3 ? '✓ H3 (Đã kiểm tra):' : 'H3:'} Tái cân bằng 00:00 không phán xét</div>
+          <div style="font-size:11px;color:#64748b;margin:4px 0 6px;">Vượt 150% -> sang 00:00 giữ định mức ngày mới >= 10.000đ.</div>
+          <button class="btn btn-orange" style="width:100%;" onclick="runH3Test()">Mô phỏng Vượt 150% -> Qua 00:00</button>
+        </div>
+        ${state.statusNote ? `<div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-top:6px;">${state.statusNote}</div>` : ''}
+        ${state.h1Summary ? `<div style="font-size:11px;font-weight:800;color:#16a34a;margin-top:4px;">${state.h1Summary}</div>` : ''}
+        ${state.h1Log.length ? `<div class="log-box" style="margin-top:6px;">${state.h1Log.join('<br/>')}</div>` : ''}
       </div>
 
       <div class="card">
@@ -557,24 +558,63 @@ function render() {
           <button class="btn ${state.metrics.fakeDoorPlan === '15.000đ / tháng' ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.metrics.fakeDoorPlan='15.000đ / tháng';render()">15.000đ / tháng</button>
           <button class="btn ${state.metrics.fakeDoorPlan === '99.000đ / năm' ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.metrics.fakeDoorPlan='99.000đ / năm';render()">99.000đ / năm</button>
         </div>
-        <button class="btn btn-green" style="width:100%;" onclick="clickFakeDoor()">Tôi quan tâm / Đăng ký sớm</button>
-        ${state.metrics.fakeDoorClicks > 0 ? `<div style="font-size:11px;color:#1d4ed8;margin-top:6px;">Đã ghi nhận lượt quan tâm (${state.metrics.fakeDoorPlan}) để kiểm chứng BMC — không thu tiền thật.</div>` : ''}
+        <button class="btn btn-green" style="width:100%;" onclick="clickFakeDoor()">Tôi sẵn sàng dùng thử gói Plus</button>
+        ${state.metrics.fakeDoorClicks > 0 ? `<div style="font-size:11px;color:#1d4ed8;margin-top:6px;">Đã ghi nhận ${state.metrics.fakeDoorClicks} lượt quan tâm (${state.metrics.fakeDoorPlan}) — KHÔNG thu tiền thật.</div>` : ''}
       </div>
 
       <div class="card">
-        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">3. VPC & BMC 9 ô rút gọn</div>
-        <div class="row" style="margin-bottom:8px;">
-          <button class="btn ${state.canvasTab === 0 ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.canvasTab=0;render()">VPC</button>
-          <button class="btn ${state.canvasTab === 1 ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.canvasTab=1;render()">BMC</button>
-          <button class="btn ${state.canvasTab === 2 ? 'btn-blue' : 'btn-outline'}" style="flex:1;" onclick="state.canvasTab=2;render()">UVP</button>
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">3. Đo lường & Quyết định vòng lặp</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#1d4ed8;">${state.metrics.pauseTriggered}</b><div style="font-size:10px;color:#64748b;">Khoảng dừng đã bật</div></div>
+          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#16a34a;">${state.metrics.impulseAvoided}</b><div style="font-size:10px;color:#64748b;">Lần [Giữ lại tiền]</div></div>
+          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#d97706;">${state.metrics.fakeDoorClicks}</b><div style="font-size:10px;color:#64748b;">Cổng giả gói Plus</div></div>
+          <div style="background:#f8fafc;padding:8px;border-radius:10px;"><b style="font-size:18px;color:#7c3aed;">${fCount} (${avgScore})</b><div style="font-size:10px;color:#64748b;">Phản hồi KH</div></div>
         </div>
-        <div style="font-size:11px;color:#475569;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;">
-          ${state.canvasTab === 0
-            ? '<b>Hồ sơ KH:</b> SV năm nhất sống bằng trợ cấp đầu tháng, quét QR dễ vung tay.<br/><b>Bản đồ giá trị:</b> Pin ngày Zero-friction + Khoảng dừng quy đổi suất cơm + Cân bằng 00:00 không phán xét.'
-            : state.canvasTab === 1
-            ? '<b>KH & Kênh:</b> SV ĐH tại HN, CLB sinh viên & CH Play.<br/><b>Chi phí & Doanh thu:</b> Server ~0đ (offline-first); Doanh thu Freemium gói Plus (15k/tháng).'
-            : '<b>Khác biệt UVP:</b> Có lớp TIỀN KIỂM trước khi quét QR + Miễn phí 0đ + Gom đa ngân hàng VN tự động.'}
+        <div style="margin-top:8px;padding:8px;border-radius:10px;background:${fCount >= 3 ? '#dcfce7' : '#fef3c7'};font-size:11px;font-weight:700;">
+          Quyết định: ${decision}
         </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;">4. Thu thập phản hồi để cải tiến</div>
+        <input id="fbName" type="text" placeholder="Tên / Năm học..." />
+        <select id="fbScore">
+          <option value="5">5/5 — Rất hữu ích</option>
+          <option value="4">4/5 — Khá ổn</option>
+          <option value="3">3/5 — Bình thường</option>
+          <option value="2">2/5 — Cần sửa nhiều</option>
+        </select>
+        <input id="fbKeep" type="text" placeholder="+ Điểm thích nhất..." />
+        <input id="fbStop" type="text" placeholder="- Điểm cần sửa..." />
+        <input id="fbTry" type="text" placeholder="💡 Tính năng muốn thêm..." />
+        <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="saveFb()">Lưu phản hồi cải tiến</button>
+        ${state.feedbacks.map(f => `<div style="font-size:11px;margin-top:6px;color:#475569;">• <b>${f.name}</b> (${f.score}/5): Thích "${f.keep}" | Thêm "${f.tryNext}"</div>`).join('')}
+      </div>
+    `;
+  } else {
+    const blocks = [
+      '<b>1. Khách hàng:</b><br/>• <i>Chính:</i> SV ĐH sống tự lập (dùng bản 0đ & chuyển đổi gói Plus 15k/tháng).<br/>• <i>Thứ cấp:</i> Phụ huynh chu cấp con xa nhà, người mới đi làm.<br/><b>2. Giải pháp giá trị:</b> Pin tài chính ngày, Khoảng dừng trước QR, lọc cục bộ không OTP, cân bằng 00:00.<br/><b>3. Hạ tầng:</b> Kotlin/Compose Offline-first, Regex đa ngân hàng VN, đối tác CLB sinh viên.<br/><b>4. Tài chính:</b> Server ~0đ; Doanh thu Freemium Plus + đối tác tài chính sinh viên minh bạch.',
+      '<b>Hồ sơ khách hàng:</b> SV tự lập nhận trợ cấp đầu tháng, quét QR nhanh nên dễ hụt tiền cuối tháng, ngại ghi tay & sợ lộ OTP.<br/><br/><b>Bản đồ giá trị:</b> Pin ngày tự động + Khoảng dừng quy đổi suất cơm 30k + Nút [Trả hộ 24h] + Cân bằng 00:00 không phán xét.',
+      '<b>Khách hàng chính:</b> SV ĐH sống tự lập (trả phí nâng cấp Plus).<br/><b>Khách hàng thứ cấp:</b> Phụ huynh & người mới đi làm.<br/><br/><b>TAM:</b> ~2,2 triệu SV Việt Nam (~264 tỷ/năm).<br/><b>SAM:</b> ~650.000 SV xa nhà ở HN & TP.HCM dùng Android/QR (~78 tỷ/năm).<br/><b>SOM:</b> 25.000 SV tại HN năm 1–2 (mục tiêu 4% chuyển đổi Plus ~1.000 thuê bao).',
+      '<b>So với Money Lover / MISA:</b> Tiền kiểm trước lúc quét QR thay vì hậu kiểm; miễn phí 0đ bản lõi.<br/><b>So với Safe to Spend 365:</b> Tự động gom đa ngân hàng VN cục bộ.<br/><b>So với one sec:</b> Hiển thị số dư an toàn & suất cơm thay vì chỉ đếm thở.'
+    ];
+    c.innerHTML = `
+      <div class="card" style="background:#1e3a8a;color:#fff;">
+        <div style="font-weight:800;font-size:13px;">Mô hình Kinh doanh & Thị trường (CH2021)</div>
+        <div style="font-size:11px;color:#dbeafe;margin-top:4px;">Freemium Sinh viên: Bản lõi 0đ + Lương Ngày Plus (15k/tháng hoặc 99k/năm).</div>
+      </div>
+
+      <div class="card">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px;">
+          <button class="btn ${state.canvasTab === 0 ? 'btn-blue' : 'btn-outline'}" style="padding:7px 2px;font-size:10px;" onclick="state.canvasTab=0;render()">BMC 9 ô</button>
+          <button class="btn ${state.canvasTab === 1 ? 'btn-blue' : 'btn-outline'}" style="padding:7px 2px;font-size:10px;" onclick="state.canvasTab=1;render()">VPC</button>
+          <button class="btn ${state.canvasTab === 2 ? 'btn-blue' : 'btn-outline'}" style="padding:7px 2px;font-size:10px;" onclick="state.canvasTab=2;render()">Thị trường</button>
+          <button class="btn ${state.canvasTab === 3 ? 'btn-blue' : 'btn-outline'}" style="padding:7px 2px;font-size:10px;" onclick="state.canvasTab=3;render()">UVP</button>
+        </div>
+        <div style="font-size:11.5px;color:#334155;line-height:1.5;background:#f8fafc;padding:12px;border-radius:12px;">
+          ${blocks[state.canvasTab]}
+        </div>
+        <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="exportSummaryAlert()">Xuất số liệu MVP cho Báo cáo CH2021</button>
       </div>
     `;
   }
@@ -590,13 +630,13 @@ function triggerBankOpen(bank) {
   document.getElementById('huBank').textContent = bank;
   document.getElementById('huBody').textContent = buildPauseText(s);
   document.getElementById('headsUp').classList.add('show');
-  if (state.tab === 3) render();
+  if (state.tab === 2) render();
 }
 
 function handleAvoidImpulse() {
   state.metrics.impulseAvoided++;
   document.getElementById('headsUp').classList.remove('show');
-  state.sceneNote = 'Tuyệt vời! Bạn vừa chọn [Giữ lại tiền] và tránh 1 khoản chi cảm tính.';
+  state.statusNote = 'Tuyệt vời! Bạn vừa chọn [Giữ lại tiền] và tránh 1 khoản chi cảm tính.';
   render();
 }
 
@@ -604,6 +644,7 @@ function handlePauseSplit() {
   state.nextIsSplit = true;
   state.metrics.splitUsed++;
   document.getElementById('headsUp').classList.remove('show');
+  state.statusNote = 'Đã bật chế độ [Trả hộ / Chia tiền] treo 24h.';
   render();
 }
 
@@ -611,25 +652,30 @@ function handlePauseCheckOnly() {
   state.cooldownUntil = Date.now() + 10 * 60000;
   state.metrics.checkOnlyUsed++;
   document.getElementById('headsUp').classList.remove('show');
+  state.statusNote = 'Đã bật Cooldown 10 phút [Chỉ xem số dư].';
   render();
 }
 
-function runStoryboard(step) {
-  state.storyboardSteps = Math.max(state.storyboardSteps, step);
-  if (step === 1) {
-    simAllowance();
-    state.sceneNote = 'Cảnh 1: Đã nhận +4,5tr đầu tháng và hiện thẻ tách tiền trọ/điện nước.';
-  } else if (step === 2) {
-    triggerBankOpen('MB Bank');
-    state.sceneNote = 'Cảnh 2: Đã bật Khoảng dừng nhận thức ở mép trên! Thử bấm [Giữ lại tiền].';
-  } else if (step === 3) {
-    simOverspend();
-    simMidnight();
-    state.sceneNote = 'Cảnh 3: Vượt 150% và qua 00:00 — hệ thống tự san đều nhẹ sang các ngày còn lại.';
-  } else {
-    runTwentyTest();
-    state.sceneNote = 'Cảnh 4: Đã kiểm chứng 20 mẫu thông báo (10 giao dịch + 10 tin nhiễu/OTP).';
-  }
+function runH1Test() {
+  state.hypotheses.h1 = true;
+  runTwentyTest();
+  state.statusNote = 'H1 hoàn tất: Nhận diện đúng giao dịch thật & chặn 100% OTP/quảng cáo.';
+  render();
+}
+
+function runH2Test() {
+  state.hypotheses.h2 = true;
+  triggerBankOpen('MB Bank');
+  state.statusNote = 'H2: Đã bật Khoảng dừng nhận thức ở mép trên! Thử bấm [Giữ lại tiền].';
+  render();
+}
+
+function runH3Test() {
+  state.hypotheses.h3 = true;
+  simOverspend();
+  simMidnight();
+  const s = snapshot();
+  state.statusNote = `H3 hoàn tất: Vượt 150% và qua 00:00 — định mức ngày mới ${fmt(s.todayAllowance)} (>= 10.000đ).`;
   render();
 }
 
@@ -719,18 +765,30 @@ function runTwentyTest() {
     { valid: false, text: 'MoMo: Moi ban be tang 500.000đ' },
     { valid: false, text: 'Gmail: Hoa don dien 180.000đ' }
   ];
-  state.test1Summary = '✅ Kết quả: Nhận diện 10/10 giao dịch thật • Chặn 10/10 tin nhiễu (100%)';
-  state.test1Log = samples.map(x => x.valid ? `<span style="color:#4ade80;">[NHẬN]</span> ${x.text}` : `<span style="color:#94a3b8;">[CHẶN]</span> ${x.text}`);
-  render();
+  state.h1Summary = '✅ H1 đạt: Nhận diện 10/10 giao dịch thật • Chặn 10/10 tin nhiễu (100%)';
+  state.h1Log = samples.map(x => x.valid ? `<span style="color:#4ade80;">[NHẬN]</span> ${x.text}` : `<span style="color:#94a3b8;">[CHẶN]</span> ${x.text}`);
 }
 
 function saveFb() {
   const name = document.getElementById('fbName').value || 'Tân sinh viên';
-  const keep = document.getElementById('fbKeep').value || 'Dễ nhìn, không ép buộc';
+  const score = Number(document.getElementById('fbScore').value) || 5;
+  const keep = document.getElementById('fbKeep').value || 'Dễ nhìn, không áp lực';
   const stop = document.getElementById('fbStop').value || 'Không có';
-  const tryNext = document.getElementById('fbTry').value || 'Thêm widget nhỏ hơn';
-  state.feedbacks.unshift({ name, keep, stop, tryNext, score: 5 });
+  const tryNext = document.getElementById('fbTry').value || 'Thêm hũ tiết kiệm';
+  state.feedbacks.unshift({ name, keep, stop, tryNext, score });
   render();
+}
+
+function exportSummaryAlert() {
+  const hypCount = [state.hypotheses.h1, state.hypotheses.h2, state.hypotheses.h3].filter(Boolean).length;
+  alert(
+    `=== SỐ LIỆU MVP DEMO (CH2021) ===\n` +
+    `- Giả thuyết đã kiểm chứng: ${hypCount}/3\n` +
+    `- Khoảng dừng đã bật: ${state.metrics.pauseTriggered}\n` +
+    `- Lần [Giữ lại tiền]: ${state.metrics.impulseAvoided}\n` +
+    `- Cổng giả Plus: ${state.metrics.fakeDoorClicks} lượt (${state.metrics.fakeDoorPlan})\n` +
+    `- Phản hồi khách hàng: ${state.feedbacks.length} lượt`
+  );
 }
 
 function showOnboardingModal() {

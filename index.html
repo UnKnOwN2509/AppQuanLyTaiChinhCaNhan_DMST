@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lương Ngày (SafeSpend) — Trợ lý Chi tiêu Trước Quét QR cho Sinh viên | MVP CH2021</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-bg: #dbeafe;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --slate: #f8fafc;
+      --dark: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--slate);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--dark);
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--dark); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 64px;
+      background: radial-gradient(circle at top right, #dcfce7 0%, #eff6ff 42%, #f8fafc 75%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--blue-bg);
+      color: var(--blue-dark);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 40px;
+      line-height: 1.18;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: #475569;
+      margin: 0 0 26px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-trust {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Preview widget card in Hero */
+    .battery-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .pause-mock {
+      margin-top: 14px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 36px; }
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      color: var(--dark);
+    }
+    .section-head p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .card h3 { margin: 10px 0 8px; font-size: 18px; color: var(--dark); }
+    .card p { margin: 0; font-size: 14px; color: #475569; }
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+    th { background: #f8fafc; color: var(--dark); font-weight: 800; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Pricing & Fake Door */
+    .pricing-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pricing-card.featured {
+      border-color: var(--blue);
+      box-shadow: 0 18px 40px rgba(29, 78, 216, 0.12);
+    }
+    .price-tag { font-size: 30px; font-weight: 900; color: var(--dark); }
+    ul.clean { margin: 0; padding-left: 18px; color: #334155; font-size: 14px; }
+    ul.clean li { margin-bottom: 6px; }
+
+    .form-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .alert-info {
+      background: var(--blue-bg);
+      color: var(--blue-dark);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .alert-ok {
+      background: var(--green-bg);
+      color: #14532d;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    footer {
+      background: var(--dark);
+      color: #cbd5e1;
+      padding: 36px 0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon">🔋</span>
+        <span>Lương Ngày <span style="font-weight:500;color:#64748b;font-size:14px;">(SafeSpend)</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#van-de">Thực trạng</a>
+        <a href="#giai-phap">Giải pháp & UVP</a>
+        <a href="#fake-door">Bảng giá & Dùng thử</a>
+        <a href="#khao-sat">Khảo sát KH</a>
+      </nav>
+      <a href="prototype-preview.html" class="btn btn-green btn-sm">▶ Mở Demo 4 Tab</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">🎓 Dự án CH2021 • Đổi mới Sáng tạo & Khởi nghiệp (HUST)</div>
+        <h1>Biết ngay hôm nay còn tiêu được bao nhiêu — trước khi quét mã QR</h1>
+        <p class="hero-sub">
+          <strong>Lương Ngày</strong> chuyển hóa khoản trợ cấp đầu tháng của sinh viên sống tự lập thành
+          <strong>Pin tài chính theo ngày</strong>, nhắc nhẹ đúng lúc bạn mở app ngân hàng để tránh vung tay quá trán và không còn cảnh hụt tiền ăn cuối tháng.
+        </p>
+        <div class="hero-cta">
+          <a href="prototype-preview.html" class="btn btn-green">▶ Trải nghiệm bản Demo 4 Tab</a>
+          <a href="#fake-door" class="btn btn-outline">🚀 Đăng ký dùng thử MVP</a>
+        </div>
+        <div class="hero-trust">
+          <span>✅ 100% xử lý cục bộ (không đọc OTP)</span>
+          <span>✅ Không cần ghi chép thủ công</span>
+          <span>✅ Miễn phí 0đ cho sinh viên</span>
+        </div>
+      </div>
+
+      <div class="battery-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:800;color:#16a34a;background:#dcfce7;padding:4px 10px;border-radius:999px;">🔋 AN TOÀN (100%)</span>
+          <span style="font-size:12px;color:#64748b;">Ngày 8/30</span>
+        </div>
+        <div style="font-size:13px;color:#64748b;">Định mức an toàn hôm nay</div>
+        <div style="font-size:34px;font-weight:900;color:#0f172a;margin:2px 0;">90.000đ</div>
+        <div style="font-size:13px;color:#475569;margin-bottom:10px;">🍚 Quy đổi: <strong>~ 3.0 suất cơm cuối tháng</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%;background:#16a34a;"></div></div>
+        <div class="pause-mock">
+          <div style="font-size:11px;font-weight:800;color:#15803d;">🛡️ KHOẢNG DỪNG TRƯỚC KHI QUÉT QR • MB BANK</div>
+          <div style="font-size:13px;font-weight:700;color:#0f172a;margin:4px 0 10px;">
+            “Hôm nay bạn còn 90.000đ an toàn (~ 3.0 suất cơm). Cân nhắc trước khi quét QR nhé!”
+          </div>
+          <div style="display:flex;gap:6px;">
+            <span style="flex:1;text-align:center;background:#16a34a;color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Giữ lại tiền</span>
+            <span style="flex:1;text-align:center;background:#1d4ed8;color:#fff;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Trả hộ 24h</span>
+            <span style="flex:1;text-align:center;background:#fff;border:1px solid #cbd5e1;padding:6px;border-radius:8px;font-size:11px;font-weight:700;">Xem số dư</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VAN DE -->
+  <section id="van-de">
+    <div class="container">
+      <div class="section-head">
+        <h2>Vì sao sinh viên nhận trợ cấp đầu tháng vẫn hay hết tiền cuối tháng?</h2>
+        <p>Ba rào cản tâm lý và hành vi phổ biến khi thanh toán không tiền mặt bằng mã QR.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon-box" style="background:#fef3c7;color:#d97706;">💸</div>
+          <h3>Ảo tưởng giàu đầu tháng</h3>
+          <p>Nhận 3–5 triệu đồng đầu tháng chưa trừ tiền trọ, điện nước khiến sinh viên nghĩ mình còn nhiều, dẫn đến tiêu gấp đôi định mức trong 10 ngày đầu.</p>
+        </div>
+        <div class="card">
+          <div class="icon-box" style="background:#ffedd5;color:#ea580c;">📱</div>
+          <h3>Quét QR quá nhanh, không xót tiền</h3>
+          <p>Thanh toán QR diễn ra trong vài giây và không tạo cảm giác mất tiền như rút tiền mặt; các app tài chính truyền thống chỉ thống kê sau khi tiền đã mất.</p>
+        </div>
+        <div class="card">
+          <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">🔒</div>
+          <h3>Ngại ghi tay & sợ lộ OTP</h3>
+          <p>Sinh viên bỏ app ghi chép thủ công sau 3–7 ngày, ngại cấp tài khoản ngân hàng cho app bên thứ 3 và dễ bỏ cuộc khi app báo đỏ trách móc.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GIAI PHAP & UVP -->
+  <section id="giai-phap" style="background:#ffffff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Giải pháp Lương Ngày — Tiền kiểm hành vi, không phán xét</h2>
+        <p>4 cơ chế liên hoàn giúp giữ nhịp chi tiêu đều đặn tới cuối tháng mà không cần nhập tay.</p>
+      </div>
+      <div class="grid-2" style="margin-bottom:32px;">
+        <div class="card">
+          <h3>1. Tự động lọc biến động 100% cục bộ</h3>
+          <p>Đọc thông báo +/- VND từ MB, VCB, BIDV, Techcombank, ACB, MoMo, ZaloPay ngay trên máy; chặn tuyệt đối mã OTP, quảng cáo và tin nhắn riêng tư.</p>
+        </div>
+        <div class="card">
+          <h3>2. Pin tài chính & quy đổi suất cơm</h3>
+          <p>Tách chi cố định (trọ, điện, nước), chia phần còn lại theo ngày và quy đổi thành số <strong>suất cơm cuối tháng (30.000đ/suất)</strong> trực quan ngay ngoài màn hình chính.</p>
+        </div>
+        <div class="card">
+          <h3>3. Khoảng dừng nhận thức trước lúc quét QR</h3>
+          <p>Hiện thẻ nhắc ở mép trên khi mở app ngân hàng (không che camera QR) kèm 3 nút: <strong>[Giữ lại tiền]</strong>, <strong>[Trả hộ / Chia tiền]</strong> (treo 24h) và <strong>[Chỉ xem số dư]</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>4. Tái cân bằng 00:00 không phán xét</h3>
+          <p>Lỡ chi vượt định mức cùng bạn bè? Hệ thống không khóa ví hay trách móc, mà chia đều nhẹ khoản vượt chi sang các ngày còn lại (luôn giữ sàn ≥ 10.000đ/ngày).</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí so sánh</th>
+              <th>Lương Ngày (MVP)</th>
+              <th>App ghi chép (Money Lover / MISA)</th>
+              <th>Safe to Spend 365 / one sec</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Thời điểm can thiệp</strong></td>
+              <td><strong style="color:#16a34a;">Tiền kiểm trước lúc quét QR</strong></td>
+              <td>Hậu kiểm (sau khi đã tiêu tiền)</td>
+              <td>Tạo độ trễ thở hoặc chỉ xem sau</td>
+            </tr>
+            <tr>
+              <td><strong>Tự động gom đa ngân hàng VN</strong></td>
+              <td><strong>Có (100% cục bộ, chặn OTP)</strong></td>
+              <td>Gói trả phí liên kết ngân hàng</td>
+              <td>Nhập tay / Không tối ưu app VN</td>
+            </tr>
+            <tr>
+              <td><strong>Quy đổi ngữ cảnh sinh viên</strong></td>
+              <td><strong>Suất cơm cuối tháng + Trả hộ 24h</strong></td>
+              <td>Danh mục kế toán phức tạp</td>
+              <td>Không có</td>
+            </tr>
+            <tr>
+              <td><strong>Chi phí cho sinh viên</strong></td>
+              <td><strong style="color:#16a34a;">0đ trọn đời (bản lõi)</strong></td>
+              <td>~59.000đ – 79.000đ/tháng gói mở rộng</td>
+              <td>Thu phí / Giới hạn tính năng</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANG GIA & CONG GIA FAKE DOOR -->
+  <section id="fake-door">
+    <div class="container">
+      <div class="section-head">
+        <h2>Mô hình Freemium & Cổng giả Đăng ký Dùng thử (Fake Door MVP)</h2>
+        <p>Đo lường mức độ quan tâm và sẵn sàng chi trả thực tế cho gói Lương Ngày Plus.</p>
+      </div>
+
+      <div class="grid-2" style="align-items:stretch;">
+        <div class="pricing-card">
+          <div style="font-size:12px;font-weight:800;color:#16a34a;">GÓI SINH VIÊN • CỐT LÕI</div>
+          <div class="price-tag">0đ <span style="font-size:15px;font-weight:600;color:#64748b;">/ trọn đời</span></div>
+          <p style="margin:0;font-size:14px;color:#475569;">Đủ toàn bộ tính năng lõi để sinh viên sống tự lập không bị hụt tiền ăn cuối tháng.</p>
+          <ul class="clean">
+            <li>Pin tài chính theo ngày & Home Screen Widget</li>
+            <li>Tự đọc thông báo đa ngân hàng 100% cục bộ</li>
+            <li>Khoảng dừng nhận thức trước khi quét QR</li>
+            <li>Treo khoản Trả hộ / Chia tiền 24h & cân bằng 00:00</li>
+          </ul>
+          <div style="margin-top:auto;padding-top:12px;">
+            <button class="btn btn-outline" style="width:100%;" onclick="selectPlan('Miễn phí 0đ - Sinh viên')">Chọn dùng thử gói 0đ</button>
+          </div>
+        </div>
+
+        <div class="pricing-card featured">
+          <div style="font-size:12px;font-weight:800;color:#1d4ed8;">LƯƠNG NGÀY PLUS • KIỂM CHỨNG DOANH THU BMC</div>
+          <div class="price-tag">15.000đ <span style="font-size:15px;font-weight:600;color:#64748b;">/ tháng hoặc 99.000đ / năm</span></div>
+          <p style="margin:0;font-size:14px;color:#475569;">Dành cho sinh viên muốn lập quỹ mục tiêu hoặc chia sẻ sức khỏe tài chính an toàn với phụ huynh.</p>
+          <ul class="clean">
+            <li>Tất cả tính năng của gói Sinh viên 0đ</li>
+            <li><strong>Tổng kết ẩn danh cuối tuần gửi phụ huynh</strong> (chỉ báo trạng thái ổn/cần hỗ trợ, không lộ chi tiết từng món)</li>
+            <li><strong>Hũ tiết kiệm mục tiêu</strong> (về quê, giáo trình, học phí)</li>
+            <li>Xuất báo cáo chi tiêu cuối tháng (PDF / CSV)</li>
+          </ul>
+          <div style="margin-top:auto;padding-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-blue" style="flex:1;" onclick="selectPlan('Plus 15.000đ / tháng')">Chọn 15k/tháng</button>
+            <button class="btn btn-green" style="flex:1;" onclick="selectPlan('Plus 99.000đ / năm')">Chọn 99k/năm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-box" style="margin-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:19px;">Đăng ký dùng thử sớm & Ghi nhận nhu cầu gói Plus</h3>
+          <span style="font-size:13px;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:6px 12px;border-radius:999px;">
+            Đã có <span id="fdTotalCount">0</span> lượt đăng ký trên trình duyệt này
+          </span>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="fdName">Họ tên / Năm học</label>
+            <input id="fdName" type="text" placeholder="VD: Minh Anh - SV năm 1 BKHN" />
+          </div>
+          <div class="field">
+            <label for="fdContact">Email hoặc SĐT nhận bản APK</label>
+            <input id="fdContact" type="text" placeholder="VD: email@sis.hust.edu.vn" />
+          </div>
+          <div class="field">
+            <label for="fdPlan">Gói bạn muốn trải nghiệm</label>
+            <select id="fdPlan">
+              <option value="Miễn phí 0đ - Sinh viên">Miễn phí 0đ - Sinh viên</option>
+              <option value="Plus 15.000đ / tháng" selected>Plus 15.000đ / tháng</option>
+              <option value="Plus 99.000đ / năm">Plus 99.000đ / năm</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="submitFakeDoor()">Tôi muốn đăng ký dùng thử MVP</button>
+        <div class="alert-info">
+          ℹ️ Lưu ý minh bạch: Đây là <strong>Cổng giả (Fake Door MVP)</strong> phục vụ kiểm chứng giả thuyết kinh doanh môn CH2021 — hệ thống <strong>KHÔNG thu tiền thật</strong>.
+        </div>
+        <div id="fdSuccessMsg" class="alert-ok" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHAO SAT & PHU LUC -->
+  <section id="khao-sat" style="background:#ffffff;border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <h2>Khảo sát & Thu thập phản hồi khách hàng (Phụ lục CH2021)</h2>
+        <p>Đánh giá thực tế từ tối thiểu 20 sinh viên để hoàn thiện MVP theo vòng lặp Xây dựng – Đo lường – Học hỏi.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>📋 Link Google Form Khảo sát chính thức</h3>
+          <p style="margin-bottom:14px;">
+            Nhóm thu thập dữ liệu phỏng vấn/khảo sát khách hàng (mục tiêu ≥ 20 sinh viên sống tự lập) qua biểu mẫu trực tuyến để tổng hợp biểu đồ vào Phụ lục báo cáo.
+          </p>
+          <!-- THAY LINK GOOGLE FORM CỦA NHÓM TẠI ĐÂY (thay href bên dưới bằng URL Google Form thật) -->
+          <a id="googleFormLink" href="#google-form-placeholder" onclick="handleFormLinkClick(event)" class="btn btn-blue">
+            📝 Mở Google Form khảo sát ([Điền link Google Form khảo sát của nhóm])
+          </a>
+          <p style="margin-top:12px;font-size:12px;color:#64748b;">
+            Gợi ý triển khai: Thay thuộc tính <code>href</code> trong <code>index.html</code> bằng link Google Form của nhóm trước khi bật GitHub Pages.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>💬 Góp ý nhanh sau khi dùng Demo 4 Tab</h3>
+          <div class="field">
+            <label for="svName">Tên / Trường / Năm học</label>
+            <input id="svName" type="text" placeholder="VD: Tuấn - K70 Bách khoa" />
+          </div>
+          <div class="field">
+            <label for="svScore">Mức độ hữu ích & dễ dùng (1–5)</label>
+            <select id="svScore">
+              <option value="5">5/5 — Rất hữu ích, muốn cài ngay</option>
+              <option value="4">4/5 — Hữu ích, cần chỉnh nhẹ giao diện</option>
+              <option value="3">3/5 — Bình thường</option>
+              <option value="2">2/5 — Chưa phù hợp thói quen của mình</option>
+              <option value="1">1/5 — Không cần thiết</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="svNote">Điều bạn thích nhất hoặc muốn cải thiện</label>
+            <textarea id="svNote" rows="2" placeholder="VD: Thích quy đổi suất cơm, muốn thêm hũ tiết kiệm về quê..."></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-green btn-sm" onclick="submitSurveyFeedback()">Gửi góp ý nhanh</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCollectedMarkdown()">Tải bảng phản hồi (.md)</button>
+          </div>
+          <div id="svSavedMsg" class="alert-ok" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <strong style="color:#fff;">Lương Ngày (SafeSpend) — MVP Đổi mới Sáng tạo & Khởi nghiệp</strong><br/>
+        <span>Học phần CH2021 • Đại học Bách khoa Hà Nội • [Điền tên nhóm / GVHD]</span>
+      </div>
+      <div style="display:flex;gap:14px;">
+        <a href="prototype-preview.html" style="color:#4ade80;font-weight:700;">Bản Demo 4 Tab</a>
+        <a href="https://github.com/UnKnOwN2509/AppQuanLyTaiChinhCaNhan_DMST" target="_blank" rel="noopener" style="color:#93c5fd;font-weight:700;">GitHub Repo</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const LS_FAKE_DOOR = 'luong_ngay_dmst_fake_door_v1';
+const LS_SURVEY = 'luong_ngay_dmst_survey_v1';
+
+function getList(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+  catch { return []; }
+}
+
+function saveList(key, arr) {
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function updateCounter() {
+  document.getElementById('fdTotalCount').textContent = getList(LS_FAKE_DOOR).length;
+}
+
+function selectPlan(plan) {
+  document.getElementById('fdPlan').value = plan;
+  document.getElementById('fdName').focus();
+}
+
+function submitFakeDoor() {
+  const name = document.getElementById('fdName').value.trim() || 'Sinh viên ẩn danh';
+  const contact = document.getElementById('fdContact').value.trim() || 'Chưa để lại liên hệ';
+  const plan = document.getElementById('fdPlan').value;
+  const list = getList(LS_FAKE_DOOR);
+  list.unshift({ name, contact, plan, time: new Date().toLocaleString('vi-VN') });
+  saveList(LS_FAKE_DOOR, list);
+  updateCounter();
+
+  const msg = document.getElementById('fdSuccessMsg');
+  msg.style.display = 'block';
+  msg.textContent = `Cảm ơn ${name}! Đã ghi nhận đăng ký dùng thử gói "${plan}" (tổng ${list.length} lượt ghi nhận trên trình duyệt — không thu phí thật).`;
+  document.getElementById('fdName').value = '';
+  document.getElementById('fdContact').value = '';
+}
+
+function submitSurveyFeedback() {
+  const name = document.getElementById('svName').value.trim() || 'Tân sinh viên';
+  const score = Number(document.getElementById('svScore').value);
+  const note = document.getElementById('svNote').value.trim() || 'Không có ghi chú thêm';
+  const list = getList(LS_SURVEY);
+  list.unshift({ name, score, note, time: new Date().toLocaleString('vi-VN') });
+  saveList(LS_SURVEY, list);
+
+  const msg = document.getElementById('svSavedMsg');
+  msg.style.display = 'block';
+  msg.textContent = `Đã lưu phản hồi của ${name} (${score}/5). Tổng số phản hồi đã lưu trên trình duyệt: ${list.length}.`;
+  document.getElementById('svName').value = '';
+  document.getElementById('svNote').value = '';
+}
+
+function exportCollectedMarkdown() {
+  const fd = getList(LS_FAKE_DOOR);
+  const sv = getList(LS_SURVEY);
+  const lines = [
+    '# Tổng hợp dữ liệu Landing Page MVP — Lương Ngày (CH2021)',
+    '',
+    `## 1. Lượt đăng ký Cổng giả (Fake Door): ${fd.length} lượt`,
+    '| STT | Họ tên / Năm học | Gói quan tâm | Thời gian |',
+    '| :--- | :--- | :--- | :--- |',
+    ...fd.map((x, i) => `| ${i + 1} | ${x.name} | ${x.plan} | ${x.time} |`),
+    '',
+    `## 2. Phản hồi nhanh trên Landing Page: ${sv.length} lượt`,
+    '| STT | Người thử | Điểm | Góp ý cải tiến | Thời gian |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+    ...sv.map((x, i) => `| ${i + 1} | ${x.name} | ${x.score}/5 | ${x.note} | ${x.time} |`)
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'phan-hoi-landing-page-luong-ngay.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function handleFormLinkClick(e) {
+  const link = document.getElementById('googleFormLink').getAttribute('href');
+  if (link === '#google-form-placeholder') {
+    e.preventDefault();
+    alert('Placeholder: Hãy thay href="#google-form-placeholder" trong file index.html bằng link Google Form khảo sát thật của nhóm trước khi phát hành!');
+  }
+}
+
+updateCounter();
+</script>
+</body>
+</html>

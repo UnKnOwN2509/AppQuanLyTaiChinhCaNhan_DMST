@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.tdcn.luongngay"
+    namespace = "com.dmst.luongngay"
     compileSdk = 35
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.tdcn.luongngay"
+        applicationId = "com.dmst.luongngay"
         minSdk = 28 // Android 9.0+ theo dac ta du an
         targetSdk = 35
         versionCode = 1
