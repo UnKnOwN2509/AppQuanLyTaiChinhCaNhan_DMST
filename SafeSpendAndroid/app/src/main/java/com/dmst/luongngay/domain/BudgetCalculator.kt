@@ -4,6 +4,7 @@ import com.dmst.luongngay.model.BatteryLevel
 import com.dmst.luongngay.model.BudgetSnapshot
 import com.dmst.luongngay.model.MonthBudgetState
 import com.dmst.luongngay.model.SavingsGoal
+import com.dmst.luongngay.model.SubscriptionTier
 import com.dmst.luongngay.model.TransactionRecord
 import com.dmst.luongngay.model.TransactionType
 import java.text.NumberFormat
@@ -14,7 +15,6 @@ import kotlin.math.roundToInt
 object BudgetCalculator {
 
     private const val MIN_SAFE_FLOOR_VND = 10_000L
-    private const val LARGE_ALLOWANCE_THRESHOLD_VND = 1_000_000L
 
     fun computeSnapshot(
         state: MonthBudgetState,
@@ -31,21 +31,24 @@ object BudgetCalculator {
         }
         val remainingDaysIncludingToday = max(1, cycleLength - cycleDayElapsed + 1)
 
-        val baseAfterFixed = max(0L, state.monthlyAllowanceVnd - state.totalFixedVnd)
-        val suggestedTenPercent = (state.monthlyAllowanceVnd.coerceAtLeast(0L) * 10L) / 100L
-        val appliedTenPercent = if (state.enableTenPercentSavings && state.subscriptionTier.hasPlusFeatures) {
+        val cycleBudget = state.monthlyAllowanceVnd + state.cycleExtraIncomeVnd + state.carryOverVnd
+        val budgetAfterFixed = max(0L, cycleBudget - state.fixedCostsVnd)
+        val suggestedTenPercent = (max(0L, cycleBudget) * 10L) / 100L
+
+        val activeTier = state.effectiveTier
+        val appliedTenPercent = if (state.enableTenPercentSavings && activeTier.hasPlusFeatures) {
             suggestedTenPercent
         } else {
             0L
         }
-        val goalsReserve = if (state.subscriptionTier.hasProFeatures) {
+        val goalsReserve = if (activeTier.hasProFeatures) {
             savingsGoals.sumOf { it.targetVnd.coerceAtLeast(0L) }
         } else {
             0L
         }
         val totalSavingsReserved = appliedTenPercent + goalsReserve
 
-        val disposableMonthPool = max(0L, baseAfterFixed - totalSavingsReserved)
+        val disposableMonthPool = max(0L, budgetAfterFixed - totalSavingsReserved)
         val standardDaily = if (disposableMonthPool <= 0L) {
             0L
         } else {
@@ -65,8 +68,12 @@ object BudgetCalculator {
         val remainingMonthPool = max(0L, netSpendableRemaining)
 
         // Kiem tra ngan sach sau chi co dinh con lai co du cho tong muc tieu tiet kiem khong
-        val remainingAfterFixedBeforeSavings = max(0L, baseAfterFixed - totalPersonalSpent)
+        val remainingAfterFixedBeforeSavings = max(0L, budgetAfterFixed - totalPersonalSpent)
         val savingsShortfall = max(0L, totalSavingsReserved - remainingAfterFixedBeforeSavings)
+
+        // Du no thang: chi vuot qua 100% ngan sach sau chi co dinh (da an het ca phan tiet kiem)
+        val monthlyDebt = max(0L, totalPersonalSpent - budgetAfterFixed)
+        val isInMonthlyDebt = monthlyDebt > 0L
 
         val rawPercent = if (todayAllowance <= 0L) {
             0
@@ -78,7 +85,7 @@ object BudgetCalculator {
 
         val isOverDailyLimit = todayRemaining < 0L
         val level = when {
-            isOverDailyLimit || rawPercent < 20 -> BatteryLevel.OVER_LIMIT
+            isInMonthlyDebt || isOverDailyLimit || rawPercent < 20 -> BatteryLevel.OVER_LIMIT
             rawPercent <= 50 -> BatteryLevel.CAUTION
             else -> BatteryLevel.SAFE
         }
@@ -86,22 +93,32 @@ object BudgetCalculator {
         val timeElapsedPct = ((cycleDayElapsed.toDouble() / cycleLength.toDouble()) * 100.0)
             .roundToInt()
             .coerceIn(0, 100)
-        val budgetSpentPct = if (disposableMonthPool <= 0L) {
+
+        // Ty le da tieu so voi ngan sach sau chi co dinh (khong gioi han tran 100%)
+        val budgetSpentPct = if (budgetAfterFixed <= 0L) {
             if (totalPersonalSpent > 0L) 100 else 0
         } else {
-            ((totalPersonalSpent.toDouble() / disposableMonthPool.toDouble()) * 100.0)
-                .roundToInt()
-                .coerceIn(0, 100)
+            max(0, ((totalPersonalSpent.toDouble() / budgetAfterFixed.toDouble()) * 100.0).roundToInt())
         }
-        val burnRateWarning = budgetSpentPct > timeElapsedPct + 5 || netSpendableRemaining < 0L
+
+        val burnRateWarning = budgetSpentPct > timeElapsedPct + 5 ||
+            netSpendableRemaining < 0L ||
+            isInMonthlyDebt
         val savingsAtRisk = isOverDailyLimit ||
             savingsShortfall > 0L ||
+            isInMonthlyDebt ||
             (totalSavingsReserved > 0L && burnRateWarning)
 
         return BudgetSnapshot(
+            cycleBudgetVnd = cycleBudget,
+            budgetAfterFixedVnd = budgetAfterFixed,
             disposableMonthPoolVnd = disposableMonthPool,
             remainingMonthPoolVnd = remainingMonthPool,
             netSpendableRemainingVnd = netSpendableRemaining,
+            monthlyDebtVnd = monthlyDebt,
+            isInMonthlyDebt = isInMonthlyDebt,
+            carryOverVnd = state.carryOverVnd,
+            extraIncomeVnd = state.cycleExtraIncomeVnd,
             remainingDaysInMonth = remainingDaysIncludingToday,
             cycleDayElapsed = cycleDayElapsed,
             cycleLengthDays = cycleLength,
@@ -130,9 +147,7 @@ object BudgetCalculator {
         return when (record.type) {
             TransactionType.INCOME -> {
                 val updated = state.copy(
-                    monthlyAllowanceVnd = state.monthlyAllowanceVnd + record.amountVnd,
-                    needsAllowanceSetupPrompt = state.needsAllowanceSetupPrompt ||
-                        record.amountVnd >= LARGE_ALLOWANCE_THRESHOLD_VND
+                    cycleExtraIncomeVnd = state.cycleExtraIncomeVnd + record.amountVnd
                 )
                 updated to record
             }
@@ -147,8 +162,8 @@ object BudgetCalculator {
     }
 
     /**
-     * Tu dong can bang ngan sach luc 00:00 ngay moi theo chu ky 31 ngay tinh tu ngay Refill.
-     * Khi cham dung ngay Refill, chu ky moi bat dau va reset phan chi trong ky truoc ve 0.
+     * Tu dong can bang ngan sach luc 00:00 ngay moi, tinh Streak va thuong Pro 5 ngay khi Free dat 30 ngay.
+     * Khi cham ngay Refill: cong tien du sang thang sau (carryOverVnd), neu dang no thi luu pendingDebtVnd de hoi nguoi dung.
      */
     fun rolloverToNewDay(
         state: MonthBudgetState,
@@ -161,13 +176,37 @@ object BudgetCalculator {
 
         val beforeSnapshot = computeSnapshot(state, savingsGoals)
         val delta = max(0L, state.todayPersonalSpentVnd - beforeSnapshot.todayDailyAllowanceVnd)
+        val newStreak = if (delta == 0L) state.safeStreakDays + 1 else 0
+
+        var trial = state.proTrialDaysRemaining
+        var streak = newStreak
+        var rewardMsg: String? = null
+
+        if (trial > 0) {
+            trial -= 1
+            if (trial == 0) {
+                streak = 0
+                rewardMsg = "Đã hết 5 ngày SafeSpend Pro miễn phí. Streak bắt đầu đếm lại từ 0 — giữ an toàn 30 ngày để nhận tiếp!"
+            }
+        } else if (state.subscriptionTier == SubscriptionTier.FREE && streak >= MonthBudgetState.STREAK_REWARD_DAYS) {
+            trial = MonthBudgetState.PRO_TRIAL_DAYS
+            rewardMsg = "Chúc mừng! Streak an toàn 30 ngày — bạn được mở SafeSpend Pro miễn phí 5 ngày."
+        }
 
         if (normalizedNewDay == refillDay) {
+            val leftover = beforeSnapshot.netSpendableRemainingVnd
+            val carry = if (leftover > 0L) leftover else 0L
+            val debt = beforeSnapshot.monthlyDebtVnd
             return state.copy(
                 priorDaysPersonalSpentVnd = 0L,
                 todayPersonalSpentVnd = 0L,
+                cycleExtraIncomeVnd = 0L,
+                carryOverVnd = carry,
+                pendingDebtVnd = debt,
                 currentDayOfMonth = normalizedNewDay,
-                safeStreakDays = if (delta == 0L) state.safeStreakDays + 1 else 0,
+                safeStreakDays = streak,
+                proTrialDaysRemaining = trial,
+                lastRewardMessage = rewardMsg,
                 lastRecalibrationDeltaVnd = 0L,
                 lastRecalibrationPerDayVnd = 0L
             )
@@ -185,30 +224,38 @@ object BudgetCalculator {
             priorDaysPersonalSpentVnd = state.priorDaysPersonalSpentVnd + state.todayPersonalSpentVnd,
             todayPersonalSpentVnd = 0L,
             currentDayOfMonth = normalizedNewDay,
-            safeStreakDays = if (delta == 0L) state.safeStreakDays + 1 else 0,
+            safeStreakDays = streak,
+            proTrialDaysRemaining = trial,
+            lastRewardMessage = rewardMsg,
             lastRecalibrationDeltaVnd = delta,
             lastRecalibrationPerDayVnd = perDayAdjustment
         )
     }
 
     fun buildCognitivePauseMessage(snapshot: BudgetSnapshot): String {
-        return if (!snapshot.isOverDailyLimit) {
-            "Pin ngày còn ${snapshot.batteryPercent}% (${formatVnd(snapshot.todayRemainingVnd)} / ${formatVnd(snapshot.todayDailyAllowanceVnd)}). Cân nhắc trước khi chuyển khoản nhé!"
-        } else {
-            "Bạn đã tiêu quá 100% pin ngày (vượt ${formatVnd(-snapshot.todayRemainingVnd)}) — có thể không đủ cho mục tiêu tiết kiệm!"
+        return when {
+            snapshot.isInMonthlyDebt ->
+                "Bạn đã tiêu quá 100% ngân sách tháng — bạn đang dư nợ ${formatVnd(snapshot.monthlyDebtVnd)}!"
+            snapshot.isOverDailyLimit ->
+                "Bạn đã tiêu quá 100% pin ngày (vượt ${formatVnd(-snapshot.todayRemainingVnd)}) — đang tiêu nhanh hơn dự kiến, có thể không đủ cho mục tiêu tiết kiệm!"
+            else ->
+                "Pin ngày còn ${snapshot.batteryPercent}% (${formatVnd(snapshot.todayRemainingVnd)} an toàn hôm nay). Cân nhắc trước khi chuyển khoản nhé!"
         }
     }
 
     fun buildPostTransactionMessage(record: TransactionRecord, snapshot: BudgetSnapshot): String {
         val actionLabel = if (record.type == TransactionType.INCOME) {
-            "Đã cộng +${formatVnd(record.amountVnd)}"
+            "Đã cộng +${formatVnd(record.amountVnd)} vào ngân sách tháng này"
         } else {
             "Đã trừ -${formatVnd(record.amountVnd)}"
         }
-        val balanceText = if (!snapshot.isOverDailyLimit) {
-            "Pin ngày còn ${snapshot.batteryPercent}% (${formatVnd(snapshot.todayRemainingVnd)} an toàn hôm nay)."
-        } else {
-            "Bạn đã tiêu quá 100% pin ngày (vượt ${formatVnd(-snapshot.todayRemainingVnd)}) — có thể không đủ cho mục tiêu tiết kiệm!"
+        val balanceText = when {
+            snapshot.isInMonthlyDebt ->
+                "Bạn đã tiêu quá 100% ngân sách tháng — bạn đang dư nợ ${formatVnd(snapshot.monthlyDebtVnd)}!"
+            snapshot.isOverDailyLimit ->
+                "Bạn đã tiêu quá 100% pin ngày (vượt ${formatVnd(-snapshot.todayRemainingVnd)}) — đang tiêu nhanh hơn dự kiến, có thể không đủ cho mục tiêu tiết kiệm!"
+            else ->
+                "Pin ngày còn ${snapshot.batteryPercent}% (${formatVnd(snapshot.todayRemainingVnd)} an toàn hôm nay)."
         }
         return "$actionLabel • $balanceText"
     }

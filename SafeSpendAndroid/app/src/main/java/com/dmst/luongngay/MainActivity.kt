@@ -107,12 +107,10 @@ class MainActivity : ComponentActivity() {
                         onRequestFloatingNotifSettings = { PermissionHelper.openFloatingNotificationSettings(context) },
                         onRequestOverlayPermission = { PermissionHelper.openOverlayPermissionSettings(context) },
                         onRequestBatteryOptimization = { PermissionHelper.openBatteryOptimizationSettings(context) },
-                        onCompleteWithAllowance = { allowance, rent, utilities, other, refillDay, enableTenPct, priorSpent ->
+                        onCompleteWithAllowance = { allowance, fixedCosts, refillDay, enableTenPct, priorSpent ->
                             repo.updateAllowanceSettings(
                                 monthlyAllowance = allowance,
-                                fixedRent = rent,
-                                fixedUtilities = utilities,
-                                fixedOther = other,
+                                fixedCosts = fixedCosts,
                                 budgetRefillDay = refillDay,
                                 enableTenPercentSavings = enableTenPct,
                                 priorDaysSpent = priorSpent
@@ -179,7 +177,7 @@ class MainActivity : ComponentActivity() {
                                     uiState = uiState,
                                     onUpdateAllowance = repo::updateAllowanceSettings,
                                     onUpdatePriorSpent = repo::updatePriorDaysSpent,
-                                    onDismissSetupPrompt = repo::dismissSetupPrompt,
+                                    onResolvePendingDebt = repo::resolvePendingDebt,
                                     onAddSavingsGoal = repo::addSavingsGoal,
                                     onDeleteSavingsGoal = repo::deleteSavingsGoal,
                                     onNavigateToUpgrade = { selectedTab = 2 }

@@ -11,6 +11,7 @@ import com.dmst.luongngay.model.TransactionRecord
 import com.dmst.luongngay.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,9 +74,7 @@ class BudgetAndParserTest {
     fun testFinancialBatteryThresholds_SafeCautionOverLimit() {
         val base = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 300_000L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_800_000L,
             priorDaysPersonalSpentVnd = 0L,
             todayPersonalSpentVnd = 0L,
             budgetRefillDay = 1,
@@ -100,9 +99,7 @@ class BudgetAndParserTest {
     fun testOverspend150Percent_RolloverKeepsNextDayPositive() {
         val state = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 300_000L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_800_000L,
             priorDaysPersonalSpentVnd = 0L,
             todayPersonalSpentVnd = 135_000L,
             budgetRefillDay = 1,
@@ -119,28 +116,35 @@ class BudgetAndParserTest {
     }
 
     @Test
-    fun testLargeAllowanceIncome_TriggersFixedCostPrompt() {
-        val initial = MonthBudgetState(monthlyAllowanceVnd = 0L, needsAllowanceSetupPrompt = false)
+    fun testIncome_AutoAddsToCurrentCycleBudgetAndSavings() {
+        val initial = MonthBudgetState(
+            monthlyAllowanceVnd = 4_000_000L,
+            fixedCostsVnd = 1_500_000L,
+            needsAllowanceSetupPrompt = false
+        )
         val income = TransactionRecord(
             id = "inc-1",
             bankName = "MB Bank",
             packageName = "com.mbmobile",
             type = TransactionType.INCOME,
-            amountVnd = 4_500_000L,
-            note = "Tro cap dau thang"
+            amountVnd = 1_000_000L,
+            note = "Thu nhap them trong thang"
         )
         val (updated, _) = BudgetCalculator.applyTransaction(initial, income)
-        assertEquals(4_500_000L, updated.monthlyAllowanceVnd)
-        assertTrue(updated.needsAllowanceSetupPrompt)
+        assertEquals(1_000_000L, updated.cycleExtraIncomeVnd)
+        assertEquals(4_000_000L, updated.monthlyAllowanceVnd)
+        assertFalse(updated.needsAllowanceSetupPrompt)
+
+        val snap = BudgetCalculator.computeSnapshot(updated)
+        assertEquals(5_000_000L, snap.cycleBudgetVnd)
+        assertEquals(500_000L, snap.suggestedTenPercentVnd)
     }
 
     @Test
     fun testSafeStreak_IncrementsOnSafeDayAndResetsOnOverspend() {
         val base = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 300_000L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_800_000L,
             safeStreakDays = 3,
             todayPersonalSpentVnd = 40_000L,
             budgetRefillDay = 1,
@@ -207,9 +211,7 @@ class BudgetAndParserTest {
         val goals = listOf(SavingsGoal(id = "g1", name = "Ve xe ve que", targetVnd = 400_000L))
         val freeState = MonthBudgetState(
             monthlyAllowanceVnd = 5_000_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 0L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_500_000L,
             enableTenPercentSavings = true,
             subscriptionTier = SubscriptionTier.FREE
         )
@@ -252,9 +254,7 @@ class BudgetAndParserTest {
     fun testMidMonthPriorSpent_DeductedForBurnRateAndDailyAllowance() {
         val state = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_400_000L,
-            fixedUtilitiesVnd = 0L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_400_000L,
             budgetRefillDay = 1,
             currentDayOfMonth = 16,
             cycleLengthDays = 31,
@@ -272,9 +272,7 @@ class BudgetAndParserTest {
     fun testOver100PercentDailyBattery_ShowsSavingsWarningInPauseAndPostTx() {
         val overspentState = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 300_000L,
-            fixedOtherVnd = 0L,
+            fixedCostsVnd = 1_800_000L,
             priorDaysPersonalSpentVnd = 0L,
             todayPersonalSpentVnd = 120_000L,
             budgetRefillDay = 1,
@@ -315,5 +313,105 @@ class BudgetAndParserTest {
         assertEquals("1.500", BudgetCalculator.formatDigitsWithDots("1500"))
         assertEquals("1.500.000", BudgetCalculator.formatDigitsWithDots("1500000"))
         assertEquals("100.000.000", BudgetCalculator.formatDigitsWithDots("100000000"))
+    }
+
+    @Test
+    fun testRefill_CarriesLeftoverAndFlagsDebt() {
+        // Case A: leftover positive -> carried over to next cycle, extraIncome reset to 0
+        val withLeftover = MonthBudgetState(
+            monthlyAllowanceVnd = 4_000_000L,
+            fixedCostsVnd = 2_000_000L,
+            cycleExtraIncomeVnd = 500_000L,
+            priorDaysPersonalSpentVnd = 1_500_000L,
+            todayPersonalSpentVnd = 100_000L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 31,
+            cycleLengthDays = 31
+        )
+        // budgetAfterFixed = 2.500.000, spent = 1.600.000 -> leftover = 900.000
+        val nextWithCarry = BudgetCalculator.rolloverToNewDay(withLeftover, newDayOfMonth = 1)
+        assertEquals(900_000L, nextWithCarry.carryOverVnd)
+        assertEquals(0L, nextWithCarry.pendingDebtVnd)
+        assertEquals(0L, nextWithCarry.cycleExtraIncomeVnd)
+        assertEquals(0L, nextWithCarry.priorDaysPersonalSpentVnd)
+
+        // Verify 10% suggestion includes carry-over
+        val nextSnap = BudgetCalculator.computeSnapshot(nextWithCarry)
+        assertEquals(4_900_000L, nextSnap.cycleBudgetVnd)
+        assertEquals(490_000L, nextSnap.suggestedTenPercentVnd)
+
+        // Case B: overspent beyond budgetAfterFixed -> pendingDebt flagged, carryOver = 0
+        val withDebt = MonthBudgetState(
+            monthlyAllowanceVnd = 3_000_000L,
+            fixedCostsVnd = 1_000_000L,
+            priorDaysPersonalSpentVnd = 2_300_000L,
+            todayPersonalSpentVnd = 200_000L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 31,
+            cycleLengthDays = 31
+        )
+        // budgetAfterFixed = 2.000.000, totalSpent = 2.500.000 -> debt = 500.000
+        val nextWithDebt = BudgetCalculator.rolloverToNewDay(withDebt, newDayOfMonth = 1)
+        assertEquals(0L, nextWithDebt.carryOverVnd)
+        assertEquals(500_000L, nextWithDebt.pendingDebtVnd)
+    }
+
+    @Test
+    fun testMonthlyDebt_PercentAbove100AndDebtMessage() {
+        val state = MonthBudgetState(
+            monthlyAllowanceVnd = 3_000_000L,
+            fixedCostsVnd = 1_000_000L,
+            priorDaysPersonalSpentVnd = 2_500_000L,
+            todayPersonalSpentVnd = 0L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 20,
+            cycleLengthDays = 31
+        )
+        val snap = BudgetCalculator.computeSnapshot(state)
+        assertEquals(125, snap.budgetSpentPercent)
+        assertEquals(500_000L, snap.monthlyDebtVnd)
+        assertTrue(snap.isInMonthlyDebt)
+
+        val pauseMsg = BudgetCalculator.buildCognitivePauseMessage(snap)
+        assertTrue(pauseMsg.contains("dư nợ"))
+        assertTrue(pauseMsg.contains("500.000đ"))
+    }
+
+    @Test
+    fun testStreak30_AutoActivatesProTrialThenResets() {
+        val freeDay29 = MonthBudgetState(
+            monthlyAllowanceVnd = 4_500_000L,
+            fixedCostsVnd = 2_000_000L,
+            safeStreakDays = 29,
+            todayPersonalSpentVnd = 10_000L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 2,
+            cycleLengthDays = 31,
+            subscriptionTier = SubscriptionTier.FREE
+        )
+        val triggered = BudgetCalculator.rolloverToNewDay(freeDay29, newDayOfMonth = 3)
+        assertEquals(30, triggered.safeStreakDays)
+        assertEquals(5, triggered.proTrialDaysRemaining)
+        assertEquals(SubscriptionTier.PRO, triggered.effectiveTier)
+        assertEquals(SubscriptionTier.FREE, triggered.subscriptionTier)
+        assertNotNull(triggered.lastRewardMessage)
+
+        var current = triggered
+        for (i in 1..5) {
+            current = BudgetCalculator.rolloverToNewDay(
+                current.copy(todayPersonalSpentVnd = 10_000L),
+                newDayOfMonth = 3 + i
+            )
+        }
+        assertEquals(0, current.proTrialDaysRemaining)
+        assertEquals(0, current.safeStreakDays)
+        assertEquals(SubscriptionTier.FREE, current.effectiveTier)
+        assertNotNull(current.lastRewardMessage)
+
+        // PLUS user reaching streak 30 should NOT trigger free trial
+        val plusDay29 = freeDay29.copy(subscriptionTier = SubscriptionTier.PLUS)
+        val plusRolled = BudgetCalculator.rolloverToNewDay(plusDay29, newDayOfMonth = 3)
+        assertEquals(0, plusRolled.proTrialDaysRemaining)
+        assertEquals(SubscriptionTier.PLUS, plusRolled.effectiveTier)
     }
 }

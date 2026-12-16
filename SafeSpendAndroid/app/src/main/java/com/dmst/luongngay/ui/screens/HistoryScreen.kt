@@ -68,7 +68,7 @@ fun HistoryScreen(
     var selectedFilter by remember { mutableIntStateOf(0) } // 0: Tat ca, 1: Chi, 2: Thu
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val isPro = uiState.budgetState.subscriptionTier.hasProFeatures
+    val isPro = uiState.budgetState.effectiveTier.hasProFeatures
 
     val totalIncome = uiState.transactions
         .filter { it.type == TransactionType.INCOME }

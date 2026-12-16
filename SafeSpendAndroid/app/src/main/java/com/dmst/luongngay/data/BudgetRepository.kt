@@ -75,9 +75,7 @@ class BudgetRepository private constructor(private val appContext: Context) {
 
     fun updateAllowanceSettings(
         monthlyAllowance: Long,
-        fixedRent: Long,
-        fixedUtilities: Long,
-        fixedOther: Long,
+        fixedCosts: Long,
         budgetRefillDay: Int,
         enableTenPercentSavings: Boolean,
         priorDaysSpent: Long? = null
@@ -87,9 +85,7 @@ class BudgetRepository private constructor(private val appContext: Context) {
             current.copy(
                 budgetState = current.budgetState.copy(
                     monthlyAllowanceVnd = monthlyAllowance.coerceAtLeast(0L),
-                    fixedRentVnd = fixedRent.coerceAtLeast(0L),
-                    fixedUtilitiesVnd = fixedUtilities.coerceAtLeast(0L),
-                    fixedOtherVnd = fixedOther.coerceAtLeast(0L),
+                    fixedCostsVnd = fixedCosts.coerceAtLeast(0L),
                     budgetRefillDay = clampedRefillDay,
                     enableTenPercentSavings = enableTenPercentSavings,
                     priorDaysPersonalSpentVnd = priorDaysSpent?.coerceAtLeast(0L)
@@ -110,9 +106,20 @@ class BudgetRepository private constructor(private val appContext: Context) {
         }
     }
 
-    fun dismissSetupPrompt() {
+    fun resolvePendingDebt(deductFromThisMonth: Boolean) {
         updateState { current ->
-            current.copy(budgetState = current.budgetState.copy(needsAllowanceSetupPrompt = false))
+            val debt = current.budgetState.pendingDebtVnd.coerceAtLeast(0L)
+            val newCarry = if (deductFromThisMonth && debt > 0L) {
+                current.budgetState.carryOverVnd - debt
+            } else {
+                current.budgetState.carryOverVnd
+            }
+            current.copy(
+                budgetState = current.budgetState.copy(
+                    carryOverVnd = newCarry,
+                    pendingDebtVnd = 0L
+                )
+            )
         }
     }
 
@@ -228,14 +235,20 @@ class BudgetRepository private constructor(private val appContext: Context) {
                 newDayOfMonth = nextDay,
                 savingsGoals = current.savingsGoals
             )
-            morningMsg = if (nextDay == rolled.budgetRefillDay) {
-                "Bắt đầu chu kỳ 31 ngày mới! Ngân sách tháng và pin ngày đã được nạp đầy."
-            } else if (rolled.lastRecalibrationDeltaVnd > 0L) {
-                "Hôm qua bạn đã tiêu vượt ${BudgetCalculator.formatVnd(rolled.lastRecalibrationDeltaVnd)}, " +
-                    "SafeSpend đã chia đều mức điều chỉnh nhẹ ${BudgetCalculator.formatVnd(rolled.lastRecalibrationPerDayVnd)}/ngày " +
-                    "cho các ngày còn lại để bạn vẫn giữ được mục tiêu cuối chu kỳ."
-            } else {
-                "Chúc mừng! Hôm qua bạn giữ chi tiêu trong ngưỡng an toàn. Pin tài chính hôm nay đã được nạp đầy!"
+            morningMsg = when {
+                !rolled.lastRewardMessage.isNullOrBlank() -> rolled.lastRewardMessage
+                nextDay == rolled.budgetRefillDay && rolled.pendingDebtVnd > 0L ->
+                    "Ngân sách tháng mới đã được nạp! Tháng trước bạn dư nợ ${BudgetCalculator.formatVnd(rolled.pendingDebtVnd)} — mở app để chọn có trừ vào tháng này không."
+                nextDay == rolled.budgetRefillDay && rolled.carryOverVnd > 0L ->
+                    "Ngân sách tháng mới đã được nạp! Tiền dư tháng trước +${BudgetCalculator.formatVnd(rolled.carryOverVnd)} đã được cộng vào ngân sách."
+                nextDay == rolled.budgetRefillDay ->
+                    "Ngân sách tháng mới đã được nạp! Pin ngày hôm nay đã được nạp đầy."
+                rolled.lastRecalibrationDeltaVnd > 0L ->
+                    "Hôm qua bạn đã tiêu vượt ${BudgetCalculator.formatVnd(rolled.lastRecalibrationDeltaVnd)}, " +
+                        "SafeSpend đã chia đều mức điều chỉnh nhẹ ${BudgetCalculator.formatVnd(rolled.lastRecalibrationPerDayVnd)}/ngày " +
+                        "cho các ngày còn lại để bạn vẫn giữ được mục tiêu cuối tháng."
+                else ->
+                    "Chúc mừng! Hôm qua bạn giữ chi tiêu trong ngưỡng an toàn. Pin tài chính hôm nay đã được nạp đầy!"
             }
             current.copy(
                 budgetState = rolled,
@@ -268,17 +281,25 @@ class BudgetRepository private constructor(private val appContext: Context) {
         val b = state.budgetState
         val snap = state.snapshot
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        val tierLabel = if (b.isProTrialActive) {
+            "${b.effectiveTier.displayName} (Thưởng Streak - còn ${b.proTrialDaysRemaining} ngày)"
+        } else {
+            b.effectiveTier.displayName
+        }
         return buildString {
             appendLine("SafeSpend - Báo cáo chi tiêu cá nhân (Xuất cục bộ)")
-            appendLine("Gói hiện tại,${b.subscriptionTier.displayName}")
-            appendLine("Ngân sách tháng,${b.monthlyAllowanceVnd}")
-            appendLine("Chi cố định tháng,${b.totalFixedVnd}")
-            appendLine("Ngày refill chu kỳ,Ngày ${b.budgetRefillDay} (Chu kỳ ${b.cycleLengthDays} ngày)")
+            appendLine("Gói hiện tại,$tierLabel")
+            appendLine("Ngân sách tháng gốc,${b.monthlyAllowanceVnd}")
+            appendLine("Thu nhập thêm tháng này,${b.cycleExtraIncomeVnd}")
+            appendLine("Tiền dư chuyển sang,${b.carryOverVnd}")
+            appendLine("Chi cố định tháng,${b.fixedCostsVnd}")
+            appendLine("Ngày nạp ngân sách (Refill),Ngày ${b.budgetRefillDay}")
             appendLine("Tiết kiệm 10%,${snap.appliedTenPercentSavingsVnd}")
             appendLine("Tổng hũ mục tiêu,${snap.savingsGoalsTotalVnd}")
-            appendLine("Đã chi trước đó trong chu kỳ,${b.priorDaysPersonalSpentVnd}")
+            appendLine("Đã chi trước đó trong tháng,${b.priorDaysPersonalSpentVnd}")
             appendLine("Quỹ khả dụng sau tiết kiệm,${snap.disposableMonthPoolVnd}")
-            appendLine("Định mức hôm nay,${snap.todayDailyAllowanceVnd}")
+            appendLine("Dư nợ tháng,${snap.monthlyDebtVnd}")
+            appendLine("Streak an toàn,${b.safeStreakDays} ngày")
             appendLine("Còn lại an toàn hôm nay,${snap.todayRemainingVnd}")
             appendLine()
             appendLine("Thời gian,Nguồn,Loại,Số tiền (VND),Ghi chú")
@@ -303,22 +324,33 @@ class BudgetRepository private constructor(private val appContext: Context) {
             val tierName = b.optString("subscriptionTier", SubscriptionTier.FREE.name)
             val parsedTier = runCatching { SubscriptionTier.valueOf(tierName) }.getOrDefault(SubscriptionTier.FREE)
 
+            val loadedFixedCosts = if (b.has("fixedCostsVnd")) {
+                b.optLong("fixedCostsVnd", freshDefaults.fixedCostsVnd)
+            } else if (b.has("fixedRentVnd") || b.has("fixedUtilitiesVnd") || b.has("fixedOtherVnd")) {
+                b.optLong("fixedRentVnd", 0L) + b.optLong("fixedUtilitiesVnd", 0L) + b.optLong("fixedOtherVnd", 0L)
+            } else {
+                freshDefaults.fixedCostsVnd
+            }
+
             val budget = MonthBudgetState(
                 monthlyAllowanceVnd = b.optLong("monthlyAllowanceVnd", freshDefaults.monthlyAllowanceVnd),
-                fixedRentVnd = b.optLong("fixedRentVnd", freshDefaults.fixedRentVnd),
-                fixedUtilitiesVnd = b.optLong("fixedUtilitiesVnd", freshDefaults.fixedUtilitiesVnd),
-                fixedOtherVnd = b.optLong("fixedOtherVnd", freshDefaults.fixedOtherVnd),
+                fixedCostsVnd = loadedFixedCosts.coerceAtLeast(0L),
                 budgetRefillDay = b.optInt("budgetRefillDay", 1).coerceIn(1, 31),
                 cycleLengthDays = b.optInt("cycleLengthDays", 31).coerceAtLeast(1),
                 enableTenPercentSavings = b.optBoolean("enableTenPercentSavings", false),
+                cycleExtraIncomeVnd = b.optLong("cycleExtraIncomeVnd", 0L),
+                carryOverVnd = b.optLong("carryOverVnd", 0L),
+                pendingDebtVnd = b.optLong("pendingDebtVnd", 0L),
                 priorDaysPersonalSpentVnd = b.optLong("priorDaysPersonalSpentVnd", 0L),
                 todayPersonalSpentVnd = b.optLong("todayPersonalSpentVnd", 0L),
                 currentDayOfMonth = b.optInt("currentDayOfMonth", freshDefaults.currentDayOfMonth).coerceIn(1, 31),
                 totalDaysInMonth = 31,
                 safeStreakDays = b.optInt("safeStreakDays", 0),
+                proTrialDaysRemaining = b.optInt("proTrialDaysRemaining", 0).coerceAtLeast(0),
+                lastRewardMessage = b.optString("lastRewardMessage", "").ifBlank { null },
                 lastRecalibrationDeltaVnd = b.optLong("lastRecalibrationDeltaVnd", 0L),
                 lastRecalibrationPerDayVnd = b.optLong("lastRecalibrationPerDayVnd", 0L),
-                needsAllowanceSetupPrompt = b.optBoolean("needsAllowanceSetupPrompt", false),
+                needsAllowanceSetupPrompt = false,
                 cooldownUntilMillis = b.optLong("cooldownUntilMillis", 0L),
                 onboardingCompleted = b.optBoolean("onboardingCompleted", false),
                 monitorEnabled = b.optBoolean("monitorEnabled", true),
@@ -369,20 +401,25 @@ class BudgetRepository private constructor(private val appContext: Context) {
         val b = state.budgetState
         root.put("budget", JSONObject().apply {
             put("monthlyAllowanceVnd", b.monthlyAllowanceVnd)
-            put("fixedRentVnd", b.fixedRentVnd)
-            put("fixedUtilitiesVnd", b.fixedUtilitiesVnd)
-            put("fixedOtherVnd", b.fixedOtherVnd)
+            put("fixedCostsVnd", b.fixedCostsVnd)
             put("budgetRefillDay", b.budgetRefillDay)
             put("cycleLengthDays", b.cycleLengthDays)
             put("enableTenPercentSavings", b.enableTenPercentSavings)
+            put("cycleExtraIncomeVnd", b.cycleExtraIncomeVnd)
+            put("carryOverVnd", b.carryOverVnd)
+            put("pendingDebtVnd", b.pendingDebtVnd)
             put("priorDaysPersonalSpentVnd", b.priorDaysPersonalSpentVnd)
             put("todayPersonalSpentVnd", b.todayPersonalSpentVnd)
             put("currentDayOfMonth", b.currentDayOfMonth)
             put("totalDaysInMonth", b.totalDaysInMonth)
             put("safeStreakDays", b.safeStreakDays)
+            put("proTrialDaysRemaining", b.proTrialDaysRemaining)
+            if (b.lastRewardMessage != null) {
+                put("lastRewardMessage", b.lastRewardMessage)
+            }
             put("lastRecalibrationDeltaVnd", b.lastRecalibrationDeltaVnd)
             put("lastRecalibrationPerDayVnd", b.lastRecalibrationPerDayVnd)
-            put("needsAllowanceSetupPrompt", b.needsAllowanceSetupPrompt)
+            put("needsAllowanceSetupPrompt", false)
             put("cooldownUntilMillis", b.cooldownUntilMillis)
             put("onboardingCompleted", b.onboardingCompleted)
             put("monitorEnabled", b.monitorEnabled)

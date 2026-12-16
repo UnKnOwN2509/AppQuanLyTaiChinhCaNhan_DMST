@@ -48,7 +48,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="Pin ngày: 100% • Định mức: 90.000đ"
+        android:text="Pin ngày: 100%"
         android:textColor="#64748B"
         android:textSize="12sp" />
 

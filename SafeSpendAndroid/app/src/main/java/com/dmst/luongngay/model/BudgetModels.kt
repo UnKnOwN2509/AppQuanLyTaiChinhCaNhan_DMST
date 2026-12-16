@@ -12,7 +12,7 @@ enum class TransactionStatus {
 enum class BatteryLevel {
     SAFE,       // > 50%
     CAUTION,    // 20% - 50%
-    OVER_LIMIT  // < 20% hoac am
+    OVER_LIMIT  // < 20% hoac vuot muc / du no
 }
 
 enum class SubscriptionTier(val displayName: String, val priceLabel: String) {
@@ -52,17 +52,20 @@ data class SavingsGoal(
 
 data class MonthBudgetState(
     val monthlyAllowanceVnd: Long = 4_500_000L,
-    val fixedRentVnd: Long = 1_500_000L,
-    val fixedUtilitiesVnd: Long = 350_000L,
-    val fixedOtherVnd: Long = 150_000L,
+    val fixedCostsVnd: Long = 2_000_000L,
     val budgetRefillDay: Int = 1,
     val cycleLengthDays: Int = 31,
     val enableTenPercentSavings: Boolean = false,
+    val cycleExtraIncomeVnd: Long = 0L,
+    val carryOverVnd: Long = 0L,
+    val pendingDebtVnd: Long = 0L,
     val priorDaysPersonalSpentVnd: Long = 0L,
     val todayPersonalSpentVnd: Long = 0L,
     val currentDayOfMonth: Int = 1,
     val totalDaysInMonth: Int = 31,
     val safeStreakDays: Int = 0,
+    val proTrialDaysRemaining: Int = 0,
+    val lastRewardMessage: String? = null,
     val lastRecalibrationDeltaVnd: Long = 0L,
     val lastRecalibrationPerDayVnd: Long = 0L,
     val needsAllowanceSetupPrompt: Boolean = false,
@@ -73,13 +76,30 @@ data class MonthBudgetState(
     val subscriptionTier: SubscriptionTier = SubscriptionTier.FREE
 ) {
     val totalFixedVnd: Long
-        get() = fixedRentVnd + fixedUtilitiesVnd + fixedOtherVnd
+        get() = fixedCostsVnd
+
+    val effectiveTier: SubscriptionTier
+        get() = if (proTrialDaysRemaining > 0) SubscriptionTier.PRO else subscriptionTier
+
+    val isProTrialActive: Boolean
+        get() = proTrialDaysRemaining > 0
+
+    companion object {
+        const val STREAK_REWARD_DAYS = 30
+        const val PRO_TRIAL_DAYS = 5
+    }
 }
 
 data class BudgetSnapshot(
+    val cycleBudgetVnd: Long,
+    val budgetAfterFixedVnd: Long,
     val disposableMonthPoolVnd: Long,
     val remainingMonthPoolVnd: Long,
     val netSpendableRemainingVnd: Long,
+    val monthlyDebtVnd: Long,
+    val isInMonthlyDebt: Boolean,
+    val carryOverVnd: Long,
+    val extraIncomeVnd: Long,
     val remainingDaysInMonth: Int,
     val cycleDayElapsed: Int,
     val cycleLengthDays: Int,

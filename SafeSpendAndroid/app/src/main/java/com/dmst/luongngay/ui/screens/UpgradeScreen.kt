@@ -54,7 +54,9 @@ fun UpgradeScreen(
     uiState: AppUiState,
     onSelectTier: (SubscriptionTier) -> Unit
 ) {
-    val currentTier = uiState.budgetState.subscriptionTier
+    val budget = uiState.budgetState
+    val currentTier = budget.subscriptionTier
+    val effectiveTier = budget.effectiveTier
     var pendingUpgradeTier by remember { mutableStateOf<SubscriptionTier?>(null) }
 
     LazyColumn(
@@ -80,10 +82,10 @@ fun UpgradeScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (currentTier == SubscriptionTier.PRO) {
-                                "Gói hiện tại: SafeSpend Pro (Đã bao gồm Plus)"
-                            } else {
-                                "Gói hiện tại: ${currentTier.displayName}"
+                            text = when {
+                                budget.isProTrialActive -> "Đang dùng thử Pro miễn phí (còn ${budget.proTrialDaysRemaining} ngày)"
+                                currentTier == SubscriptionTier.PRO -> "Gói hiện tại: SafeSpend Pro (Đã bao gồm Plus)"
+                                else -> "Gói hiện tại: ${currentTier.displayName}"
                             },
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -98,21 +100,45 @@ fun UpgradeScreen(
             }
         }
 
+        if (budget.isProTrialActive) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = SafeGreenBg)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Đang dùng thử Pro miễn phí nhờ Streak 30 ngày — còn ${budget.proTrialDaysRemaining} ngày",
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF14532D),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = "Toàn bộ tính năng Plus & Pro đều đang mở khóa. Hết 5 ngày, app sẽ tự động trở về Free và đếm lại Streak từ 0.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF166534)
+                        )
+                    }
+                }
+            }
+        }
+
         // Goi 1: Free 0d
         item {
             TierCard(
                 title = "SafeSpend Free",
                 price = "0đ / trọn đời",
-                badge = if (currentTier == SubscriptionTier.FREE) "Đang sử dụng" else null,
+                badge = if (currentTier == SubscriptionTier.FREE && !budget.isProTrialActive) "Đang sử dụng" else null,
                 badgeColor = SafeGreen,
                 badgeBg = SafeGreenBg,
                 accentColor = SafeGreen,
                 features = listOf(
-                    "Pin tài chính theo ngày & định mức chu kỳ 31 ngày (Refill)" to true,
+                    "Pin tài chính theo ngày & chọn ngày nạp ngân sách (Refill)" to true,
+                    "Giữ Streak an toàn 30 ngày → mở Pro miễn phí 5 ngày" to true,
                     "Nhập số tiền đã chi trước đó giữa tháng tự động trừ quỹ" to true,
                     "Tự đọc thông báo 6 ngân hàng/ví phổ biến (chặn OTP)" to true,
-                    "Khoảng dừng nhận thức & cảnh báo vượt 100% pin ngày" to true,
-                    "Đề xuất trích tiết kiệm 10% tự động, Burn-rate & Widget" to false,
+                    "Khoảng dừng nhận thức & cảnh báo vượt pin / dư nợ tháng" to true,
+                    "Tự động trích 10% tiết kiệm, Burn-rate & Widget" to false,
                     "Hũ mục tiêu trừ Burn-rate cảnh báo & Xuất CSV" to false
                 ),
                 buttonText = if (currentTier == SubscriptionTier.FREE) "Đang dùng gói Free" else "Chuyển về gói Free",
@@ -121,14 +147,14 @@ fun UpgradeScreen(
             )
         }
 
-        // Goi 2: Plus 15k / thang (Tu dong mo khoa neu dang o Pro)
+        // Goi 2: Plus 15k / thang (Tu dong mo khoa neu effectiveTier la PRO)
         item {
-            val plusIncludedInPro = currentTier == SubscriptionTier.PRO
+            val plusIncludedInPro = effectiveTier == SubscriptionTier.PRO
             TierCard(
                 title = "SafeSpend Plus",
                 price = "15.000đ / tháng",
                 badge = when {
-                    currentTier == SubscriptionTier.PLUS -> "Đang sử dụng"
+                    currentTier == SubscriptionTier.PLUS && !budget.isProTrialActive -> "Đang sử dụng"
                     plusIncludedInPro -> "Đã bao gồm trong Pro"
                     else -> "Linh hoạt"
                 },
@@ -143,11 +169,11 @@ fun UpgradeScreen(
                     "Hũ mục tiêu trừ Burn-rate cảnh báo & Xuất báo cáo CSV" to false
                 ),
                 buttonText = when {
-                    currentTier == SubscriptionTier.PLUS -> "Đang trải nghiệm Plus"
+                    currentTier == SubscriptionTier.PLUS && !budget.isProTrialActive -> "Đang trải nghiệm Plus"
                     plusIncludedInPro -> "Đã mở khóa cùng gói Pro"
                     else -> "Nâng cấp Plus (15k/tháng)"
                 },
-                buttonEnabled = currentTier == SubscriptionTier.FREE,
+                buttonEnabled = currentTier == SubscriptionTier.FREE && !plusIncludedInPro,
                 onButtonClick = { pendingUpgradeTier = SubscriptionTier.PLUS }
             )
         }
@@ -157,9 +183,13 @@ fun UpgradeScreen(
             TierCard(
                 title = "SafeSpend Pro",
                 price = "99.000đ / trọn đời",
-                badge = if (currentTier == SubscriptionTier.PRO) "Đang sử dụng" else "Mua 1 lần • Đầy đủ nhất",
-                badgeColor = CautionAmber,
-                badgeBg = CautionAmberBg,
+                badge = when {
+                    currentTier == SubscriptionTier.PRO -> "Đang sử dụng"
+                    budget.isProTrialActive -> "Đang dùng thử (${budget.proTrialDaysRemaining} ngày)"
+                    else -> "Mua 1 lần • Đầy đủ nhất"
+                },
+                badgeColor = if (budget.isProTrialActive && currentTier != SubscriptionTier.PRO) SafeGreen else CautionAmber,
+                badgeBg = if (budget.isProTrialActive && currentTier != SubscriptionTier.PRO) SafeGreenBg else CautionAmberBg,
                 accentColor = CautionAmber,
                 features = listOf(
                     "Mở khóa toàn bộ tính năng SafeSpend Plus vĩnh viễn" to true,
