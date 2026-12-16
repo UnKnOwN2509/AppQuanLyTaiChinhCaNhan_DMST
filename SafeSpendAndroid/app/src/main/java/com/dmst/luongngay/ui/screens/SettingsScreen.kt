@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Layers
@@ -28,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -65,7 +67,6 @@ fun SettingsScreen(
     permissions: PermissionStatus,
     onToggleMonitor: (Boolean) -> Unit,
     onTogglePostTxNotif: (Boolean) -> Unit,
-    onToggleBankApp: (String) -> Unit,
     onClearCooldown: () -> Unit,
     onRestartMonitorService: () -> Unit,
     onRequestNotificationListener: () -> Unit,
@@ -92,7 +93,7 @@ fun SettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Muc 1: Quyền hệ thống & Thông báo nổi
+        // Muc 1: Quyen he thong & Thong bao noi
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
@@ -108,8 +109,10 @@ fun SettingsScreen(
                         Text(
                             text = "Quyền hệ thống & Thông báo nổi",
                             fontWeight = FontWeight.Bold,
-                            color = TextDark
+                            color = TextDark,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
@@ -120,7 +123,9 @@ fun SettingsScreen(
                                 text = if (serviceRunning) "Đang chạy nền" else "Chưa chạy",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (serviceRunning) SafeGreen else CautionAmber
+                                color = if (serviceRunning) SafeGreen else CautionAmber,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -227,11 +232,12 @@ fun SettingsScreen(
                                 color = TextDark
                             )
                             Text(
-                                text = "Hiện thẻ nhắc định mức an toàn ở mép trên mà không che khung quét QR.",
+                                text = "Hiện thẻ nhắc pin ngày ở mép trên mà không che khung quét QR.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Switch(
                             checked = uiState.budgetState.monitorEnabled,
                             onCheckedChange = onToggleMonitor
@@ -250,11 +256,12 @@ fun SettingsScreen(
                                 color = TextDark
                             )
                             Text(
-                                text = "Báo ngay số tiền vừa thu/chi và số dư an toàn còn lại hôm nay mỗi khi có biến động.",
+                                text = "Báo ngay số tiền vừa thu/chi và cảnh báo ngay nếu vượt quá 100% pin ngày.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Switch(
                             checked = uiState.budgetState.postTransactionNotifEnabled,
                             onCheckedChange = onTogglePostTxNotif
@@ -264,65 +271,87 @@ fun SettingsScreen(
             }
         }
 
-        if (inCooldown || uiState.budgetState.nextExpenseIsSplitBill) {
+        if (inCooldown) {
             item {
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF))
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (inCooldown) {
-                            Text(
-                                text = "Chế độ [Chỉ xem số dư] đang bật: Tạm tắt nhắc thêm ${cooldownRemainingMin + 1} phút",
-                                fontWeight = FontWeight.SemiBold,
-                                color = PrimaryBlue
-                            )
-                            OutlinedButton(onClick = onClearCooldown) {
-                                Text("Bật nhắc lại ngay")
-                            }
-                        }
-                        if (uiState.budgetState.nextExpenseIsSplitBill) {
-                            Text(
-                                text = "Chế độ [Trả hộ / Chia tiền] đang chờ: Giao dịch chi tiếp theo sẽ tự động treo 24h.",
-                                fontWeight = FontWeight.SemiBold,
-                                color = SafeGreen
-                            )
+                        Text(
+                            text = "Chế độ [Chỉ xem số dư] đang bật: Tạm tắt nhắc thêm ${cooldownRemainingMin + 1} phút",
+                            fontWeight = FontWeight.SemiBold,
+                            color = PrimaryBlue
+                        )
+                        OutlinedButton(onClick = onClearCooldown) {
+                            Text("Bật nhắc lại ngay")
                         }
                     }
                 }
             }
         }
 
-        // Muc 3: Danh sach 6 ngan hang / vi ho tro
+        // Muc 3: Danh sach thong tin cac ngan hang / vi dien tu ho tro (Chi doc)
         item {
-            Text(
-                text = "Ngân hàng & Ví điện tử được hỗ trợ (${uiState.bankApps.size})",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = TextDark
-            )
-        }
-
-        items(uiState.bankApps, key = { it.packageName }) { bank ->
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(text = bank.displayName, fontWeight = FontWeight.SemiBold, color = TextDark)
-                        Text(text = bank.packageName, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.AccountBalance,
+                            contentDescription = null,
+                            tint = PrimaryBlue,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Ngân hàng & Ví điện tử hỗ trợ (${uiState.bankApps.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TextDark
+                        )
                     }
-                    Switch(
-                        checked = bank.enabled,
-                        onCheckedChange = { onToggleBankApp(bank.packageName) }
+                    Text(
+                        text = "SafeSpend tự động nhận diện biến động số dư và tự chặn tuyệt đối tin nhắn OTP / quảng cáo từ các ứng dụng sau:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
                     )
+                    uiState.bankApps.forEachIndexed { index, bank ->
+                        if (index > 0) {
+                            HorizontalDivider(color = Color(0xFFF1F5F9))
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = bank.displayName, fontWeight = FontWeight.SemiBold, color = TextDark)
+                                Text(text = bank.packageName, style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(SafeGreenBg)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "Tự động",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SafeGreen,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -447,18 +476,20 @@ private fun SettingsPermissionRow(
                 Spacer(modifier = Modifier.width(4.dp))
                 OutlinedButton(
                     onClick = onClick,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text("Mở", style = MaterialTheme.typography.labelSmall)
+                    Text("Mở", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                 }
             }
         } else {
             Button(
                 onClick = onClick,
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
             ) {
-                Text(buttonText, style = MaterialTheme.typography.labelSmall)
+                Text(buttonText, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
             }
         }
     }

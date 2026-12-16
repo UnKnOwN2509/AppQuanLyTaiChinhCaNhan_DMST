@@ -22,8 +22,8 @@ android {
         applicationId = "com.dmst.luongngay"
         minSdk = 28 // Android 9.0+ theo dac ta du an
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0-MVP"
+        versionCode = 3
+        versionName = "2.1-MVP"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -48,7 +48,6 @@ import com.dmst.luongngay.ui.theme.PrimaryBlue
 import com.dmst.luongngay.ui.theme.SafeGreen
 import com.dmst.luongngay.ui.theme.SafeGreenBg
 import com.dmst.luongngay.ui.theme.TextDark
-import com.dmst.luongngay.ui.theme.TextMuted
 
 @Composable
 fun UpgradeScreen(
@@ -81,7 +80,11 @@ fun UpgradeScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Gói hiện tại: ${currentTier.displayName}",
+                            text = if (currentTier == SubscriptionTier.PRO) {
+                                "Gói hiện tại: SafeSpend Pro (Đã bao gồm Plus)"
+                            } else {
+                                "Gói hiện tại: ${currentTier.displayName}"
+                            },
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -105,13 +108,12 @@ fun UpgradeScreen(
                 badgeBg = SafeGreenBg,
                 accentColor = SafeGreen,
                 features = listOf(
-                    "Pin tài chính theo ngày & quy đổi suất cơm" to true,
-                    "Đặt ngân sách tháng & chi cố định linh hoạt" to true,
+                    "Pin tài chính theo ngày & định mức chu kỳ 31 ngày (Refill)" to true,
+                    "Nhập số tiền đã chi trước đó giữa tháng tự động trừ quỹ" to true,
                     "Tự đọc thông báo 6 ngân hàng/ví phổ biến (chặn OTP)" to true,
-                    "Khoảng dừng nhận thức cơ bản trước khi quét QR" to true,
-                    "Lịch sử thu chi tự động & cân bằng 00:00" to true,
-                    "Trả hộ 24h, Burn-rate chi tiết & Widget màn hình chính" to false,
-                    "Hũ tiết kiệm mục tiêu & Xuất báo cáo CSV" to false
+                    "Khoảng dừng nhận thức & cảnh báo vượt 100% pin ngày" to true,
+                    "Đề xuất trích tiết kiệm 10% tự động, Burn-rate & Widget" to false,
+                    "Hũ mục tiêu trừ Burn-rate cảnh báo & Xuất CSV" to false
                 ),
                 buttonText = if (currentTier == SubscriptionTier.FREE) "Đang dùng gói Free" else "Chuyển về gói Free",
                 buttonEnabled = currentTier != SubscriptionTier.FREE,
@@ -119,24 +121,33 @@ fun UpgradeScreen(
             )
         }
 
-        // Goi 2: Plus 15k / thang
+        // Goi 2: Plus 15k / thang (Tu dong mo khoa neu dang o Pro)
         item {
+            val plusIncludedInPro = currentTier == SubscriptionTier.PRO
             TierCard(
                 title = "SafeSpend Plus",
                 price = "15.000đ / tháng",
-                badge = if (currentTier == SubscriptionTier.PLUS) "Đang sử dụng" else "Linh hoạt",
-                badgeColor = PrimaryBlue,
-                badgeBg = Color(0xFFDBEAFE),
+                badge = when {
+                    currentTier == SubscriptionTier.PLUS -> "Đang sử dụng"
+                    plusIncludedInPro -> "Đã bao gồm trong Pro"
+                    else -> "Linh hoạt"
+                },
+                badgeColor = if (plusIncludedInPro) SafeGreen else PrimaryBlue,
+                badgeBg = if (plusIncludedInPro) SafeGreenBg else Color(0xFFDBEAFE),
                 accentColor = PrimaryBlue,
                 features = listOf(
                     "Toàn bộ tính năng gói SafeSpend Free" to true,
-                    "Chế độ [Trả hộ / Chia tiền 24h] không trừ định mức cá nhân" to true,
-                    "Thống kê tốc độ chi tiêu tháng (Burn-rate) chi tiết" to true,
+                    "Thống kê tốc độ chi tiêu tháng (Burn-rate) theo ngày Refill" to true,
+                    "Tự động trích 10% tiết kiệm khỏi ngân sách chi tiêu" to true,
                     "Widget Pin Tài Chính ngoài màn hình chính" to true,
-                    "Hũ tiết kiệm mục tiêu & Xuất báo cáo CSV" to false
+                    "Hũ mục tiêu trừ Burn-rate cảnh báo & Xuất báo cáo CSV" to false
                 ),
-                buttonText = if (currentTier == SubscriptionTier.PLUS) "Đang trải nghiệm Plus" else "Nâng cấp Plus (15k/tháng)",
-                buttonEnabled = currentTier != SubscriptionTier.PLUS,
+                buttonText = when {
+                    currentTier == SubscriptionTier.PLUS -> "Đang trải nghiệm Plus"
+                    plusIncludedInPro -> "Đã mở khóa cùng gói Pro"
+                    else -> "Nâng cấp Plus (15k/tháng)"
+                },
+                buttonEnabled = currentTier == SubscriptionTier.FREE,
                 onButtonClick = { pendingUpgradeTier = SubscriptionTier.PLUS }
             )
         }
@@ -151,8 +162,8 @@ fun UpgradeScreen(
                 badgeBg = CautionAmberBg,
                 accentColor = CautionAmber,
                 features = listOf(
-                    "Toàn bộ tính năng SafeSpend Plus vĩnh viễn (không phí tháng)" to true,
-                    "Hũ tiết kiệm mục tiêu (về quê, giáo trình, học phí)" to true,
+                    "Mở khóa toàn bộ tính năng SafeSpend Plus vĩnh viễn" to true,
+                    "Hũ tiết kiệm mục tiêu (trừ vào Burn-rate & cảnh báo thiếu hụt)" to true,
                     "Xuất báo cáo chi tiêu cá nhân dạng CSV / Text cục bộ" to true,
                     "Ưu tiên mở khóa mọi tính năng mới trong tương lai" to true
                 ),
@@ -167,12 +178,17 @@ fun UpgradeScreen(
 
     if (pendingUpgradeTier != null) {
         val target = pendingUpgradeTier!!
+        val extraNote = if (target == SubscriptionTier.PRO) {
+            "\n\nGói Pro sẽ tự động mở khóa cả toàn bộ quyền lợi của SafeSpend Plus."
+        } else {
+            ""
+        }
         AlertDialog(
             onDismissRequest = { pendingUpgradeTier = null },
             title = { Text("Trải nghiệm ${target.displayName}") },
             text = {
                 Text(
-                    text = "Giá dự kiến: ${target.priceLabel}.\n\n" +
+                    text = "Giá dự kiến: ${target.priceLabel}.$extraNote\n\n" +
                         "Đây là phiên bản MVP thử nghiệm — hệ thống hoàn toàn KHÔNG thu tiền thật. Bạn có muốn kích hoạt chế độ dùng thử để kiểm tra ngay các tính năng mở khóa của gói ${target.displayName} không?",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextDark
@@ -222,19 +238,30 @@ private fun TierCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(Icons.Default.Star, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(text = title, fontWeight = FontWeight.Bold, color = TextDark, style = MaterialTheme.typography.titleMedium)
                 }
                 if (!badge.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.width(8.dp))
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(badgeBg)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Text(text = badge, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = badgeColor)
+                        Text(
+                            text = badge,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = badgeColor,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
@@ -246,14 +273,14 @@ private fun TierCard(
                     Icon(
                         imageVector = if (included) Icons.Default.CheckCircle else Icons.Default.Lock,
                         contentDescription = null,
-                        tint = if (included) SafeGreen else TextMuted,
+                        tint = if (included) SafeGreen else Color(0xFF64748B),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (included) TextDark else TextMuted
+                        color = if (included) TextDark else Color(0xFF64748B)
                     )
                 }
             }

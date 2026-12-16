@@ -107,8 +107,16 @@ class MainActivity : ComponentActivity() {
                         onRequestFloatingNotifSettings = { PermissionHelper.openFloatingNotificationSettings(context) },
                         onRequestOverlayPermission = { PermissionHelper.openOverlayPermissionSettings(context) },
                         onRequestBatteryOptimization = { PermissionHelper.openBatteryOptimizationSettings(context) },
-                        onCompleteWithAllowance = { allowance, rent, utilities, other, meal ->
-                            repo.updateAllowanceSettings(allowance, rent, utilities, other, meal)
+                        onCompleteWithAllowance = { allowance, rent, utilities, other, refillDay, enableTenPct, priorSpent ->
+                            repo.updateAllowanceSettings(
+                                monthlyAllowance = allowance,
+                                fixedRent = rent,
+                                fixedUtilities = utilities,
+                                fixedOther = other,
+                                budgetRefillDay = refillDay,
+                                enableTenPercentSavings = enableTenPct,
+                                priorDaysSpent = priorSpent
+                            )
                             repo.completeOnboarding()
                             forceShowOnboarding = false
                             selectedTab = 0
@@ -170,17 +178,17 @@ class MainActivity : ComponentActivity() {
                                 0 -> HomeDashboardScreen(
                                     uiState = uiState,
                                     onUpdateAllowance = repo::updateAllowanceSettings,
+                                    onUpdatePriorSpent = repo::updatePriorDaysSpent,
                                     onDismissSetupPrompt = repo::dismissSetupPrompt,
                                     onAddSavingsGoal = repo::addSavingsGoal,
-                                    onContributeToGoal = repo::contributeToGoal,
                                     onDeleteSavingsGoal = repo::deleteSavingsGoal,
                                     onNavigateToUpgrade = { selectedTab = 2 }
                                 )
 
                                 1 -> HistoryScreen(
                                     uiState = uiState,
-                                    onAddManualTransaction = { type, amount, note, isSplit ->
-                                        val record = repo.addManualTransaction(type, amount, note, isSplit)
+                                    onAddManualTransaction = { type, amount, note ->
+                                        val record = repo.addManualTransaction(type, amount, note)
                                         val latest = repo.uiState.value
                                         if (latest.budgetState.postTransactionNotifEnabled) {
                                             CognitivePauseNotifier.showTransactionUpdatedNotification(
@@ -190,7 +198,6 @@ class MainActivity : ComponentActivity() {
                                             )
                                         }
                                     },
-                                    onSettlePendingSplit = repo::settlePendingSplit,
                                     onExportCsv = {
                                         val csvText = repo.buildCsvExportReport()
                                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -220,7 +227,6 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onTogglePostTxNotif = repo::setPostTransactionNotifEnabled,
-                                    onToggleBankApp = repo::toggleBankApp,
                                     onClearCooldown = repo::clearCooldown,
                                     onRestartMonitorService = {
                                         if (permissions.usageStatsGranted) {

@@ -6,9 +6,7 @@ enum class TransactionType {
 }
 
 enum class TransactionStatus {
-    PERSONAL,
-    PENDING_SPLIT,
-    SETTLED_SPLIT
+    PERSONAL
 }
 
 enum class BatteryLevel {
@@ -43,15 +41,13 @@ data class TransactionRecord(
     val amountVnd: Long,
     val note: String,
     val status: TransactionStatus = TransactionStatus.PERSONAL,
-    val timestampMillis: Long = System.currentTimeMillis(),
-    val splitExpiresAtMillis: Long? = null
+    val timestampMillis: Long = System.currentTimeMillis()
 )
 
 data class SavingsGoal(
     val id: String,
     val name: String,
-    val targetVnd: Long,
-    val savedVnd: Long = 0L
+    val targetVnd: Long
 )
 
 data class MonthBudgetState(
@@ -59,17 +55,18 @@ data class MonthBudgetState(
     val fixedRentVnd: Long = 1_500_000L,
     val fixedUtilitiesVnd: Long = 350_000L,
     val fixedOtherVnd: Long = 150_000L,
-    val mealUnitPriceVnd: Long = 30_000L,
+    val budgetRefillDay: Int = 1,
+    val cycleLengthDays: Int = 31,
+    val enableTenPercentSavings: Boolean = false,
     val priorDaysPersonalSpentVnd: Long = 0L,
     val todayPersonalSpentVnd: Long = 0L,
     val currentDayOfMonth: Int = 1,
-    val totalDaysInMonth: Int = 30,
+    val totalDaysInMonth: Int = 31,
     val safeStreakDays: Int = 0,
     val lastRecalibrationDeltaVnd: Long = 0L,
     val lastRecalibrationPerDayVnd: Long = 0L,
     val needsAllowanceSetupPrompt: Boolean = false,
     val cooldownUntilMillis: Long = 0L,
-    val nextExpenseIsSplitBill: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val monitorEnabled: Boolean = true,
     val postTransactionNotifEnabled: Boolean = true,
@@ -82,14 +79,23 @@ data class MonthBudgetState(
 data class BudgetSnapshot(
     val disposableMonthPoolVnd: Long,
     val remainingMonthPoolVnd: Long,
+    val netSpendableRemainingVnd: Long,
     val remainingDaysInMonth: Int,
+    val cycleDayElapsed: Int,
+    val cycleLengthDays: Int,
     val standardDailyAllowanceVnd: Long,
     val todayDailyAllowanceVnd: Long,
     val todayRemainingVnd: Long,
     val batteryPercent: Int,
     val batteryLevel: BatteryLevel,
-    val mealEquivalent: Double,
     val timeElapsedPercent: Int,
     val budgetSpentPercent: Int,
-    val burnRateWarning: Boolean
+    val burnRateWarning: Boolean,
+    val suggestedTenPercentVnd: Long,
+    val appliedTenPercentSavingsVnd: Long,
+    val savingsGoalsTotalVnd: Long,
+    val totalSavingsReservedVnd: Long,
+    val savingsShortfallVnd: Long,
+    val isOverDailyLimit: Boolean,
+    val savingsAtRisk: Boolean
 )

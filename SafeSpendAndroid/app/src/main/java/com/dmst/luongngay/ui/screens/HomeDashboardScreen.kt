@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,19 +16,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +42,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import com.dmst.luongngay.data.AppUiState
 import com.dmst.luongngay.domain.BudgetCalculator
 import com.dmst.luongngay.model.BatteryLevel
+import com.dmst.luongngay.model.BudgetSnapshot
 import com.dmst.luongngay.model.SavingsGoal
+import com.dmst.luongngay.ui.components.VndMoneyField
 import com.dmst.luongngay.ui.theme.CautionAmber
 import com.dmst.luongngay.ui.theme.CautionAmberBg
 import com.dmst.luongngay.ui.theme.PrimaryBlue
@@ -70,15 +76,15 @@ import com.dmst.luongngay.ui.theme.TextMuted
 @Composable
 fun HomeDashboardScreen(
     uiState: AppUiState,
-    onUpdateAllowance: (Long, Long, Long, Long, Long) -> Unit,
+    onUpdateAllowance: (Long, Long, Long, Long, Int, Boolean, Long?) -> Unit,
+    onUpdatePriorSpent: (Long) -> Unit,
     onDismissSetupPrompt: () -> Unit,
     onAddSavingsGoal: (String, Long) -> Unit,
-    onContributeToGoal: (String, Long) -> Unit,
     onDeleteSavingsGoal: (String) -> Unit,
     onNavigateToUpgrade: () -> Unit
 ) {
     var showBudgetDialog by remember { mutableStateOf(false) }
-    var showDailyQuotaDialog by remember { mutableStateOf(false) }
+    var showPriorSpentDialog by remember { mutableStateOf(false) }
     var showAddGoalDialog by remember { mutableStateOf(false) }
 
     val snapshot = uiState.snapshot
@@ -87,9 +93,9 @@ fun HomeDashboardScreen(
     val isPro = budget.subscriptionTier.hasProFeatures
 
     val (accentColor, bgColor, statusText, batteryIcon) = when (snapshot.batteryLevel) {
-        BatteryLevel.SAFE -> Quad(SafeGreen, SafeGreenBg, "AN TOÀN • CHI TIÊU THOẢI MÁI", Icons.Default.BatteryChargingFull)
+        BatteryLevel.SAFE -> Quad(SafeGreen, SafeGreenBg, "AN TOÀN • PIN NGÀY ỔN ĐỊNH", Icons.Default.BatteryChargingFull)
         BatteryLevel.CAUTION -> Quad(CautionAmber, CautionAmberBg, "CẨN TRỌNG • CÂN NHẮC TRƯỚC KHI QUÉT QR", Icons.Default.BatteryStd)
-        BatteryLevel.OVER_LIMIT -> Quad(SoftAlertOrange, SoftAlertOrangeBg, "VƯỢT NGƯỠNG • ĐÃ TỰ SAN SẺ NHẸ", Icons.Default.BatteryAlert)
+        BatteryLevel.OVER_LIMIT -> Quad(SoftAlertOrange, SoftAlertOrangeBg, "VƯỢT PIN NGÀY • CẦN KIỂM SOÁT", Icons.Default.BatteryAlert)
     }
     val animatedAccent by animateColorAsState(targetValue = accentColor, label = "batteryAccent")
     val animatedBg by animateColorAsState(targetValue = bgColor, label = "batteryBg")
@@ -111,12 +117,12 @@ fun HomeDashboardScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Phát hiện khoản trợ cấp mới!",
+                            text = "Phát hiện khoản trợ cấp / thu nhập lớn mới!",
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1E3A8A)
                         )
                         Text(
-                            text = "Tách ngay tiền trọ, điện nước để SafeSpend tính lại định mức ăn tiêu an toàn mỗi ngày.",
+                            text = "Kiểm tra lại chi cố định, ngày Refill và khoản trích tiết kiệm để SafeSpend tính chính xác pin ngày cho chu kỳ mới.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF1E40AF)
                         )
@@ -125,7 +131,7 @@ fun HomeDashboardScreen(
                                 onClick = { showBudgetDialog = true },
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                             ) {
-                                Text("Tách chi cố định")
+                                Text("Cập nhật ngân sách")
                             }
                             TextButton(onClick = onDismissSetupPrompt) {
                                 Text("Để sau")
@@ -159,7 +165,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Pin Tai Chinh Hero Card
+        // Khoi 1: Pin Tai Chinh Hang Ngay
         item {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -174,6 +180,7 @@ fun HomeDashboardScreen(
                     ) {
                         Box(
                             modifier = Modifier
+                                .weight(1f, fill = false)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(animatedBg)
                                 .padding(horizontal = 10.dp, vertical = 5.dp)
@@ -190,10 +197,12 @@ fun HomeDashboardScreen(
                                     text = statusText,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = animatedAccent
+                                    color = animatedAccent,
+                                    maxLines = 1
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
@@ -204,7 +213,9 @@ fun HomeDashboardScreen(
                                 text = "Chuỗi ${budget.safeStreakDays} ngày",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryBlue
+                                color = PrimaryBlue,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -227,21 +238,6 @@ fun HomeDashboardScreen(
                         color = if (snapshot.todayRemainingVnd >= 0L) TextDark else animatedAccent
                     )
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Restaurant,
-                            contentDescription = null,
-                            tint = animatedAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "~ ${BudgetCalculator.formatMeals(snapshot.mealEquivalent)} suất cơm cuối tháng (${BudgetCalculator.formatVnd(budget.mealUnitPriceVnd)}/suất)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
-                        )
-                    }
-
                     LinearProgressIndicator(
                         progress = { snapshot.batteryPercent / 100f },
                         modifier = Modifier
@@ -262,13 +258,60 @@ fun HomeDashboardScreen(
                             color = TextMuted
                         )
                         Text(
-                            text = "Định mức ngày: ${BudgetCalculator.formatVnd(snapshot.todayDailyAllowanceVnd)}",
+                            text = "Định mức hôm nay: ${BudgetCalculator.formatVnd(snapshot.todayDailyAllowanceVnd)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = TextMuted
                         )
                     }
 
-                    // 2 nut thao tac cot loi de hieu, de tuong tac
+                    if (snapshot.totalSavingsReservedVnd > 0L) {
+                        Text(
+                            text = "Đã trừ trước cho tiết kiệm (10% + Hũ mục tiêu): ${BudgetCalculator.formatVnd(snapshot.totalSavingsReservedVnd)}/chu kỳ",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SafeGreen,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    } else {
+                        Text(
+                            text = "Đề xuất trích tiết kiệm 10%: ${BudgetCalculator.formatVnd(snapshot.suggestedTenPercentVnd)}/tháng",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PrimaryBlue
+                        )
+                    }
+
+                    // Yeu cau #9: Vuot qua 100% pin ngay -> canh bao co the khong du cho muc tieu tiet kiem
+                    if (snapshot.isOverDailyLimit) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SoftAlertOrangeBg)
+                                .padding(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Icon(
+                                    imageVector = Icons.Default.WarningAmber,
+                                    contentDescription = null,
+                                    tint = SoftAlertOrange,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                val shortfallSuffix = if (snapshot.savingsShortfallVnd > 0L) {
+                                    " (đang thiếu hụt ${BudgetCalculator.formatVnd(snapshot.savingsShortfallVnd)})."
+                                } else {
+                                    "."
+                                }
+                                Text(
+                                    text = "Cảnh báo: Bạn đã tiêu quá 100% pin ngày — có thể không đủ cho mục tiêu tiết kiệm$shortfallSuffix",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = SoftAlertOrange
+                                )
+                            }
+                        }
+                    }
+
+                    // 2 nut thao tac cot loi
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -277,20 +320,30 @@ fun HomeDashboardScreen(
                             onClick = { showBudgetDialog = true },
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
                             shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Ngân sách tháng", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = "Ngân sách & Chu kỳ",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1
+                            )
                         }
                         OutlinedButton(
-                            onClick = { showDailyQuotaDialog = true },
+                            onClick = { showPriorSpentDialog = true },
                             shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Calculate, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Định mức ngày", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = "Đã chi trước đó",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
@@ -308,49 +361,78 @@ fun HomeDashboardScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "Tốc độ chi tiêu tháng (Burn-rate)",
                                 fontWeight = FontWeight.Bold,
-                                color = TextDark
+                                color = TextDark,
+                                modifier = Modifier.weight(1f)
                             )
-                            Text(
-                                text = "Ngày ${budget.currentDayOfMonth}/${budget.totalDaysInMonth}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = PrimaryBlue,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFFEFF6FF))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "Ngày ${snapshot.cycleDayElapsed}/${snapshot.cycleLengthDays}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = PrimaryBlue,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
 
+                        Text(
+                            text = "Chu kỳ 31 ngày (nạp mới ngày ${budget.budgetRefillDay}) • Còn ${snapshot.remainingDaysInMonth} ngày",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMuted
+                        )
+
                         ComparisonBar(
-                            label = "Thời gian đã trôi qua",
+                            label = "Thời gian chu kỳ đã trôi qua",
                             percent = snapshot.timeElapsedPercent,
                             barColor = PrimaryBlue
                         )
                         ComparisonBar(
-                            label = "Ngân sách khả dụng đã tiêu",
+                            label = "Quỹ khả dụng đã tiêu",
                             percent = snapshot.budgetSpentPercent,
                             barColor = if (snapshot.burnRateWarning) SoftAlertOrange else SafeGreen
                         )
 
-                        val burnAdvice = if (snapshot.burnRateWarning) {
-                            "Bạn đang tiêu nhanh hơn tiến độ tháng (${snapshot.budgetSpentPercent}% vs ${snapshot.timeElapsedPercent}%). Hãy giữ nhịp chậm lại vài ngày nhé!"
-                        } else {
-                            "Nhịp chi tiêu ổn định! Quỹ khả dụng còn ${BudgetCalculator.formatVnd(snapshot.remainingMonthPoolVnd)} cho ${snapshot.remainingDaysInMonth} ngày tới."
+                        if (budget.priorDaysPersonalSpentVnd > 0L) {
+                            Text(
+                                text = "Đã trừ ${BudgetCalculator.formatVnd(budget.priorDaysPersonalSpentVnd)} chi trước đó khi nhập giữa chu kỳ.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextMuted
+                            )
+                        }
+
+                        val burnAdvice = when {
+                            snapshot.savingsShortfallVnd > 0L ->
+                                "Bạn đã tiêu lẹm vào phần tiết kiệm mục tiêu (${BudgetCalculator.formatVnd(snapshot.savingsShortfallVnd)}) — có thể không đủ cho mục tiêu tiết kiệm!"
+                            snapshot.burnRateWarning ->
+                                "Bạn đang tiêu nhanh hơn tiến độ chu kỳ (${snapshot.budgetSpentPercent}% vs ${snapshot.timeElapsedPercent}%). Hãy giữ nhịp chậm lại để bảo vệ mục tiêu!"
+                            else ->
+                                "Nhịp chi tiêu ổn định! Quỹ khả dụng sau tiết kiệm còn ${BudgetCalculator.formatVnd(snapshot.remainingMonthPoolVnd)} cho ${snapshot.remainingDaysInMonth} ngày tới."
                         }
                         Text(
                             text = burnAdvice,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (snapshot.burnRateWarning) SoftAlertOrange else TextMuted
+                            color = if (snapshot.burnRateWarning || snapshot.savingsShortfallVnd > 0L) SoftAlertOrange else TextMuted
                         )
                     }
                 }
             } else {
                 LockedFeatureCard(
                     badge = "SafeSpend Plus",
-                    title = "Thống kê tốc độ chi tiêu tháng (Burn-rate)",
-                    description = "Theo dõi tỷ lệ tiêu tiền theo tiến độ ngày trong tháng để tránh hụt tiền tuần cuối. Mở khóa với gói Plus (15.000đ/tháng).",
+                    title = "Burn-rate theo chu kỳ Refill & Tiết kiệm 10%",
+                    description = "Theo dõi tốc độ chi tiêu theo ngày Refill (chu kỳ 31 ngày), tự động trích đề xuất 10% tiết kiệm và mở khóa Widget màn hình chính. Mở khóa với gói Plus (15.000đ/tháng).",
                     buttonLabel = "Mở khóa Plus",
                     accentColor = PrimaryBlue,
                     onClick = onNavigateToUpgrade
@@ -358,7 +440,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Khoi 3: Hu tiet kiem muc tieu (Mo khoa o Pro tron doi)
+        // Khoi 3: Hu tiet kiem muc tieu (Mo khoa o Pro tron doi — khong cong tien thu cong, dung de tru vao burnrate & canh bao)
         if (isPro) {
             item {
                 Card(
@@ -372,21 +454,40 @@ fun HomeDashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 Icon(Icons.Default.Savings, contentDescription = null, tint = SafeGreen, modifier = Modifier.size(20.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Hũ tiết kiệm mục tiêu (Pro)", fontWeight = FontWeight.Bold, color = TextDark)
                             }
-                            OutlinedButton(onClick = { showAddGoalDialog = true }, shape = RoundedCornerShape(10.dp)) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            OutlinedButton(
+                                onClick = { showAddGoalDialog = true },
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Tạo hũ", style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    text = "Tạo hũ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
 
                         if (uiState.savingsGoals.isEmpty()) {
                             Text(
-                                text = "Chưa có hũ tiết kiệm nào. Hãy tạo hũ cho mục tiêu về quê, mua giáo trình hoặc dự phòng cuối tháng.",
+                                text = "Chưa có hũ mục tiêu nào. Tạo hũ để hệ thống tự trừ sẵn vào ngân sách tháng và cảnh báo nếu bạn có nguy cơ tiêu vượt không đủ cho mục tiêu.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
+                        } else {
+                            Text(
+                                text = "Tổng ${uiState.savingsGoals.size} hũ mục tiêu (${BudgetCalculator.formatVnd(snapshot.savingsGoalsTotalVnd)}) đang được trừ vào ngân sách khả dụng để giữ an toàn.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted
                             )
@@ -398,8 +499,7 @@ fun HomeDashboardScreen(
             items(uiState.savingsGoals, key = { it.id }) { goal ->
                 SavingsGoalCard(
                     goal = goal,
-                    onAdd50k = { onContributeToGoal(goal.id, 50_000L) },
-                    onAdd100k = { onContributeToGoal(goal.id, 100_000L) },
+                    snapshot = snapshot,
                     onDelete = { onDeleteSavingsGoal(goal.id) }
                 )
             }
@@ -407,8 +507,8 @@ fun HomeDashboardScreen(
             item {
                 LockedFeatureCard(
                     badge = "SafeSpend Pro",
-                    title = "Hũ tiết kiệm mục tiêu",
-                    description = "Tách quỹ riêng cho mục tiêu về quê, giáo trình, học phí và theo dõi tiến độ tích lũy. Mở khóa vĩnh viễn với gói Pro (99.000đ).",
+                    title = "Hũ tiết kiệm mục tiêu & Cảnh báo hụt quỹ",
+                    description = "Đặt mục tiêu về quê, giáo trình, học phí để tự động trừ vào Burn-rate tháng và cảnh báo ngay khi chi tiêu có nguy cơ không đủ mục tiêu. Mở khóa vĩnh viễn với gói Pro (99.000đ).",
                     buttonLabel = "Mở khóa Pro",
                     accentColor = SafeGreen,
                     onClick = onNavigateToUpgrade
@@ -420,29 +520,27 @@ fun HomeDashboardScreen(
     }
 
     if (showBudgetDialog) {
-        AllowanceSettingsDialog(
+        BudgetCycleDialog(
             uiState = uiState,
             onDismiss = { showBudgetDialog = false },
-            onSave = { allowance, rent, util, other, meal ->
-                onUpdateAllowance(allowance, rent, util, other, meal)
+            onNavigateToUpgrade = {
+                showBudgetDialog = false
+                onNavigateToUpgrade()
+            },
+            onSave = { allowance, rent, util, other, refillDay, enableTenPct ->
+                onUpdateAllowance(allowance, rent, util, other, refillDay, enableTenPct, null)
                 showBudgetDialog = false
             }
         )
     }
 
-    if (showDailyQuotaDialog) {
-        DailyQuotaDialog(
+    if (showPriorSpentDialog) {
+        PriorSpentDialog(
             uiState = uiState,
-            onDismiss = { showDailyQuotaDialog = false },
-            onSaveMealPrice = { newMeal ->
-                onUpdateAllowance(
-                    budget.monthlyAllowanceVnd,
-                    budget.fixedRentVnd,
-                    budget.fixedUtilitiesVnd,
-                    budget.fixedOtherVnd,
-                    newMeal
-                )
-                showDailyQuotaDialog = false
+            onDismiss = { showPriorSpentDialog = false },
+            onSave = { priorSpent ->
+                onUpdatePriorSpent(priorSpent)
+                showPriorSpentDialog = false
             }
         )
     }
@@ -483,13 +581,21 @@ private fun LockedFeatureCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = title, fontWeight = FontWeight.Bold, color = TextDark, style = MaterialTheme.typography.bodyMedium)
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFFEFF6FF))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Text(text = badge, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accentColor)
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accentColor,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
             }
             Text(text = description, style = MaterialTheme.typography.bodySmall, color = TextMuted)
@@ -507,13 +613,36 @@ private fun LockedFeatureCard(
 @Composable
 private fun SavingsGoalCard(
     goal: SavingsGoal,
-    onAdd50k: () -> Unit,
-    onAdd100k: () -> Unit,
+    snapshot: BudgetSnapshot,
     onDelete: () -> Unit
 ) {
-    val pct = ((goal.savedVnd.toDouble() / goal.targetVnd.coerceAtLeast(1L).toDouble()) * 100.0)
-        .toInt()
-        .coerceIn(0, 100)
+    val (statusLabel, statusColor, statusBg, statusMessage) = when {
+        snapshot.savingsShortfallVnd > 0L -> Quad(
+            "Nguy cơ thiếu hụt",
+            SoftAlertOrange,
+            SoftAlertOrangeBg,
+            "Quỹ sau chi tiêu đang thiếu ${BudgetCalculator.formatVnd(snapshot.savingsShortfallVnd)} — có thể không đủ cho mục tiêu này!"
+        )
+        snapshot.isOverDailyLimit -> Quad(
+            "Vượt pin ngày",
+            SoftAlertOrange,
+            SoftAlertOrangeBg,
+            "Bạn đã tiêu quá 100% pin ngày — có thể không đủ cho mục tiêu tiết kiệm nếu tiếp tục chi!"
+        )
+        snapshot.burnRateWarning -> Quad(
+            "Chi tiêu nhanh",
+            CautionAmber,
+            CautionAmberBg,
+            "Tốc độ chi đang cao hơn tiến độ chu kỳ — nên giảm nhịp chi để giữ mục tiêu."
+        )
+        else -> Quad(
+            "Đang bảo vệ",
+            SafeGreen,
+            SafeGreenBg,
+            "Đã trừ sẵn vào ngân sách tháng & Burn-rate — quỹ hiện tại vẫn đủ cho mục tiêu."
+        )
+    }
+
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -527,37 +656,38 @@ private fun SavingsGoalCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = goal.name, fontWeight = FontWeight.Bold, color = TextDark)
                     Text(
-                        text = "${BudgetCalculator.formatVnd(goal.savedVnd)} / ${BudgetCalculator.formatVnd(goal.targetVnd)} ($pct%)",
+                        text = "Mục tiêu: ${BudgetCalculator.formatVnd(goal.targetVnd)} / chu kỳ",
                         style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = SafeGreen
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(statusBg)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = statusLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = statusColor,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(Icons.Default.DeleteOutline, contentDescription = "Xóa hũ", tint = TextMuted)
                 }
             }
-            LinearProgressIndicator(
-                progress = { pct / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                color = SafeGreen,
-                trackColor = Color(0xFFE2E8F0)
+
+            Text(
+                text = statusMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (statusColor == SafeGreen) TextMuted else statusColor
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onAdd50k, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
-                    Text("+50k", style = MaterialTheme.typography.labelSmall)
-                }
-                Button(
-                    onClick = onAdd100k,
-                    colors = ButtonDefaults.buttonColors(containerColor = SafeGreen),
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text("+100k", style = MaterialTheme.typography.labelSmall)
-                }
-            }
         }
     }
 }
@@ -582,39 +712,129 @@ private fun ComparisonBar(label: String, percent: Int, barColor: Color) {
 }
 
 @Composable
-private fun AllowanceSettingsDialog(
+private fun BudgetCycleDialog(
     uiState: AppUiState,
     onDismiss: () -> Unit,
-    onSave: (Long, Long, Long, Long, Long) -> Unit
+    onNavigateToUpgrade: () -> Unit,
+    onSave: (Long, Long, Long, Long, Int, Boolean) -> Unit
 ) {
     val b = uiState.budgetState
+    val isPlusOrPro = b.subscriptionTier.hasPlusFeatures
     var allowance by remember { mutableStateOf(b.monthlyAllowanceVnd.toString()) }
     var rent by remember { mutableStateOf(b.fixedRentVnd.toString()) }
     var utilities by remember { mutableStateOf(b.fixedUtilitiesVnd.toString()) }
     var other by remember { mutableStateOf(b.fixedOtherVnd.toString()) }
+    var refillDay by remember { mutableStateOf(b.budgetRefillDay.toString()) }
+    var enableTenPercent by remember { mutableStateOf(b.enableTenPercentSavings) }
+
+    val allowanceVal = allowance.toLongOrNull() ?: b.monthlyAllowanceVnd
+    val suggested10Pct = (allowanceVal.coerceAtLeast(0L) * 10L) / 100L
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ngân sách tháng & Chi cố định") },
+        title = { Text("Ngân sách, Chu kỳ & Tiết kiệm 10%") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericField("Tổng ngân sách / trợ cấp tháng (đ)", allowance) { allowance = it }
-                NumericField("Tiền phòng trọ cố định (đ)", rent) { rent = it }
-                NumericField("Tiền điện, nước, mạng (đ)", utilities) { utilities = it }
-                NumericField("Chi cố định khác (đ)", other) { other = it }
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VndMoneyField(
+                    label = "Tổng ngân sách / trợ cấp tháng",
+                    digitsValue = allowance,
+                    onDigitsChange = { allowance = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFFEFF6FF))
+                        .padding(10.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Đề xuất tiết kiệm 10%: ${BudgetCalculator.formatVnd(suggested10Pct)}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryBlue
+                                )
+                                Text(
+                                    text = if (isPlusOrPro) {
+                                        "Bật để tự động trừ 10% khỏi quỹ chi tiêu tháng."
+                                    } else {
+                                        "Mở khóa trích tự động 10% với gói SafeSpend Plus."
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextMuted
+                                )
+                            }
+                            if (isPlusOrPro) {
+                                Switch(
+                                    checked = enableTenPercent,
+                                    onCheckedChange = { enableTenPercent = it }
+                                )
+                            }
+                        }
+                        if (!isPlusOrPro) {
+                            OutlinedButton(
+                                onClick = onNavigateToUpgrade,
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text("Mở khóa Plus", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+
+                VndMoneyField(
+                    label = "Tiền phòng trọ cố định",
+                    digitsValue = rent,
+                    onDigitsChange = { rent = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                VndMoneyField(
+                    label = "Tiền điện, nước, mạng",
+                    digitsValue = utilities,
+                    onDigitsChange = { utilities = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                VndMoneyField(
+                    label = "Chi cố định khác",
+                    digitsValue = other,
+                    onDigitsChange = { other = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = refillDay,
+                    onValueChange = { input -> refillDay = input.filter { it.isDigit() }.take(2) },
+                    label = { Text("Ngày nạp lại ngân sách (Refill 1–31)", style = MaterialTheme.typography.labelSmall) },
+                    supportingText = { Text("Chu kỳ 31 ngày tính từ ngày Refill đến ngày này tháng sau.", style = MaterialTheme.typography.labelSmall) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         },
         confirmButton = {
             Button(onClick = {
                 onSave(
-                    allowance.toLongOrNull() ?: b.monthlyAllowanceVnd,
+                    allowanceVal,
                     rent.toLongOrNull() ?: b.fixedRentVnd,
                     utilities.toLongOrNull() ?: b.fixedUtilitiesVnd,
                     other.toLongOrNull() ?: b.fixedOtherVnd,
-                    b.mealUnitPriceVnd
+                    (refillDay.toIntOrNull() ?: b.budgetRefillDay).coerceIn(1, 31),
+                    enableTenPercent
                 )
             }) {
-                Text("Lưu ngân sách")
+                Text("Lưu cài đặt")
             }
         },
         dismissButton = {
@@ -624,39 +844,58 @@ private fun AllowanceSettingsDialog(
 }
 
 @Composable
-private fun DailyQuotaDialog(
+private fun PriorSpentDialog(
     uiState: AppUiState,
     onDismiss: () -> Unit,
-    onSaveMealPrice: (Long) -> Unit
+    onSave: (Long) -> Unit
 ) {
     val b = uiState.budgetState
-    val s = uiState.snapshot
-    var meal by remember { mutableStateOf(b.mealUnitPriceVnd.toString()) }
+    var priorSpent by remember { mutableStateOf(b.priorDaysPersonalSpentVnd.toString()) }
+    val priorVal = priorSpent.toLongOrNull() ?: 0L
+    val previewSnap = BudgetCalculator.computeSnapshot(
+        b.copy(priorDaysPersonalSpentVnd = priorVal),
+        uiState.savingsGoals
+    )
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Chi tiết định mức ngày") },
+        title = { Text("Đã chi trước đó (Giữa tháng)") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "• Quỹ khả dụng tháng: ${BudgetCalculator.formatVnd(s.disposableMonthPoolVnd)} (sau khi trừ ${BudgetCalculator.formatVnd(b.totalFixedVnd)} chi cố định)\n" +
-                        "• Quỹ còn từ hôm nay (${s.remainingDaysInMonth} ngày): ${BudgetCalculator.formatVnd(s.remainingMonthPoolVnd + b.todayPersonalSpentVnd)}\n" +
-                        "• Định mức chuẩn hôm nay: ${BudgetCalculator.formatVnd(s.todayDailyAllowanceVnd)}/ngày",
+                    text = "Nếu bạn mới tải SafeSpend vào giữa chu kỳ và đã chi một số khoản mà app chưa thể đọc thông báo, hãy nhập tổng số tiền đó để Burn-rate và pin ngày tính đúng phần còn lại.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextDark
+                    color = TextMuted
                 )
-                NumericField("Đơn vị quy đổi 1 suất cơm (đ)", meal) { meal = it }
+                VndMoneyField(
+                    label = "Tổng đã chi từ đầu chu kỳ đến hôm qua",
+                    digitsValue = priorSpent,
+                    onDigitsChange = { priorSpent = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(SafeGreenBg)
+                        .padding(10.dp)
+                ) {
+                    Text(
+                        text = "• Quỹ còn lại cho ${previewSnap.remainingDaysInMonth} ngày tới: ${BudgetCalculator.formatVnd(previewSnap.remainingMonthPoolVnd)}\n" +
+                            "• Định mức mới hôm nay: ${BudgetCalculator.formatVnd(previewSnap.todayDailyAllowanceVnd)}/ngày",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF166534)
+                    )
+                }
             }
         },
         confirmButton = {
-            Button(onClick = {
-                onSaveMealPrice((meal.toLongOrNull() ?: b.mealUnitPriceVnd).coerceAtLeast(5_000L))
-            }) {
-                Text("Cập nhật")
+            Button(onClick = { onSave(priorVal) }) {
+                Text("Áp dụng")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Đóng") }
+            TextButton(onClick = onDismiss) { Text("Hủy") }
         }
     )
 }
@@ -674,6 +913,11 @@ private fun AddSavingsGoalDialog(
         title = { Text("Tạo hũ tiết kiệm mục tiêu") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Số tiền mục tiêu sẽ tự động trừ khỏi ngân sách tháng khi tính Burn-rate và bật cảnh báo nếu bạn tiêu lẹm vào hũ.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted
+                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -681,7 +925,12 @@ private fun AddSavingsGoalDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                NumericField("Số tiền mục tiêu (đ)", target) { target = it }
+                VndMoneyField(
+                    label = "Số tiền mục tiêu",
+                    digitsValue = target,
+                    onDigitsChange = { target = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         },
         confirmButton = {
@@ -697,18 +946,6 @@ private fun AddSavingsGoalDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Hủy") }
         }
-    )
-}
-
-@Composable
-private fun NumericField(label: String, value: String, onValueChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { input -> onValueChange(input.filter { it.isDigit() }) },
-        label = { Text(label, style = MaterialTheme.typography.labelSmall) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth()
     )
 }
 

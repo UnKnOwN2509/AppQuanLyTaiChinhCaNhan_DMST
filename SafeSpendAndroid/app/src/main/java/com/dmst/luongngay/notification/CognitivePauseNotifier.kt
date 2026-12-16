@@ -17,7 +17,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.dmst.luongngay.MainActivity
 import com.dmst.luongngay.R
-import com.dmst.luongngay.data.BudgetRepository
 import com.dmst.luongngay.domain.BudgetCalculator
 import com.dmst.luongngay.model.BudgetSnapshot
 import com.dmst.luongngay.model.TransactionRecord
@@ -115,21 +114,10 @@ object CognitivePauseNotifier {
         if (!hasPostNotificationPermission(context)) return
         ensureChannels(context)
 
-        val isPlusOrPro = BudgetRepository.getInstance(context).uiState.value.budgetState.subscriptionTier.hasPlusFeatures
-
         val openAppIntent = PendingIntent.getActivity(
             context,
             10,
             Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val splitIntent = PendingIntent.getBroadcast(
-            context,
-            11,
-            Intent(context, PauseActionReceiver::class.java).apply {
-                action = PauseActionReceiver.ACTION_SPLIT_BILL
-            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -165,8 +153,7 @@ object CognitivePauseNotifier {
             .setAutoCancel(true)
             .setContentIntent(openAppIntent)
             .addAction(0, "Giữ lại tiền", avoidImpulseIntent)
-            .addAction(0, if (isPlusOrPro) "Trả hộ / Chia tiền" else "Trả hộ (Plus)", splitIntent)
-            .addAction(0, "Chỉ xem số dư", checkOnlyIntent)
+            .addAction(0, "Chỉ xem số dư (10p)", checkOnlyIntent)
             .build()
 
         NotificationManagerCompat.from(context).notify(NOTIF_ID_PAUSE, notification)

@@ -48,8 +48,6 @@ object FloatingPauseBanner {
                 appCtx.resources.displayMetrics
             ).toInt()
 
-            val isPlusOrPro = BudgetRepository.getInstance(appCtx).uiState.value.budgetState.subscriptionTier.hasPlusFeatures
-
             val accentHex = when (snapshot.batteryLevel) {
                 BatteryLevel.SAFE -> "#16A34A"
                 BatteryLevel.CAUTION -> "#D97706"
@@ -113,9 +111,9 @@ object FloatingPauseBanner {
                 text = "Giữ lại tiền"
                 isAllCaps = false
                 setTextColor(Color.WHITE)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setTypeface(null, Typeface.BOLD)
-                setPadding(dp(6), 0, dp(6), 0)
+                setPadding(dp(8), 0, dp(8), 0)
                 background = GradientDrawable().apply {
                     setColor(Color.parseColor("#16A34A"))
                     cornerRadius = dp(10).toFloat()
@@ -133,49 +131,13 @@ object FloatingPauseBanner {
                 }
             }
 
-            val splitBtn = Button(appCtx).apply {
-                text = if (isPlusOrPro) "Trả hộ" else "Trả hộ (Plus)"
-                isAllCaps = false
-                setTextColor(Color.WHITE)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                setTypeface(null, Typeface.BOLD)
-                setPadding(dp(6), 0, dp(6), 0)
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor(if (isPlusOrPro) "#1D4ED8" else "#64748B"))
-                    cornerRadius = dp(10).toFloat()
-                }
-                layoutParams = LinearLayout.LayoutParams(0, dp(38), 1f).apply {
-                    marginStart = dp(2)
-                    marginEnd = dp(2)
-                }
-                setOnClickListener {
-                    if (!isPlusOrPro) {
-                        CognitivePauseNotifier.cancelCognitivePause(appCtx)
-                        Toast.makeText(
-                            appCtx,
-                            "Tính năng Trả hộ / Chia tiền 24h mở khóa ở gói SafeSpend Plus (15k/tháng)!",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@setOnClickListener
-                    }
-                    val converted = BudgetRepository.getInstance(appCtx).markNextOrRecentAsSplitBill()
-                    CognitivePauseNotifier.cancelCognitivePause(appCtx)
-                    val toastText = if (converted) {
-                        "Đã chuyển giao dịch vừa rồi sang Chờ hoàn tiền 24h!"
-                    } else {
-                        "Đã bật Trả hộ / Chia tiền cho giao dịch QR tiếp theo (treo 24h)."
-                    }
-                    Toast.makeText(appCtx, toastText, Toast.LENGTH_LONG).show()
-                }
-            }
-
             val checkOnlyBtn = Button(appCtx).apply {
-                text = "Xem số dư"
+                text = "Chỉ xem số dư (10p)"
                 isAllCaps = false
                 setTextColor(Color.parseColor("#0F172A"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setTypeface(null, Typeface.BOLD)
-                setPadding(dp(6), 0, dp(6), 0)
+                setPadding(dp(8), 0, dp(8), 0)
                 background = GradientDrawable().apply {
                     setColor(Color.parseColor("#F1F5F9"))
                     cornerRadius = dp(10).toFloat()
@@ -196,7 +158,6 @@ object FloatingPauseBanner {
             }
 
             actionsRow.addView(keepMoneyBtn)
-            actionsRow.addView(splitBtn)
             actionsRow.addView(checkOnlyBtn)
 
             card.addView(headerRow)

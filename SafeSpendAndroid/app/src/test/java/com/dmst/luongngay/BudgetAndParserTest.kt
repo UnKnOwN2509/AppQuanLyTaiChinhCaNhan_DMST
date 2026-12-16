@@ -5,9 +5,9 @@ import com.dmst.luongngay.domain.NotificationParser
 import com.dmst.luongngay.domain.ParseResult
 import com.dmst.luongngay.model.BatteryLevel
 import com.dmst.luongngay.model.MonthBudgetState
+import com.dmst.luongngay.model.SavingsGoal
 import com.dmst.luongngay.model.SubscriptionTier
 import com.dmst.luongngay.model.TransactionRecord
-import com.dmst.luongngay.model.TransactionStatus
 import com.dmst.luongngay.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,8 +78,9 @@ class BudgetAndParserTest {
             fixedOtherVnd = 0L,
             priorDaysPersonalSpentVnd = 0L,
             todayPersonalSpentVnd = 0L,
+            budgetRefillDay = 1,
             currentDayOfMonth = 1,
-            totalDaysInMonth = 30
+            cycleLengthDays = 30
         )
         // Pool = 2.700.000 -> daily = 90.000
         val safeSnap = BudgetCalculator.computeSnapshot(base)
@@ -104,8 +105,9 @@ class BudgetAndParserTest {
             fixedOtherVnd = 0L,
             priorDaysPersonalSpentVnd = 0L,
             todayPersonalSpentVnd = 135_000L,
+            budgetRefillDay = 1,
             currentDayOfMonth = 1,
-            totalDaysInMonth = 30
+            cycleLengthDays = 30
         )
 
         val rolled = BudgetCalculator.rolloverToNewDay(state, newDayOfMonth = 2)
@@ -133,56 +135,6 @@ class BudgetAndParserTest {
     }
 
     @Test
-    fun testSplitBill_DoesNotReduceTodayPersonalAllowance() {
-        val state = MonthBudgetState(nextExpenseIsSplitBill = true)
-        val expense = TransactionRecord(
-            id = "tx-1",
-            bankName = "MoMo",
-            packageName = "com.mservice.momotransfer",
-            type = TransactionType.EXPENSE,
-            amountVnd = 180_000L,
-            note = "Thanh toan lau nhom"
-        )
-        val (nextState, finalTx) = BudgetCalculator.applyTransaction(state, expense)
-        assertEquals(TransactionStatus.PENDING_SPLIT, finalTx.status)
-        assertEquals(0L, nextState.todayPersonalSpentVnd)
-    }
-
-    @Test
-    fun testCognitivePauseAndPostTxMessages() {
-        val overspentState = MonthBudgetState(
-            monthlyAllowanceVnd = 4_500_000L,
-            fixedRentVnd = 1_500_000L,
-            fixedUtilitiesVnd = 300_000L,
-            fixedOtherVnd = 0L,
-            priorDaysPersonalSpentVnd = 0L,
-            todayPersonalSpentVnd = 120_000L,
-            currentDayOfMonth = 1,
-            totalDaysInMonth = 30
-        )
-        val snap = BudgetCalculator.computeSnapshot(overspentState)
-        val msg = BudgetCalculator.buildCognitivePauseMessage(snap)
-        assertTrue(msg.contains("đã vượt"))
-        assertTrue(msg.contains("san đều nhẹ"))
-
-        val safeSnap = BudgetCalculator.computeSnapshot(overspentState.copy(todayPersonalSpentVnd = 20_000L))
-        val safeMsg = BudgetCalculator.buildCognitivePauseMessage(safeSnap)
-        assertTrue(safeMsg.contains("suất cơm cuối tháng"))
-
-        val tx = TransactionRecord(
-            id = "tx-2",
-            bankName = "MB Bank",
-            packageName = "com.mbmobile",
-            type = TransactionType.EXPENSE,
-            amountVnd = 20_000L,
-            note = "Banh mi"
-        )
-        val postMsg = BudgetCalculator.buildPostTransactionMessage(tx, safeSnap)
-        assertTrue(postMsg.contains("Đã trừ -20.000đ"))
-        assertTrue(postMsg.contains("Số dư an toàn hôm nay"))
-    }
-
-    @Test
     fun testSafeStreak_IncrementsOnSafeDayAndResetsOnOverspend() {
         val base = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
@@ -191,8 +143,9 @@ class BudgetAndParserTest {
             fixedOtherVnd = 0L,
             safeStreakDays = 3,
             todayPersonalSpentVnd = 40_000L,
+            budgetRefillDay = 1,
             currentDayOfMonth = 1,
-            totalDaysInMonth = 30
+            cycleLengthDays = 30
         )
         val afterSafeDay = BudgetCalculator.rolloverToNewDay(base, newDayOfMonth = 2)
         assertEquals(4, afterSafeDay.safeStreakDays)
@@ -214,5 +167,153 @@ class BudgetAndParserTest {
 
         assertTrue(SubscriptionTier.PRO.hasPlusFeatures)
         assertTrue(SubscriptionTier.PRO.hasProFeatures)
+    }
+
+    @Test
+    fun testRefillDayCycle31Days_ElapsedRemainingAndRefillReset() {
+        val midSameMonth = MonthBudgetState(
+            budgetRefillDay = 5,
+            currentDayOfMonth = 17,
+            cycleLengthDays = 31
+        )
+        val snap1 = BudgetCalculator.computeSnapshot(midSameMonth)
+        assertEquals(13, snap1.cycleDayElapsed)
+        assertEquals(19, snap1.remainingDaysInMonth)
+
+        val wrapMonth = MonthBudgetState(
+            budgetRefillDay = 25,
+            currentDayOfMonth = 5,
+            cycleLengthDays = 31
+        )
+        val snap2 = BudgetCalculator.computeSnapshot(wrapMonth)
+        assertEquals(12, snap2.cycleDayElapsed)
+        assertEquals(20, snap2.remainingDaysInMonth)
+
+        val beforeRefill = MonthBudgetState(
+            budgetRefillDay = 5,
+            currentDayOfMonth = 4,
+            cycleLengthDays = 31,
+            priorDaysPersonalSpentVnd = 1_200_000L,
+            todayPersonalSpentVnd = 80_000L
+        )
+        val refilled = BudgetCalculator.rolloverToNewDay(beforeRefill, newDayOfMonth = 5)
+        assertEquals(0L, refilled.priorDaysPersonalSpentVnd)
+        assertEquals(0L, refilled.todayPersonalSpentVnd)
+        assertEquals(5, refilled.currentDayOfMonth)
+    }
+
+    @Test
+    fun testTenPercentSavingsAndGoals_DeductedFromPoolAndBurnRate() {
+        val goals = listOf(SavingsGoal(id = "g1", name = "Ve xe ve que", targetVnd = 400_000L))
+        val freeState = MonthBudgetState(
+            monthlyAllowanceVnd = 5_000_000L,
+            fixedRentVnd = 1_500_000L,
+            fixedUtilitiesVnd = 0L,
+            fixedOtherVnd = 0L,
+            enableTenPercentSavings = true,
+            subscriptionTier = SubscriptionTier.FREE
+        )
+        val freeSnap = BudgetCalculator.computeSnapshot(freeState, goals)
+        assertEquals(500_000L, freeSnap.suggestedTenPercentVnd)
+        assertEquals(0L, freeSnap.appliedTenPercentSavingsVnd)
+        assertEquals(0L, freeSnap.savingsGoalsTotalVnd)
+        assertEquals(3_500_000L, freeSnap.disposableMonthPoolVnd)
+
+        val plusSnap = BudgetCalculator.computeSnapshot(
+            freeState.copy(subscriptionTier = SubscriptionTier.PLUS),
+            goals
+        )
+        assertEquals(500_000L, plusSnap.appliedTenPercentSavingsVnd)
+        assertEquals(0L, plusSnap.savingsGoalsTotalVnd)
+        assertEquals(3_000_000L, plusSnap.disposableMonthPoolVnd)
+
+        val proSnap = BudgetCalculator.computeSnapshot(
+            freeState.copy(subscriptionTier = SubscriptionTier.PRO),
+            goals
+        )
+        assertEquals(500_000L, proSnap.appliedTenPercentSavingsVnd)
+        assertEquals(400_000L, proSnap.savingsGoalsTotalVnd)
+        assertEquals(900_000L, proSnap.totalSavingsReservedVnd)
+        assertEquals(2_600_000L, proSnap.disposableMonthPoolVnd)
+
+        // Spend 2.800.000 -> leaves 700.000 after fixed, short of 900.000 reserved by 200.000
+        val overspentProSnap = BudgetCalculator.computeSnapshot(
+            freeState.copy(
+                subscriptionTier = SubscriptionTier.PRO,
+                priorDaysPersonalSpentVnd = 2_800_000L
+            ),
+            goals
+        )
+        assertEquals(200_000L, overspentProSnap.savingsShortfallVnd)
+        assertTrue(overspentProSnap.savingsAtRisk)
+    }
+
+    @Test
+    fun testMidMonthPriorSpent_DeductedForBurnRateAndDailyAllowance() {
+        val state = MonthBudgetState(
+            monthlyAllowanceVnd = 4_500_000L,
+            fixedRentVnd = 1_400_000L,
+            fixedUtilitiesVnd = 0L,
+            fixedOtherVnd = 0L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 16,
+            cycleLengthDays = 31,
+            priorDaysPersonalSpentVnd = 1_500_000L
+        )
+        val snap = BudgetCalculator.computeSnapshot(state)
+        assertEquals(3_100_000L, snap.disposableMonthPoolVnd)
+        assertEquals(1_600_000L, snap.remainingMonthPoolVnd)
+        assertEquals(16, snap.remainingDaysInMonth)
+        assertEquals(100_000L, snap.todayDailyAllowanceVnd)
+        assertEquals(48, snap.budgetSpentPercent)
+    }
+
+    @Test
+    fun testOver100PercentDailyBattery_ShowsSavingsWarningInPauseAndPostTx() {
+        val overspentState = MonthBudgetState(
+            monthlyAllowanceVnd = 4_500_000L,
+            fixedRentVnd = 1_500_000L,
+            fixedUtilitiesVnd = 300_000L,
+            fixedOtherVnd = 0L,
+            priorDaysPersonalSpentVnd = 0L,
+            todayPersonalSpentVnd = 120_000L,
+            budgetRefillDay = 1,
+            currentDayOfMonth = 1,
+            cycleLengthDays = 31
+        )
+        val overSnap = BudgetCalculator.computeSnapshot(overspentState)
+        assertTrue(overSnap.isOverDailyLimit)
+        assertTrue(overSnap.savingsAtRisk)
+
+        val pauseMsg = BudgetCalculator.buildCognitivePauseMessage(overSnap)
+        assertTrue(pauseMsg.contains("100%"))
+        assertTrue(pauseMsg.contains("có thể không đủ cho mục tiêu tiết kiệm"))
+
+        val tx = TransactionRecord(
+            id = "tx-over",
+            bankName = "MB Bank",
+            packageName = "com.mbmobile",
+            type = TransactionType.EXPENSE,
+            amountVnd = 50_000L,
+            note = "Mua do"
+        )
+        val postMsg = BudgetCalculator.buildPostTransactionMessage(tx, overSnap)
+        assertTrue(postMsg.contains("Đã trừ -50.000đ"))
+        assertTrue(postMsg.contains("có thể không đủ cho mục tiêu tiết kiệm"))
+
+        val safeSnap = BudgetCalculator.computeSnapshot(overspentState.copy(todayPersonalSpentVnd = 20_000L))
+        assertFalse(safeSnap.isOverDailyLimit)
+        val safePost = BudgetCalculator.buildPostTransactionMessage(tx.copy(amountVnd = 20_000L), safeSnap)
+        assertTrue(safePost.contains("Pin ngày còn"))
+    }
+
+    @Test
+    fun testFormatDigitsWithDots() {
+        assertEquals("", BudgetCalculator.formatDigitsWithDots(""))
+        assertEquals("0", BudgetCalculator.formatDigitsWithDots("0"))
+        assertEquals("500", BudgetCalculator.formatDigitsWithDots("500"))
+        assertEquals("1.500", BudgetCalculator.formatDigitsWithDots("1500"))
+        assertEquals("1.500.000", BudgetCalculator.formatDigitsWithDots("1500000"))
+        assertEquals("100.000.000", BudgetCalculator.formatDigitsWithDots("100000000"))
     }
 }

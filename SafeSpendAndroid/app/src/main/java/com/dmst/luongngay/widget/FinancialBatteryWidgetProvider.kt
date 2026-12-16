@@ -81,7 +81,7 @@ class FinancialBatteryWidgetProvider : AppWidgetProvider() {
                 val (statusLabel, accentColor) = when (snapshot.batteryLevel) {
                     BatteryLevel.SAFE -> "AN TOÀN (${snapshot.batteryPercent}%)" to Color.parseColor("#16A34A")
                     BatteryLevel.CAUTION -> "CẨN TRỌNG (${snapshot.batteryPercent}%)" to Color.parseColor("#D97706")
-                    BatteryLevel.OVER_LIMIT -> "CẦN SAN SẺ (${snapshot.batteryPercent}%)" to Color.parseColor("#EA580C")
+                    BatteryLevel.OVER_LIMIT -> "VƯỢT MỨC (${snapshot.batteryPercent}%)" to Color.parseColor("#EA580C")
                 }
 
                 views.setTextViewText(R.id.widget_status_badge, statusLabel)
@@ -93,10 +93,12 @@ class FinancialBatteryWidgetProvider : AppWidgetProvider() {
                     "Vượt ${BudgetCalculator.formatVnd(-snapshot.todayRemainingVnd)}"
                 }
                 views.setTextViewText(R.id.widget_amount, amountText)
-                views.setTextViewText(
-                    R.id.widget_meals,
-                    "~ ${BudgetCalculator.formatMeals(snapshot.mealEquivalent)} suất cơm cuối tháng"
-                )
+                val subtitle = if (snapshot.isOverDailyLimit) {
+                    "Quá 100% pin ngày • Có thể không đủ mục tiêu tiết kiệm"
+                } else {
+                    "Pin ngày: ${snapshot.batteryPercent}% • Định mức: ${BudgetCalculator.formatVnd(snapshot.todayDailyAllowanceVnd)}"
+                }
+                views.setTextViewText(R.id.widget_meals, subtitle)
                 views.setProgressBar(R.id.widget_battery_bar, 100, snapshot.batteryPercent, false)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     views.setColorStateList(

@@ -43,8 +43,9 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 | **Chi phí cho sinh viên** | **Free `0đ` • Plus `15.000đ/tháng` • Pro `99.000đ` trọn đời** | Gói mở rộng `~59.000đ – 79.000đ/tháng` | Thu phí định kỳ |
 
 ### c. Lợi ích mang lại cho khách hàng
-- **Nhanh hơn & Dễ tương tác hơn:** Không tạo sẵn lịch sử giả; ngay màn **Tổng quan** đặt sẵn 2 nút cốt lõi `[Ngân sách tháng]` và `[Định mức ngày]` giúp nhìn 1 con số duy nhất ("Hôm nay còn `90.000đ` ~ `3.0 suất cơm`") trong `1 giây`.
-- **Chi phí hợp lý cho sinh viên:** Gói **Free (`0đ`)** đủ toàn bộ tính năng lõi; gói **Plus (`15.000đ/tháng`)** mở `[Trả hộ / Chia tiền 24h]`, Burn-rate chi tiết & Widget; gói **Pro (`99.000đ` trọn đời)** mở khóa vĩnh viễn Hũ tiết kiệm mục tiêu & Xuất báo cáo CSV.
+- **Nhanh hơn & Dễ tương tác hơn:** Không tạo sẵn lịch sử giả; ngay màn **Tổng quan** đặt sẵn 2 nút cốt lõi `[Ngân sách & Chu kỳ]` và `[Đã chi trước đó]` giúp nhập số tiền có dấu chấm phân cách (`1.500.000đ`), cài ngày Refill (chu kỳ `31 ngày`), tự trừ khoản đã chi giữa tháng và nhìn rõ 1 con số định mức an toàn trong `1 giây`.
+- **Bảo vệ mục tiêu tiết kiệm chủ động:** Đề xuất trích `10%` ngân sách tháng để tiết kiệm; tự động trừ sẵn các Hũ mục tiêu khỏi Burn-rate và cảnh báo ngay *"có thể không đủ cho mục tiêu tiết kiệm"* khi tiêu vượt `100%` pin ngày.
+- **Chi phí hợp lý cho sinh viên:** Gói **Free (`0đ`)** đủ toàn bộ tính năng lõi; gói **Plus (`15.000đ/tháng`)** mở Burn-rate theo chu kỳ Refill `31 ngày`, tự động trích `10%` tiết kiệm & Home Widget; gói **Pro (`99.000đ` trọn đời)** mở khóa vĩnh viễn toàn bộ Plus + Hũ mục tiêu cảnh báo hụt quỹ + Xuất báo cáo CSV.
 - **An toàn & Riêng tư tuyệt đối:** Dữ liệu lưu `100%` cục bộ (`SharedPreferences`), bộ lọc Regex chặn tuyệt đối mã OTP và tin nhắn cá nhân; không yêu cầu đăng nhập tài khoản ngân hàng, không quảng cáo in-app.
 - **Bền vững về tâm lý:** Không khóa ví hay báo đỏ trách móc khi lỡ chi vượt định mức; tự động san đều nhẹ phần vượt chi sang các ngày còn lại (luôn giữ sàn tối thiểu `>= 10.000đ/ngày`).
 
@@ -61,7 +62,7 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 ### 3.2 Chân dung khách hàng điển hình (Persona)
 - **Họ tên mẫu:** Nguyễn Minh An — `19 tuổi`, sinh viên năm nhất sống tại ký túc xá/trọ tại Hà Nội.
 - **Trợ cấp:** `4.500.000đ/tháng` (tiền trọ + điện nước `~2.000.000đ`, còn `~2.500.000đ` cho ăn uống & sinh hoạt).
-- **Hành vi:** Thanh toán QR `3–5 lần/ngày`; hay trả hộ tiền ăn nhóm rồi đợi bạn chuyển lại; từng tải app ghi chép nhưng bỏ sau 5 ngày vì ngại nhập tay và phiền vì quảng cáo.
+- **Hành vi:** Thanh toán QR `3–5 lần/ngày`; hay tải app giữa tháng khi đã tiêu một phần trợ cấp; từng tải app ghi chép nhưng bỏ sau 5 ngày vì ngại nhập tay và phiền vì quảng cáo.
 - **Mong muốn:** Biết giới hạn an toàn hôm nay ngay khi chuẩn bị quét mã QR, nhận báo số dư an toàn sau giao dịch và không bị làm phiền khi chỉ vào app kiểm tra số dư.
 
 ### 3.3 Ước tính quy mô thị trường (`TAM – SAM – SOM`)
@@ -85,7 +86,7 @@ flowchart TB
         KR["Nguồn lực chính (KR)<br/>• Mã nguồn Android Offline-first<br/>• Bộ test tự động & Release Keystore"]
     end
     subgraph SAN_PHAM["SẢN PHẨM DỊCH VỤ"]
-        VP["Giải pháp giá trị (VP)<br/>• Pin tài chính ngày + Suất cơm<br/>• Thẻ nổi trước QR & Báo số dư sau GD<br/>• 100% cục bộ, không quảng cáo<br/>• Cân bằng 00:00 không phán xét"]
+        VP["Giải pháp giá trị (VP)<br/>• Pin ngày & Chu kỳ Refill 31 ngày<br/>• Tiết kiệm 10% & Cảnh báo vượt 100%<br/>• Thẻ nổi trước QR & Báo số dư sau GD<br/>• 100% cục bộ, không quảng cáo"]
     end
     subgraph KHACH_HANG["KHÁCH HÀNG"]
         CR["Quan hệ khách hàng (CR)<br/>• Tự phục vụ, không cần tài khoản<br/>• Nhắc tích cực không phán xét<br/>• Cộng đồng thử nghiệm sinh viên"]
@@ -105,10 +106,10 @@ flowchart TB
 | | 3. Kênh phân phối | Google Play Store (Internal Testing → Production), Landing Page GitHub Pages, file cài đặt `SafeSpend.apk`, kênh CLB sinh viên. |
 | **Sản phẩm dịch vụ** | 4. Giải pháp giá trị | Biết ngay giới hạn tiêu hôm nay trước khi quét QR; tự động báo số dư an toàn sau giao dịch; bảo mật cục bộ 100% không quảng cáo; san đều lúc `00:00`. |
 | **Hạ tầng kinh doanh** | 5. Hoạt động chính | Cập nhật bộ lọc Regex cho 6 ngân hàng/ví VN; tối ưu độ ổn định thông báo trên nhiều dòng máy Android; cải tiến UI/UX theo phản hồi người dùng. |
-| | 6. Nguồn lực chính | Ứng dụng Android (Kotlin + Jetpack Compose) xử lý cục bộ, bộ 9 Unit Tests tự động, đội ngũ phát triển & dữ liệu khảo sát thực tế. |
+| | 6. Nguồn lực chính | Ứng dụng Android (Kotlin + Jetpack Compose) xử lý cục bộ, bộ 12 Unit Tests tự động, đội ngũ phát triển & dữ liệu khảo sát thực tế. |
 | | 7. Đối tác chính | CLB/Đoàn trường ĐH, chuyên gia tư vấn tài chính cá nhân, chuyên gia bảo mật di động & UX. |
 | **Năng lực tài chính** | 8. Cấu trúc chi phí | Chi phí vận hành server gần như `0đ` (100% xử lý cục bộ trên thiết bị); chi phí phát triển phần mềm, phí đăng ký Google Play & truyền thông campus. |
-| | 9. Dòng doanh thu | **Thuần Freemium (Không quảng cáo in-app):** **Free** `0đ` trọn đời; **Plus** `15.000đ/tháng` (Trả hộ 24h, Burn-rate chi tiết, Home Widget); **Pro** `99.000đ` trọn đời (toàn bộ Plus vĩnh viễn + Hũ tiết kiệm mục tiêu + Xuất báo cáo CSV). |
+| | 9. Dòng doanh thu | **Thuần Freemium (Không quảng cáo in-app):** **Free** `0đ` trọn đời; **Plus** `15.000đ/tháng` (Burn-rate chu kỳ Refill 31 ngày, tự động trích `10%` tiết kiệm, Home Widget); **Pro** `99.000đ` trọn đời (mở khóa toàn bộ Plus vĩnh viễn + Hũ tiết kiệm mục tiêu cảnh báo hụt quỹ + Xuất báo cáo CSV). |
 
 ---
 
@@ -137,24 +138,25 @@ App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](proto
 
 | Gói | Mức giá | Tính năng |
 | :--- | :--- | :--- |
-| **SafeSpend Free** | `0đ` trọn đời | Pin tài chính ngày, đặt ngân sách tháng & định mức ngày, tự đọc 6 ngân hàng/ví VN (chặn OTP), Khoảng dừng trước QR, Báo số dư an toàn sau giao dịch, Lịch sử thu chi (tự động + ghi tiền mặt), Cân bằng `00:00`. |
-| **SafeSpend Plus** | `15.000đ / tháng` | Toàn bộ **Free** + Chế độ **`[Trả hộ / Chia tiền 24h]`** + **Thống kê Burn-rate chi tiết** + **Home Screen Widget**. |
-| **SafeSpend Pro** | `99.000đ` trọn đời | Toàn bộ **Plus vĩnh viễn** + **Hũ tiết kiệm mục tiêu** + **Xuất báo cáo chi tiêu (CSV / Text)**. |
+| **SafeSpend Free** | `0đ` trọn đời | Pin tài chính ngày, đặt ngân sách tháng & chu kỳ Refill `31 ngày`, nhập khoản đã chi giữa tháng tự trừ quỹ, tự đọc 6 ngân hàng/ví VN (chặn OTP), Khoảng dừng trước QR, Cảnh báo vượt `100%` pin ngày, Lịch sử thu chi & Cân bằng `00:00`. |
+| **SafeSpend Plus** | `15.000đ / tháng` | Toàn bộ **Free** + **Burn-rate theo chu kỳ Refill `31 ngày`** + **Tự động trích đề xuất `10%` tiết kiệm** + **Home Screen Widget**. |
+| **SafeSpend Pro** | `99.000đ` trọn đời | Mở khóa toàn bộ **Plus vĩnh viễn** + **Hũ tiết kiệm mục tiêu** (trừ vào Burn-rate & cảnh báo hụt quỹ) + **Xuất báo cáo chi tiêu (CSV / Text)**. |
 
 ### 6.2 Cấu trúc mã nguồn chính
 - [`index.html`](index.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form khảo sát ngoài app).
-- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm thanh mô phỏng giao dịch ngân hàng bên ngoài khung điện thoại.
-- [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release đã ký (R8, `2.325.696` bytes)**.
-  - **SHA-256 APK:** `1B867F9941A7ADCA340EA69F9B4BEE80BAAA6702EA8553A5E07AC96E0E55B76B`
+- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm nhập tiền tự tách dấu chấm, chu kỳ Refill 31 ngày và thanh mô phỏng giao dịch ngân hàng.
+- [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release v2.1-MVP đã ký (R8, `2.325.700` bytes)**.
+  - **SHA-256 APK:** `AD1AC139D43F82D2ED399513303E5533E2D598CDFE7205D99393DF174FE20DAE`
   - **Signer Cert SHA-256:** `526636a04b1e198e9aa9ee1e9ae9fbfc004bd6227e8e07739233959a189b4677` (`CN=SafeSpend MVP, OU=CH2021, O=HUST`)
 - [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`):
   - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/tin rác & trích xuất biến động số dư `6` ngân hàng/ví VN (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`), hỗ trợ chữ hoa `Đ/VNĐ` và các câu thông báo có từ đệm.
-  - `domain/BudgetCalculator.kt` — Tính định mức ngày, suất cơm `30.000đ`, Burn-rate, cân bằng `00:00` và thông điệp Khoảng dừng / Sau giao dịch.
-  - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), khởi tạo lịch sử rỗng, quản lý gói `Free / Plus / Pro`, Hũ tiết kiệm mục tiêu, xuất CSV & hàm `resetAllDataToFreshInstall`.
-  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/FloatingPauseBanner.kt`, `notification/CognitivePauseNotifier.kt` — Tự động đọc thông báo ngân hàng, báo số dư an toàn sau mỗi giao dịch & bật thẻ nổi mép trên trước lúc quét QR.
+  - `domain/BudgetCalculator.kt` — Tính định mức ngày theo chu kỳ `31 ngày` tính từ ngày Refill, đề xuất tiết kiệm `10%`, trừ khoản đã chi giữa tháng, trừ Hũ mục tiêu & thông điệp cảnh báo vượt `100%` pin ngày (*"có thể không đủ cho mục tiêu tiết kiệm"*).
+  - `ui/components/VndMoneyField.kt` — Ô nhập tiền tự động thêm dấu chấm phân cách hàng nghìn (`1.500.000đ`).
+  - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), khởi tạo lịch sử rỗng, quản lý gói `Free / Plus / Pro` (`Pro` mở khóa luôn `Plus`), Hũ tiết kiệm mục tiêu, xuất CSV & hàm `resetAllDataToFreshInstall`.
+  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/FloatingPauseBanner.kt`, `notification/CognitivePauseNotifier.kt` — Tự động đọc thông báo ngân hàng, báo số dư an toàn sau mỗi giao dịch & bật thẻ nổi 2 nút ở mép trên trước lúc quét QR.
   - `widget/FinancialBatteryWidgetProvider.kt` & `worker/MidnightRecalibrationWorker.kt` — Widget màn hình chính (mở khóa ở Plus/Pro) & lịch cân bằng `00:05`.
-  - `ui/screens/` — `OnboardingScreen.kt` (2 bước), `HomeDashboardScreen.kt` (`Tổng quan`), `HistoryScreen.kt` (`Lịch sử`), `UpgradeScreen.kt` (`Nâng cấp`), `SettingsScreen.kt` (`Cài đặt` + nút Reset từ đầu).
-  - `app/src/test/java/com/dmst/luongngay/BudgetAndParserTest.kt` — Bộ **9 Unit Tests** kiểm chứng logic tính toán, lọc Regex đa định dạng và phân quyền 3 gói.
+  - `ui/screens/` — `OnboardingScreen.kt` (2 bước), `HomeDashboardScreen.kt` (`Tổng quan`), `HistoryScreen.kt` (`Lịch sử`), `UpgradeScreen.kt` (`Nâng cấp`), `SettingsScreen.kt` (`Cài đặt` + danh sách ngân hàng info + nút Reset từ đầu).
+  - `app/src/test/java/com/dmst/luongngay/BudgetAndParserTest.kt` — Bộ **12 Unit Tests** kiểm chứng logic tính toán, chu kỳ Refill 31 ngày, tiết kiệm 10%, chi giữa tháng, lọc Regex đa định dạng và phân quyền 3 gói.
 
 ### 6.3 Hướng dẫn cài đặt APK (Google Play Protect), bật GitHub Pages & Build từ mã nguồn
 1. **Cài đặt `SafeSpend.apk` trên điện thoại Android 9.0+:**
@@ -191,7 +193,7 @@ App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](proto
 4. *Cách xử lý hiện tại:* Bạn đã từng dùng app quản lý chi tiêu hoặc ghi chú trên điện thoại chưa? Nếu đã bỏ, lý do bạn dừng là gì?
 5. *Rào cản bảo mật & quảng cáo:* Bạn cảm thấy thế nào nếu một ứng dụng yêu cầu liên kết tài khoản ngân hàng hoặc chèn quảng cáo so với việc SafeSpend xử lý 100% cục bộ trên máy, chặn OTP và không quảng cáo?
 6. *Phản ứng với SafeSpend:* Khi mở app ngân hàng chuẩn bị quét QR (hiện thẻ nổi số dư an toàn) và ngay sau giao dịch nhận thông báo số dư an toàn còn lại, điều đó có giúp bạn kiểm soát chi tiêu tốt hơn không?
-7. *Định giá Freemium:* Với gói **Free (`0đ`)** đủ tính năng lõi, bạn có sẵn sàng nâng cấp gói **Plus (`15.000đ/tháng`)** hoặc **Pro (`99.000đ` trọn đời)** để dùng Trả hộ 24h, Burn-rate, Widget, Hũ tiết kiệm và Xuất CSV không? Vì sao?
+7. *Định giá Freemium:* Với gói **Free (`0đ`)** đủ tính năng lõi, bạn có sẵn sàng nâng cấp gói **Plus (`15.000đ/tháng`)** hoặc **Pro (`99.000đ` trọn đời)** để dùng Burn-rate theo chu kỳ Refill, tự động trích 10% tiết kiệm, Widget, Hũ mục tiêu cảnh báo và Xuất CSV không? Vì sao?
 8. *Góp ý cải tiến:* Điều gì ở SafeSpend khiến bạn thích nhất, và bạn muốn sửa/thêm tính năng nào để dùng hằng ngày?
 
 ### 8.2 Bảng tổng hợp kết quả phỏng vấn khách hàng *(Mẫu chờ điền dữ liệu thật từ Google Form / phỏng vấn trực tiếp)*
