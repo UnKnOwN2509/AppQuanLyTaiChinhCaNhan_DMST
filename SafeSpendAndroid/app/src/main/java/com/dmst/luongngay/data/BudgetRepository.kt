@@ -8,28 +8,43 @@ import com.dmst.luongngay.domain.ParseResult
 import com.dmst.luongngay.model.BankAppConfig
 import com.dmst.luongngay.model.BudgetSnapshot
 import com.dmst.luongngay.model.MonthBudgetState
-import com.dmst.luongngay.model.MvpValidationMetrics
+import com.dmst.luongngay.model.SavingsGoal
+import com.dmst.luongngay.model.SubscriptionTier
 import com.dmst.luongngay.model.TransactionRecord
 import com.dmst.luongngay.model.TransactionStatus
 import com.dmst.luongngay.model.TransactionType
-import com.dmst.luongngay.model.UatFeedbackEntry
+import com.dmst.luongngay.notification.CognitivePauseNotifier
+import com.dmst.luongngay.service.BankAppMonitorService
 import com.dmst.luongngay.widget.FinancialBatteryWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 data class AppUiState(
-    val budgetState: MonthBudgetState = MonthBudgetState(),
-    val snapshot: BudgetSnapshot = BudgetCalculator.computeSnapshot(MonthBudgetState()),
+    val budgetState: MonthBudgetState = defaultFreshBudgetState(),
+    val snapshot: BudgetSnapshot = BudgetCalculator.computeSnapshot(defaultFreshBudgetState()),
     val transactions: List<TransactionRecord> = emptyList(),
+    val savingsGoals: List<SavingsGoal> = emptyList(),
     val bankApps: List<BankAppConfig> = NotificationParser.defaultBankApps,
-    val lastMorningMessage: String? = null,
-    val feedbackList: List<UatFeedbackEntry> = emptyList(),
-    val metrics: MvpValidationMetrics = MvpValidationMetrics()
+    val lastMorningMessage: String? = null
 )
+
+fun defaultFreshBudgetState(): MonthBudgetState {
+    val cal = Calendar.getInstance()
+    val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH).coerceAtLeast(1)
+    val totalDays = cal.getActualMaximum(Calendar.DAY_OF_MONTH).coerceAtLeast(28)
+    return MonthBudgetState(
+        currentDayOfMonth = dayOfMonth,
+        totalDaysInMonth = totalDays
+    )
+}
 
 class BudgetRepository private constructor(private val appContext: Context) {
 
@@ -89,6 +104,18 @@ class BudgetRepository private constructor(private val appContext: Context) {
         }
     }
 
+    fun setPostTransactionNotifEnabled(enabled: Boolean) {
+        updateState { current ->
+            current.copy(budgetState = current.budgetState.copy(postTransactionNotifEnabled = enabled))
+        }
+    }
+
+    fun setSubscriptionTier(tier: SubscriptionTier) {
+        updateState { current ->
+            current.copy(budgetState = current.budgetState.copy(subscriptionTier = tier))
+        }
+    }
+
     fun toggleBankApp(packageName: String) {
         updateState { current ->
             val updatedBanks = current.bankApps.map {
@@ -102,8 +129,7 @@ class BudgetRepository private constructor(private val appContext: Context) {
         val until = System.currentTimeMillis() + minutes * 60_000L
         updateState { current ->
             current.copy(
-                budgetState = current.budgetState.copy(cooldownUntilMillis = until),
-                metrics = current.metrics.copy(checkOnlyUsedCount = current.metrics.checkOnlyUsedCount + 1)
+                budgetState = current.budgetState.copy(cooldownUntilMillis = until)
             )
         }
     }
@@ -114,61 +140,53 @@ class BudgetRepository private constructor(private val appContext: Context) {
         }
     }
 
-    fun recordCognitivePauseTriggered() {
-        updateState { current ->
-            current.copy(
-                metrics = current.metrics.copy(pauseTriggeredCount = current.metrics.pauseTriggeredCount + 1)
-            )
+    fun addManualTransaction(
+        type: TransactionType,
+        amountVnd: Long,
+        note: String,
+        isSplitBill: Boolean = false
+    ): TransactionRecord {
+        val cleanAmount = amountVnd.coerceAtLeast(1_000L)
+        val cleanNote = note.trim().ifBlank {
+            if (type == TransactionType.INCOME) "Thu nhập tiền mặt" else "Chi tiêu tiền mặt"
         }
-    }
+        val allowSplit = isSplitBill &&
+            type == TransactionType.EXPENSE &&
+            _uiState.value.budgetState.subscriptionTier.hasPlusFeatures
 
-    fun recordImpulseAvoided() {
-        updateState { current ->
-            current.copy(
-                metrics = current.metrics.copy(impulseAvoidedCount = current.metrics.impulseAvoidedCount + 1)
-            )
-        }
-    }
-
-    fun recordFakeDoorInterest(planName: String) {
-        updateState { current ->
-            current.copy(
-                metrics = current.metrics.copy(
-                    fakeDoorClicksCount = current.metrics.fakeDoorClicksCount + 1,
-                    fakeDoorInterested = true,
-                    fakeDoorSelectedPlan = planName
-                )
-            )
-        }
-    }
-
-    fun markHypothesisTested(hypothesisIndex: Int) {
-        updateState { current ->
-            val updatedMetrics = when (hypothesisIndex) {
-                1 -> current.metrics.copy(h1AutoFilterTested = true)
-                2 -> current.metrics.copy(h2CognitivePauseTested = true)
-                3 -> current.metrics.copy(h3GuiltFreeRolloverTested = true)
-                else -> current.metrics
-            }
-            current.copy(metrics = updatedMetrics)
-        }
-    }
-
-    fun addQuickDemoExpense(amountVnd: Long, label: String): ParseResult {
-        val formatted = BudgetCalculator.formatVnd(amountVnd).replace("đ", " VND")
-        return processIncomingNotification(
-            packageName = "com.mbmobile",
-            title = "MB Bank",
-            body = "TK 0987****12 GD: -$formatted $label"
+        val baseRecord = TransactionRecord(
+            id = UUID.randomUUID().toString(),
+            bankName = "Tiền mặt / Thủ công",
+            packageName = "manual",
+            type = type,
+            amountVnd = cleanAmount,
+            note = cleanNote
         )
+
+        var finalCreated = baseRecord
+        updateState { current ->
+            val stateForApply = if (allowSplit) {
+                current.budgetState.copy(nextExpenseIsSplitBill = true)
+            } else {
+                current.budgetState
+            }
+            val (newBudgetState, appliedRecord) = BudgetCalculator.applyTransaction(stateForApply, baseRecord)
+            finalCreated = appliedRecord
+            current.copy(
+                budgetState = newBudgetState,
+                transactions = listOf(appliedRecord) + current.transactions
+            )
+        }
+        return finalCreated
     }
 
     /**
-     * Khi nguoi dung bam [Tra ho / Chia tien] tren thong bao noi luc mo app ngan hang:
+     * Khi nguoi dung bam [Tra ho / Chia tien] tren thong bao noi luc mo app ngan hang (Plus/Pro):
      * - Neu vua co giao dich chi trong 2 phut gan day: chuyen ngay giao dich do sang Cho hoan tien 24h.
      * - Dong thoi bat co cho giao dich sap toi (neu chua quet QR xong) de tam treo 24h.
      */
     fun markNextOrRecentAsSplitBill(): Boolean {
+        if (!_uiState.value.budgetState.subscriptionTier.hasPlusFeatures) return false
         val now = System.currentTimeMillis()
         var convertedExisting = false
         updateState { current ->
@@ -192,13 +210,11 @@ class BudgetRepository private constructor(private val appContext: Context) {
                             .coerceAtLeast(0L),
                         nextExpenseIsSplitBill = false
                     ),
-                    transactions = updatedList,
-                    metrics = current.metrics.copy(splitBillUsedCount = current.metrics.splitBillUsedCount + 1)
+                    transactions = updatedList
                 )
             } else {
                 current.copy(
-                    budgetState = current.budgetState.copy(nextExpenseIsSplitBill = true),
-                    metrics = current.metrics.copy(splitBillUsedCount = current.metrics.splitBillUsedCount + 1)
+                    budgetState = current.budgetState.copy(nextExpenseIsSplitBill = true)
                 )
             }
         }
@@ -224,12 +240,51 @@ class BudgetRepository private constructor(private val appContext: Context) {
         }
     }
 
+    fun addSavingsGoal(name: String, targetVnd: Long) {
+        val cleanName = name.trim()
+        if (cleanName.isBlank() || targetVnd <= 0L) return
+        val goal = SavingsGoal(
+            id = UUID.randomUUID().toString(),
+            name = cleanName,
+            targetVnd = targetVnd,
+            savedVnd = 0L
+        )
+        updateState { current ->
+            current.copy(savingsGoals = current.savingsGoals + goal)
+        }
+    }
+
+    fun contributeToGoal(goalId: String, amountVnd: Long) {
+        if (amountVnd <= 0L) return
+        updateState { current ->
+            val updatedGoals = current.savingsGoals.map { goal ->
+                if (goal.id == goalId) {
+                    goal.copy(savedVnd = (goal.savedVnd + amountVnd).coerceAtMost(goal.targetVnd))
+                } else {
+                    goal
+                }
+            }
+            current.copy(savingsGoals = updatedGoals)
+        }
+    }
+
+    fun deleteSavingsGoal(goalId: String) {
+        updateState { current ->
+            current.copy(savingsGoals = current.savingsGoals.filterNot { it.id == goalId })
+        }
+    }
+
     fun processIncomingNotification(packageName: String, title: String, body: String): ParseResult {
         val result = NotificationParser.parse(packageName, title, body, _uiState.value.bankApps)
         if (result is ParseResult.ValidTransaction) {
             updateState { current ->
+                val stateToApply = if (current.budgetState.subscriptionTier.hasPlusFeatures) {
+                    current.budgetState
+                } else {
+                    current.budgetState.copy(nextExpenseIsSplitBill = false)
+                }
                 val (newBudgetState, finalRecord) =
-                    BudgetCalculator.applyTransaction(current.budgetState, result.record)
+                    BudgetCalculator.applyTransaction(stateToApply, result.record)
                 current.copy(
                     budgetState = newBudgetState,
                     transactions = listOf(finalRecord) + current.transactions
@@ -237,17 +292,6 @@ class BudgetRepository private constructor(private val appContext: Context) {
             }
         }
         return result
-    }
-
-    fun simulateOverspend(percentOfDailyAllowance: Int = 150) {
-        val snap = _uiState.value.snapshot
-        val amount = (snap.todayDailyAllowanceVnd * percentOfDailyAllowance / 100L)
-            .coerceAtLeast(50_000L)
-        processIncomingNotification(
-            packageName = "com.mbmobile",
-            title = "MB Bank",
-            body = "TK 0987****12 GD: -${BudgetCalculator.formatVnd(amount).replace("đ", " VND")} Chi tiêu nhóm cuối tuần"
-        )
     }
 
     fun simulateMidnightRollover(): String? {
@@ -259,13 +303,12 @@ class BudgetRepository private constructor(private val appContext: Context) {
                 1
             }
             val rolled = BudgetCalculator.rolloverToNewDay(current.budgetState, nextDay)
-            if (rolled.lastRecalibrationDeltaVnd > 0L) {
-                morningMsg =
-                    "Hôm qua bạn đã tiêu vượt ${BudgetCalculator.formatVnd(rolled.lastRecalibrationDeltaVnd)}, " +
-                    "hệ thống đã tự động chia đều mức điều chỉnh nhẹ ${BudgetCalculator.formatVnd(rolled.lastRecalibrationPerDayVnd)}/ngày " +
+            morningMsg = if (rolled.lastRecalibrationDeltaVnd > 0L) {
+                "Hôm qua bạn đã tiêu vượt ${BudgetCalculator.formatVnd(rolled.lastRecalibrationDeltaVnd)}, " +
+                    "SafeSpend đã chia đều mức điều chỉnh nhẹ ${BudgetCalculator.formatVnd(rolled.lastRecalibrationPerDayVnd)}/ngày " +
                     "cho các ngày còn lại để bạn vẫn đủ chi tiêu cuối tháng."
             } else {
-                morningMsg = "Chúc mừng! Hôm qua bạn giữ chi tiêu trong ngưỡng an toàn. Pin tài chính hôm nay đã được nạp đầy!"
+                "Chúc mừng! Hôm qua bạn giữ chi tiêu trong ngưỡng an toàn. Pin tài chính hôm nay đã được nạp đầy!"
             }
             current.copy(
                 budgetState = rolled,
@@ -275,133 +318,85 @@ class BudgetRepository private constructor(private val appContext: Context) {
         return morningMsg
     }
 
-    fun resetDemoData() {
-        val fresh = MonthBudgetState(onboardingCompleted = true)
-        updateState {
-            AppUiState(
-                budgetState = fresh,
-                snapshot = BudgetCalculator.computeSnapshot(fresh),
-                transactions = defaultDemoTransactions(),
-                bankApps = NotificationParser.defaultBankApps,
-                lastMorningMessage = null,
-                feedbackList = it.feedbackList,
-                metrics = it.metrics.copy(
-                    h1AutoFilterTested = false,
-                    h2CognitivePauseTested = false,
-                    h3GuiltFreeRolloverTested = false
-                )
-            )
-        }
-    }
-
-    fun addUatFeedback(
-        testerName: String,
-        usefulness: Int,
-        easeOfUse: Int,
-        emotion: Int,
-        suggestion: String,
-        keepDoing: String = "",
-        stopDoing: String = "",
-        tryNext: String = "",
-        wouldRecommend: Boolean = true
-    ) {
-        val normalizedSuggestion = suggestion.trim().ifBlank { tryNext.trim() }
-        val entry = UatFeedbackEntry(
-            id = UUID.randomUUID().toString(),
-            testerName = testerName.ifBlank { "Tân sinh viên" },
-            usefulnessScore = usefulness,
-            easeOfUseScore = easeOfUse,
-            emotionScore = emotion,
-            suggestion = normalizedSuggestion,
-            keepDoing = keepDoing.trim(),
-            stopDoing = stopDoing.trim(),
-            tryNext = tryNext.trim(),
-            wouldRecommend = wouldRecommend
+    @Synchronized
+    fun resetAllDataToFreshInstall(context: Context) {
+        BankAppMonitorService.stop(context)
+        CognitivePauseNotifier.cancelAll(context)
+        prefs.edit().clear().commit()
+        val freshBudget = defaultFreshBudgetState()
+        val freshState = AppUiState(
+            budgetState = freshBudget,
+            snapshot = BudgetCalculator.computeSnapshot(freshBudget),
+            transactions = emptyList(),
+            savingsGoals = emptyList(),
+            bankApps = NotificationParser.defaultBankApps,
+            lastMorningMessage = null
         )
-        updateState { current ->
-            current.copy(feedbackList = listOf(entry) + current.feedbackList)
-        }
+        _uiState.value = freshState
+        FinancialBatteryWidgetProvider.refreshAll(appContext)
     }
 
-    fun buildValidationSummaryReport(): String {
+    fun buildCsvExportReport(): String {
         val state = _uiState.value
         val snap = state.snapshot
-        val m = state.metrics
-        val fbs = state.feedbackList
-        val (decisionTitle, decisionDesc) = BudgetCalculator.computeLearningDecision(m, fbs)
-
-        val avgUseful = if (fbs.isEmpty()) 0.0 else fbs.map { it.usefulnessScore }.average()
-        val avgEase = if (fbs.isEmpty()) 0.0 else fbs.map { it.easeOfUseScore }.average()
-        val avgEmotion = if (fbs.isEmpty()) 0.0 else fbs.map { it.emotionScore }.average()
-        val recommendPct = if (fbs.isEmpty()) 0 else (fbs.count { it.wouldRecommend } * 100 / fbs.size)
-
+        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         return buildString {
-            appendLine("=== BÁO CÁO DỮ LIỆU KIỂM CHỨNG MVP — LƯƠNG NGÀY (CH2021) ===")
+            appendLine("SafeSpend - Báo cáo chi tiêu cá nhân (Xuất cục bộ)")
+            appendLine("Gói hiện tại,${state.budgetState.subscriptionTier.displayName}")
+            appendLine("Ngân sách tháng,${state.budgetState.monthlyAllowanceVnd}")
+            appendLine("Chi cố định tháng,${state.budgetState.totalFixedVnd}")
+            appendLine("Định mức hôm nay,${snap.todayDailyAllowanceVnd}")
+            appendLine("Còn lại an toàn hôm nay,${snap.todayRemainingVnd}")
             appendLine()
-            appendLine("1. Chỉ số hành vi MVP Đơn tính năng:")
-            appendLine("- Định mức an toàn hôm nay: ${BudgetCalculator.formatVnd(snap.todayRemainingVnd)} / ${BudgetCalculator.formatVnd(snap.todayDailyAllowanceVnd)} (${snap.batteryPercent}%)")
-            appendLine("- Chuỗi giữ định mức an toàn: ${state.budgetState.safeStreakDays} ngày")
-            appendLine("- Số lần bật Khoảng dừng nhận thức: ${m.pauseTriggeredCount}")
-            appendLine("- Số lần chọn [Giữ lại tiền] (tránh chi cảm tính): ${m.impulseAvoidedCount}")
-            appendLine("- Số lần chọn [Trả hộ / Chia tiền]: ${m.splitBillUsedCount}")
-            appendLine("- Số lần chọn [Chỉ xem số dư]: ${m.checkOnlyUsedCount}")
-            appendLine()
-            appendLine("2. Trạng thái kiểm chứng 3 giả thuyết cốt lõi (${m.hypothesesTestedCount}/3):")
-            appendLine("- H1 (Tự động lọc đa ngân hàng & bảo mật cục bộ): ${if (m.h1AutoFilterTested) "Đã kiểm tra" else "Chưa kiểm tra"}")
-            appendLine("- H2 (Khoảng dừng nhận thức trước quét QR): ${if (m.h2CognitivePauseTested) "Đã kiểm tra" else "Chưa kiểm tra"}")
-            appendLine("- H3 (Tái cân bằng 00:00 không phán xét): ${if (m.h3GuiltFreeRolloverTested) "Đã kiểm tra" else "Chưa kiểm tra"}")
-            appendLine()
-            appendLine("3. Kết quả Cổng giả (Fake Door MVP — Lương Ngày Plus):")
-            appendLine("- Số lượt quan tâm gói nâng cao: ${m.fakeDoorClicksCount}")
-            appendLine("- Gói chọn gần nhất: ${m.fakeDoorSelectedPlan.ifBlank { "Chưa chọn" }}")
-            appendLine()
-            appendLine("4. Tổng hợp phản hồi khách hàng & Quyết định Build–Measure–Learn:")
-            appendLine("- Số lượt phản hồi đã ghi nhận: ${fbs.size}")
-            if (fbs.isNotEmpty()) {
-                appendLine("- Điểm TB: Hữu ích ${String.format("%.1f", avgUseful)}/5 • Dễ dùng ${String.format("%.1f", avgEase)}/5 • Cảm xúc không áp lực ${String.format("%.1f", avgEmotion)}/5")
-                appendLine("- Tỷ lệ sẵn sàng giới thiệu: $recommendPct%")
-                fbs.forEachIndexed { idx, fb ->
-                    appendLine("  #${idx + 1} ${fb.testerName}: Thích='${fb.keepDoing.ifBlank { "-" }}' | Sửa='${fb.stopDoing.ifBlank { "-" }}' | Thêm='${fb.tryNext.ifBlank { fb.suggestion.ifBlank { "-" } }}'")
+            appendLine("Thời gian,Nguồn,Loại,Số tiền (VND),Trạng thái,Ghi chú")
+            state.transactions.forEach { tx ->
+                val timeStr = sdf.format(Date(tx.timestampMillis))
+                val typeStr = if (tx.type == TransactionType.INCOME) "Thu nhập" else "Chi tiêu"
+                val statusStr = when (tx.status) {
+                    TransactionStatus.PERSONAL -> "Cá nhân"
+                    TransactionStatus.PENDING_SPLIT -> "Chờ hoàn 24h"
+                    TransactionStatus.SETTLED_SPLIT -> "Đã hoàn"
                 }
+                val safeNote = tx.note.replace(",", ";")
+                appendLine("$timeStr,${tx.bankName},$typeStr,${tx.amountVnd},$statusStr,$safeNote")
             }
-            appendLine("- Quyết định vòng lặp: $decisionTitle")
-            appendLine("  -> $decisionDesc")
         }
     }
 
     private fun loadInitialState(): AppUiState {
         val raw = prefs.getString(KEY_STATE_JSON, null)
         if (raw.isNullOrBlank()) {
-            val initialBudget = MonthBudgetState()
-            return AppUiState(
-                budgetState = initialBudget,
-                snapshot = BudgetCalculator.computeSnapshot(initialBudget),
-                transactions = defaultDemoTransactions(),
-                bankApps = NotificationParser.defaultBankApps
-            )
+            return AppUiState()
         }
         return try {
             val root = JSONObject(raw)
             val b = root.getJSONObject("budget")
+            val freshDefaults = defaultFreshBudgetState()
+            val tierName = b.optString("subscriptionTier", SubscriptionTier.FREE.name)
+            val parsedTier = runCatching { SubscriptionTier.valueOf(tierName) }.getOrDefault(SubscriptionTier.FREE)
+
             val budget = MonthBudgetState(
-                monthlyAllowanceVnd = b.optLong("monthlyAllowanceVnd", 4_500_000L),
-                fixedRentVnd = b.optLong("fixedRentVnd", 1_500_000L),
-                fixedUtilitiesVnd = b.optLong("fixedUtilitiesVnd", 350_000L),
-                fixedOtherVnd = b.optLong("fixedOtherVnd", 150_000L),
-                mealUnitPriceVnd = b.optLong("mealUnitPriceVnd", 30_000L),
-                priorDaysPersonalSpentVnd = b.optLong("priorDaysPersonalSpentVnd", 420_000L),
+                monthlyAllowanceVnd = b.optLong("monthlyAllowanceVnd", freshDefaults.monthlyAllowanceVnd),
+                fixedRentVnd = b.optLong("fixedRentVnd", freshDefaults.fixedRentVnd),
+                fixedUtilitiesVnd = b.optLong("fixedUtilitiesVnd", freshDefaults.fixedUtilitiesVnd),
+                fixedOtherVnd = b.optLong("fixedOtherVnd", freshDefaults.fixedOtherVnd),
+                mealUnitPriceVnd = b.optLong("mealUnitPriceVnd", freshDefaults.mealUnitPriceVnd),
+                priorDaysPersonalSpentVnd = b.optLong("priorDaysPersonalSpentVnd", 0L),
                 todayPersonalSpentVnd = b.optLong("todayPersonalSpentVnd", 0L),
-                currentDayOfMonth = b.optInt("currentDayOfMonth", 8),
-                totalDaysInMonth = b.optInt("totalDaysInMonth", 30),
-                safeStreakDays = b.optInt("safeStreakDays", 3),
+                currentDayOfMonth = b.optInt("currentDayOfMonth", freshDefaults.currentDayOfMonth),
+                totalDaysInMonth = b.optInt("totalDaysInMonth", freshDefaults.totalDaysInMonth),
+                safeStreakDays = b.optInt("safeStreakDays", 0),
                 lastRecalibrationDeltaVnd = b.optLong("lastRecalibrationDeltaVnd", 0L),
                 lastRecalibrationPerDayVnd = b.optLong("lastRecalibrationPerDayVnd", 0L),
                 needsAllowanceSetupPrompt = b.optBoolean("needsAllowanceSetupPrompt", false),
                 cooldownUntilMillis = b.optLong("cooldownUntilMillis", 0L),
                 nextExpenseIsSplitBill = b.optBoolean("nextExpenseIsSplitBill", false),
                 onboardingCompleted = b.optBoolean("onboardingCompleted", false),
-                monitorEnabled = b.optBoolean("monitorEnabled", true)
+                monitorEnabled = b.optBoolean("monitorEnabled", true),
+                postTransactionNotifEnabled = b.optBoolean("postTransactionNotifEnabled", true),
+                subscriptionTier = parsedTier
             )
+
             val txArr = root.optJSONArray("transactions") ?: JSONArray()
             val txs = (0 until txArr.length()).map { i ->
                 val o = txArr.getJSONObject(i)
@@ -419,6 +414,18 @@ class BudgetRepository private constructor(private val appContext: Context) {
                     } else null
                 )
             }
+
+            val goalsArr = root.optJSONArray("savingsGoals") ?: JSONArray()
+            val goals = (0 until goalsArr.length()).map { i ->
+                val o = goalsArr.getJSONObject(i)
+                SavingsGoal(
+                    id = o.getString("id"),
+                    name = o.getString("name"),
+                    targetVnd = o.getLong("targetVnd"),
+                    savedVnd = o.optLong("savedVnd", 0L)
+                )
+            }
+
             val banksArr = root.optJSONArray("bankApps")
             val savedEnabledMap = if (banksArr != null && banksArr.length() > 0) {
                 (0 until banksArr.length()).associate { i ->
@@ -431,48 +438,14 @@ class BudgetRepository private constructor(private val appContext: Context) {
             val banks = NotificationParser.defaultBankApps.map { defaultBank ->
                 defaultBank.copy(enabled = savedEnabledMap[defaultBank.packageName] ?: defaultBank.enabled)
             }
-            val fbArr = root.optJSONArray("feedbackList") ?: JSONArray()
-            val fbs = (0 until fbArr.length()).map { i ->
-                val o = fbArr.getJSONObject(i)
-                UatFeedbackEntry(
-                    id = o.getString("id"),
-                    testerName = o.getString("testerName"),
-                    usefulnessScore = o.getInt("usefulnessScore"),
-                    easeOfUseScore = o.getInt("easeOfUseScore"),
-                    emotionScore = o.getInt("emotionScore"),
-                    suggestion = o.optString("suggestion", ""),
-                    keepDoing = o.optString("keepDoing", ""),
-                    stopDoing = o.optString("stopDoing", ""),
-                    tryNext = o.optString("tryNext", ""),
-                    wouldRecommend = o.optBoolean("wouldRecommend", true),
-                    timestampMillis = o.getLong("timestampMillis")
-                )
-            }
-            val mObj = root.optJSONObject("metrics")
-            val metrics = if (mObj != null) {
-                MvpValidationMetrics(
-                    pauseTriggeredCount = mObj.optInt("pauseTriggeredCount", 0),
-                    impulseAvoidedCount = mObj.optInt("impulseAvoidedCount", 0),
-                    splitBillUsedCount = mObj.optInt("splitBillUsedCount", 0),
-                    checkOnlyUsedCount = mObj.optInt("checkOnlyUsedCount", 0),
-                    fakeDoorClicksCount = mObj.optInt("fakeDoorClicksCount", 0),
-                    fakeDoorInterested = mObj.optBoolean("fakeDoorInterested", false),
-                    fakeDoorSelectedPlan = mObj.optString("fakeDoorSelectedPlan", ""),
-                    h1AutoFilterTested = mObj.optBoolean("h1AutoFilterTested", false),
-                    h2CognitivePauseTested = mObj.optBoolean("h2CognitivePauseTested", false),
-                    h3GuiltFreeRolloverTested = mObj.optBoolean("h3GuiltFreeRolloverTested", false)
-                )
-            } else {
-                MvpValidationMetrics()
-            }
+
             AppUiState(
                 budgetState = budget,
                 snapshot = BudgetCalculator.computeSnapshot(budget),
                 transactions = txs,
+                savingsGoals = goals,
                 bankApps = banks,
-                lastMorningMessage = root.optString("lastMorningMessage", "").ifBlank { null },
-                feedbackList = fbs,
-                metrics = metrics
+                lastMorningMessage = root.optString("lastMorningMessage", "").ifBlank { null }
             )
         } catch (_: Exception) {
             AppUiState()
@@ -500,9 +473,11 @@ class BudgetRepository private constructor(private val appContext: Context) {
             put("nextExpenseIsSplitBill", b.nextExpenseIsSplitBill)
             put("onboardingCompleted", b.onboardingCompleted)
             put("monitorEnabled", b.monitorEnabled)
+            put("postTransactionNotifEnabled", b.postTransactionNotifEnabled)
+            put("subscriptionTier", b.subscriptionTier.name)
         })
         root.put("transactions", JSONArray().apply {
-            state.transactions.take(50).forEach { tx ->
+            state.transactions.take(100).forEach { tx ->
                 put(JSONObject().apply {
                     put("id", tx.id)
                     put("bankName", tx.bankName)
@@ -518,6 +493,16 @@ class BudgetRepository private constructor(private val appContext: Context) {
                 })
             }
         })
+        root.put("savingsGoals", JSONArray().apply {
+            state.savingsGoals.forEach { goal ->
+                put(JSONObject().apply {
+                    put("id", goal.id)
+                    put("name", goal.name)
+                    put("targetVnd", goal.targetVnd)
+                    put("savedVnd", goal.savedVnd)
+                })
+            }
+        })
         root.put("bankApps", JSONArray().apply {
             state.bankApps.forEach { bank ->
                 put(JSONObject().apply {
@@ -527,71 +512,15 @@ class BudgetRepository private constructor(private val appContext: Context) {
                 })
             }
         })
-        root.put("feedbackList", JSONArray().apply {
-            state.feedbackList.take(20).forEach { fb ->
-                put(JSONObject().apply {
-                    put("id", fb.id)
-                    put("testerName", fb.testerName)
-                    put("usefulnessScore", fb.usefulnessScore)
-                    put("easeOfUseScore", fb.easeOfUseScore)
-                    put("emotionScore", fb.emotionScore)
-                    put("suggestion", fb.suggestion)
-                    put("keepDoing", fb.keepDoing)
-                    put("stopDoing", fb.stopDoing)
-                    put("tryNext", fb.tryNext)
-                    put("wouldRecommend", fb.wouldRecommend)
-                    put("timestampMillis", fb.timestampMillis)
-                })
-            }
-        })
-        root.put("metrics", JSONObject().apply {
-            val m = state.metrics
-            put("pauseTriggeredCount", m.pauseTriggeredCount)
-            put("impulseAvoidedCount", m.impulseAvoidedCount)
-            put("splitBillUsedCount", m.splitBillUsedCount)
-            put("checkOnlyUsedCount", m.checkOnlyUsedCount)
-            put("fakeDoorClicksCount", m.fakeDoorClicksCount)
-            put("fakeDoorInterested", m.fakeDoorInterested)
-            put("fakeDoorSelectedPlan", m.fakeDoorSelectedPlan)
-            put("h1AutoFilterTested", m.h1AutoFilterTested)
-            put("h2CognitivePauseTested", m.h2CognitivePauseTested)
-            put("h3GuiltFreeRolloverTested", m.h3GuiltFreeRolloverTested)
-        })
         if (state.lastMorningMessage != null) {
             root.put("lastMorningMessage", state.lastMorningMessage)
         }
         prefs.edit().putString(KEY_STATE_JSON, root.toString()).apply()
     }
 
-    private fun defaultDemoTransactions(): List<TransactionRecord> {
-        val now = System.currentTimeMillis()
-        return listOf(
-            TransactionRecord(
-                id = "seed-1",
-                bankName = "MB Bank",
-                packageName = "com.mbmobile",
-                type = TransactionType.INCOME,
-                amountVnd = 4_500_000L,
-                note = "Trợ cấp gia đình đầu tháng",
-                timestampMillis = now - 7L * 86_400_000L
-            ),
-            TransactionRecord(
-                id = "seed-2",
-                bankName = "MoMo",
-                packageName = "com.mservice.momotransfer",
-                type = TransactionType.EXPENSE,
-                amountVnd = 90_000L,
-                note = "Trả hộ tiền cơm nhóm 3 bạn (chờ hoàn)",
-                status = TransactionStatus.PENDING_SPLIT,
-                timestampMillis = now - 3_600_000L,
-                splitExpiresAtMillis = now + 23L * 3_600_000L
-            )
-        )
-    }
-
     companion object {
-        private const val PREFS_NAME = "luong_ngay_dmst_prefs"
-        private const val KEY_STATE_JSON = "app_ui_state_v1"
+        private const val PREFS_NAME = "safespend_dmst_prefs"
+        private const val KEY_STATE_JSON = "app_ui_state_v2"
 
         @Volatile
         private var instance: BudgetRepository? = null

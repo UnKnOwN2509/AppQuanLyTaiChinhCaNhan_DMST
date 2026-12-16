@@ -1,9 +1,9 @@
-# Lương Ngày (SafeSpend) — Trợ lý Quản lý Chi tiêu Trước Quét QR cho Sinh viên
+# SafeSpend — Trợ lý Quản lý Chi tiêu Trước Quét QR cho Sinh viên
 
 > **Học phần:** CH2021 — Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)  
 > **Nhóm thực hiện:** `[Điền tên nhóm]` • **Giảng viên hướng dẫn:** `[Điền họ tên GVHD]`  
-> **Tải file cài đặt Android (R8 ~2.3 MB):** [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk)  
-> **Landing Page MVP (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
+> **Tải file cài đặt Android (Signed R8 • ~2.33 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
+> **Landing Page sản phẩm (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
 > **Demo tương tác 4 tab trên trình duyệt:** [`prototype-preview.html`](prototype-preview.html)  
 > **Link Google Form khảo sát khách hàng:** `[Điền link Google Form khảo sát của nhóm]`
 
@@ -30,39 +30,39 @@
 ## 2. Nội dung ý tưởng
 
 ### a. Ý tưởng cốt lõi: Sản phẩm là gì?
-**Lương Ngày (SafeSpend)** là ứng dụng Android xử lý **100% cục bộ (Offline-first)** giúp chuyển hóa khoản trợ cấp đầu tháng của sinh viên thành **"Pin tài chính theo ngày"**, kết hợp **khoảng dừng nhận thức** ngay tại thời điểm mở ứng dụng ngân hàng chuẩn bị quét QR và **tự động cân bằng không phán xét** vào `00:00` ngày hôm sau.
+**SafeSpend** là ứng dụng Android xử lý **100% cục bộ (Offline-first, không quảng cáo, không gửi dữ liệu lên máy chủ)** giúp chuyển hóa khoản ngân sách đầu tháng của sinh viên thành **"Pin tài chính theo ngày"**, kết hợp **thẻ nổi nhắc nhẹ trước khi quét QR**, **thông báo số dư an toàn ngay sau mỗi giao dịch** và **tự động cân bằng không phán xét** vào `00:00` ngày hôm sau.
 
 ### b. Giải pháp mới ở đâu? Khác biệt gì? (UVP)
-Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau khi tiền đã mất), **Lương Ngày** đặt trọng tâm vào **tiền kiểm hành vi trước khi quét QR** với 4 khác biệt cốt lõi:
+Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau khi tiền đã mất), **SafeSpend** đặt trọng tâm vào **tiền kiểm hành vi trước khi quét QR & phản hồi số dư an toàn tức thì** với 4 khác biệt cốt lõi:
 
-| Tiêu chí | Lương Ngày (MVP) | App ghi chép truyền thống (Money Lover, MISA...) | Safe to Spend 365 / one sec |
+| Tiêu chí | SafeSpend (MVP) | App ghi chép truyền thống (Money Lover, MISA...) | Safe to Spend 365 / one sec |
 | :--- | :--- | :--- | :--- |
-| **Thời điểm tác động** | **Tiền kiểm ngay khi mở app bank trước lúc quét QR** | Hậu kiểm (sau khi đã chi tiền) | Chỉ hiển thị sau khi nhập hoặc chỉ tạo độ trễ thở |
+| **Thời điểm tác động** | **Tiền kiểm ngay khi mở app bank trước lúc quét QR & Báo số dư an toàn ngay sau giao dịch** | Hậu kiểm (sau khi đã chi tiền) | Chỉ hiển thị sau khi nhập hoặc chỉ tạo độ trễ thở |
 | **Thu thập giao dịch** | **Tự động đọc thông báo cục bộ 6 ngân hàng/ví VN phổ biến** (`VCB, VietinBank iPay, BIDV, Techcombank, MB Bank, MoMo`), chặn OTP | Nhập tay hoặc thu phí gói đồng bộ | Nhập tay / không hỗ trợ thông báo ngân hàng VN |
-| **Ngữ cảnh sinh viên** | Quy đổi ra **`suất cơm cuối tháng`** (`30.000đ/suất`), nút **`[Trả hộ / Chia tiền]`** treo 24h, **`[Chỉ xem số dư]`** 10 phút | Danh mục tài chính chung chung | Không có |
-| **Tâm lý & Chi phí** | Cân bằng `00:00` nhẹ nhàng không phán xét; **bản lõi 0đ trọn đời** | Gói mở rộng `~59.000đ – 79.000đ/tháng` | Giới hạn tính năng / thu phí |
+| **Quảng cáo & Riêng tư** | **0 quảng cáo • 100% dữ liệu nằm trên máy, không máy chủ** | Có quảng cáo / Đồng bộ cloud | Giới hạn tính năng miễn phí |
+| **Chi phí cho sinh viên** | **Free `0đ` • Plus `15.000đ/tháng` • Pro `99.000đ` trọn đời** | Gói mở rộng `~59.000đ – 79.000đ/tháng` | Thu phí định kỳ |
 
 ### c. Lợi ích mang lại cho khách hàng
-- **Nhanh hơn & Ít ma sát hơn:** Không cần mở app ghi chép thủ công; nhìn 1 con số duy nhất ("Hôm nay còn `90.000đ` ~ `3.0 suất cơm`") trong `1 giây` trước lúc quét QR.
-- **Rẻ hơn:** Bản lõi miễn phí `0đ` cho sinh viên; gói nâng cao *Lương Ngày Plus* chỉ `15.000đ/tháng` hoặc `99.000đ/năm`.
-- **An toàn & Riêng tư hơn:** Dữ liệu tài chính lưu `100%` trên điện thoại (`SharedPreferences`), bộ lọc Regex chặn tuyệt đối mã OTP, quảng cáo và tin nhắn cá nhân; không yêu cầu đăng nhập tài khoản ngân hàng.
-- **Bền vững hơn về tâm lý:** Không khóa ví hay báo đỏ trách móc khi lỡ chi vượt định mức; tự động san đều nhẹ phần vượt chi sang các ngày còn lại (luôn giữ sàn tối thiểu `>= 10.000đ/ngày`).
+- **Nhanh hơn & Dễ tương tác hơn:** Không tạo sẵn lịch sử giả; ngay màn **Tổng quan** đặt sẵn 2 nút cốt lõi `[Ngân sách tháng]` và `[Định mức ngày]` giúp nhìn 1 con số duy nhất ("Hôm nay còn `90.000đ` ~ `3.0 suất cơm`") trong `1 giây`.
+- **Chi phí hợp lý cho sinh viên:** Gói **Free (`0đ`)** đủ toàn bộ tính năng lõi; gói **Plus (`15.000đ/tháng`)** mở `[Trả hộ / Chia tiền 24h]`, Burn-rate chi tiết & Widget; gói **Pro (`99.000đ` trọn đời)** mở khóa vĩnh viễn Hũ tiết kiệm mục tiêu & Xuất báo cáo CSV.
+- **An toàn & Riêng tư tuyệt đối:** Dữ liệu lưu `100%` cục bộ (`SharedPreferences`), bộ lọc Regex chặn tuyệt đối mã OTP và tin nhắn cá nhân; không yêu cầu đăng nhập tài khoản ngân hàng, không quảng cáo in-app.
+- **Bền vững về tâm lý:** Không khóa ví hay báo đỏ trách móc khi lỡ chi vượt định mức; tự động san đều nhẹ phần vượt chi sang các ngày còn lại (luôn giữ sàn tối thiểu `>= 10.000đ/ngày`).
 
 ---
 
 ## 3. Phân tích thị trường
 
 ### 3.1 Phân khúc khách hàng mục tiêu
-- **Nhóm khách hàng chính (người dùng lõi & chuyển đổi trả phí):** Sinh viên đại học/cao đẳng sống tự lập xa nhà tại các đô thị lớn, nhận trợ cấp theo tháng, dùng điện thoại Android và thanh toán QR hằng ngày. Sử dụng miễn phí bản lõi `0đ` và là đối tượng nâng cấp gói **Lương Ngày Plus** (`15.000đ/tháng` hoặc `99.000đ/năm`).
+- **Nhóm khách hàng chính (người dùng lõi & chuyển đổi trả phí):** Sinh viên đại học/cao đẳng sống tự lập xa nhà tại các đô thị lớn, nhận trợ cấp theo tháng, dùng điện thoại Android và thanh toán QR hằng ngày. Sử dụng miễn phí gói **Free `0đ`** và nâng cấp lên **SafeSpend Plus (`15.000đ/tháng`)** hoặc **SafeSpend Pro (`99.000đ` trọn đời)**.
 - **Nhóm khách hàng thứ cấp (không đóng vai trò chính trong doanh thu):**
-  - *Phụ huynh có con học xa nhà:* Mong muốn biết tình trạng an toàn chi tiêu cuối tuần của con một cách ẩn danh mà không xâm phạm đời tư chi tiết.
+  - *Phụ huynh có con học xa nhà:* Quan tâm việc con duy trì thói quen chi tiêu an toàn tới cuối tháng.
   - *Sinh viên năm cuối / người mới đi làm năm đầu:* Chuyển tiếp từ trợ cấp gia đình sang quản lý lương tháng đầu tiên.
 
 ### 3.2 Chân dung khách hàng điển hình (Persona)
 - **Họ tên mẫu:** Nguyễn Minh An — `19 tuổi`, sinh viên năm nhất sống tại ký túc xá/trọ tại Hà Nội.
-- **Trợ cấp:** `4.500.000đ/tháng` (tiền trọ + điện nước `~1.850.000đ`, còn `~2.650.000đ` cho ăn uống & sinh hoạt).
-- **Hành vi:** Thanh toán QR `3–5 lần/ngày`; hay trả hộ tiền ăn nhóm rồi đợi bạn chuyển lại; từng tải app ghi chép nhưng bỏ sau 5 ngày vì ngại nhập tay.
-- **Mong muốn:** Biết giới hạn an toàn hôm nay ngay khi chuẩn bị quét mã QR, không bị làm phiền khi chỉ vào app kiểm tra số dư.
+- **Trợ cấp:** `4.500.000đ/tháng` (tiền trọ + điện nước `~2.000.000đ`, còn `~2.500.000đ` cho ăn uống & sinh hoạt).
+- **Hành vi:** Thanh toán QR `3–5 lần/ngày`; hay trả hộ tiền ăn nhóm rồi đợi bạn chuyển lại; từng tải app ghi chép nhưng bỏ sau 5 ngày vì ngại nhập tay và phiền vì quảng cáo.
+- **Mong muốn:** Biết giới hạn an toàn hôm nay ngay khi chuẩn bị quét mã QR, nhận báo số dư an toàn sau giao dịch và không bị làm phiền khi chỉ vào app kiểm tra số dư.
 
 ### 3.3 Ước tính quy mô thị trường (`TAM – SAM – SOM`)
 *(Số liệu minh họa kèm giả định rõ ràng để nhóm đối chiếu & cập nhật nguồn trích dẫn chính thức khi viết bản Word):*
@@ -71,7 +71,7 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 | :--- | :--- | :--- |
 | **TAM** *(Total Addressable Market)* | Toàn bộ sinh viên ĐH–CĐ tại Việt Nam có sử dụng tài khoản ngân hàng / ví điện tử thanh toán số (`~2,2 triệu sinh viên` × giá trị dịch vụ tiềm năng `120.000đ/người/năm`). | **`~264 tỷ đồng / năm`** |
 | **SAM** *(Serviceable Available Market)* | Sinh viên sống xa nhà tại các đô thị trọng điểm (Hà Nội, TP.HCM) sử dụng Android & thanh toán QR thường xuyên (`~650.000 sinh viên` × `120.000đ/người/năm`). | **`~78 tỷ đồng / năm`** |
-| **SOM** *(Serviceable Obtainable Market)* | Mục tiêu 1–2 năm đầu tại các trường ĐH kỹ thuật/kinh tế Hà Nội: tiếp cận `25.000 sinh viên` dùng bản 0đ; tỷ lệ chuyển đổi gói Plus `4%` (`1.000 thuê bao` × `99.000đ/năm` ≈ `99 triệu đồng/năm` từ thuê bao + hợp tác ưu đãi sinh viên). | **`25.000 người dùng`** (`~99 triệu+/năm` từ gói Plus) |
+| **SOM** *(Serviceable Obtainable Market)* | Mục tiêu 1–2 năm đầu tại các trường ĐH kỹ thuật/kinh tế Hà Nội: tiếp cận `25.000 sinh viên` dùng bản Free `0đ`; tỷ lệ chuyển đổi sang Plus/Pro `4%` (`1.000 người dùng trả phí` × `99.000đ` ≈ `99 triệu đồng/năm`). | **`25.000 người dùng`** (`~99 triệu+/năm`) |
 
 ---
 
@@ -80,35 +80,35 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 ```mermaid
 flowchart TB
     subgraph HA_TANG["HẠ TẦNG KINH DOANH"]
-        KP["Đối tác chính (KP)<br/>• CLB sinh viên, BQL KTX<br/>• Cố vấn tài chính & UX<br/>• Đối tác ưu đãi SV minh bạch"]
-        KA["Hoạt động chính (KA)<br/>• Bảo trì Regex đa ngân hàng VN<br/>• Tối ưu UX nhẹ, Build-Measure-Learn"]
-        KR["Nguồn lực chính (KR)<br/>• Mã nguồn Android Offline-first<br/>• Bộ mẫu lọc giao dịch / chặn OTP"]
+        KP["Đối tác chính (KP)<br/>• CLB sinh viên, BQL KTX<br/>• Cố vấn tài chính & UX<br/>• Google Play Console"]
+        KA["Hoạt động chính (KA)<br/>• Bảo trì Regex 6 ngân hàng/ví VN<br/>• Tối ưu UX nhẹ & phát hành qua Play Store"]
+        KR["Nguồn lực chính (KR)<br/>• Mã nguồn Android Offline-first<br/>• Bộ test tự động & Release Keystore"]
     end
     subgraph SAN_PHAM["SẢN PHẨM DỊCH VỤ"]
-        VP["Giải pháp giá trị (VP)<br/>• Pin tài chính ngày + Suất cơm 30k<br/>• Khoảng dừng trước quét QR<br/>• Đọc thông báo 100% cục bộ<br/>• Cân bằng 00:00 không phán xét"]
+        VP["Giải pháp giá trị (VP)<br/>• Pin tài chính ngày + Suất cơm<br/>• Thẻ nổi trước QR & Báo số dư sau GD<br/>• 100% cục bộ, không quảng cáo<br/>• Cân bằng 00:00 không phán xét"]
     end
     subgraph KHACH_HANG["KHÁCH HÀNG"]
         CR["Quan hệ khách hàng (CR)<br/>• Tự phục vụ, không cần tài khoản<br/>• Nhắc tích cực không phán xét<br/>• Cộng đồng thử nghiệm sinh viên"]
-        CH["Kênh phân phối (CH)<br/>• Google Play / APK trực tiếp<br/>• Landing Page (GitHub Pages)<br/>• CLB sinh viên, KTX ĐH"]
-        CS["Phân khúc khách hàng (CS)<br/>• Chính: SV ĐH sống tự lập (0đ + Plus)<br/>• Thứ cấp: Phụ huynh, người mới đi làm"]
+        CH["Kênh phân phối (CH)<br/>• Google Play (Internal Testing -> Production)<br/>• Landing Page & APK đã ký<br/>• CLB sinh viên, KTX ĐH"]
+        CS["Phân khúc khách hàng (CS)<br/>• Chính: SV ĐH sống tự lập (Free/Plus/Pro)<br/>• Thứ cấp: Phụ huynh, người mới đi làm"]
     end
     subgraph TAI_CHINH["NĂNG LỰC TÀI CHÍNH"]
-        COST["Cấu trúc chi phí (C$)<br/>• Server ~0đ (xử lý cục bộ trên máy)<br/>• Bảo trì app, Google Play & truyền thông trường ĐH"]
-        REV["Dòng doanh thu (R$)<br/>• Freemium: Bản lõi 0đ; Lương Ngày Plus (15k/tháng | 99k/năm)<br/>• Tài trợ / ưu đãi tài chính SV minh bạch (không bán dữ liệu)"]
+        COST["Cấu trúc chi phí (C$)<br/>• Server ~0đ (100% xử lý cục bộ trên máy)<br/>• Phí tài khoản Google Play, bảo trì app & truyền thông ĐH"]
+        REV["Dòng doanh thu (R$)<br/>• Thuần Freemium (Không quảng cáo):<br/>  - Free: 0đ trọn đời<br/>  - Plus: 15.000đ/tháng<br/>  - Pro: 99.000đ trọn đời"]
     end
 ```
 
-| Lĩnh vực | Cấu phần BMC | Nội dung cụ thể của Lương Ngày |
+| Lĩnh vực | Cấu phần BMC | Nội dung cụ thể của SafeSpend |
 | :--- | :--- | :--- |
-| **Khách hàng** | 1. Phân khúc khách hàng | **Chính:** Sinh viên ĐH sống tự lập dùng bản 0đ & nâng cấp gói Plus. **Thứ cấp:** Phụ huynh có con học xa nhà; người mới đi làm. |
+| **Khách hàng** | 1. Phân khúc khách hàng | **Chính:** Sinh viên ĐH sống tự lập dùng bản Free & nâng cấp Plus/Pro. **Thứ cấp:** Phụ huynh có con học xa nhà; người mới đi làm. |
 | | 2. Quan hệ khách hàng | Tự phục vụ 1 chạm, không ép buộc tạo tài khoản; phản hồi tích cực không phán xét; cộng đồng trải nghiệm tại KTX/CLB. |
-| | 3. Kênh phân phối | Google Play Store, file cài đặt `.apk`, Landing Page MVP (GitHub Pages), kênh CLB sinh viên & nhóm tân sinh viên. |
-| **Sản phẩm dịch vụ** | 4. Giải pháp giá trị | Biết ngay giới hạn tiêu hôm nay trước khi quét QR; tự động hoàn toàn không cần ghi tay; bảo mật cục bộ không đọc OTP; san đều nhẹ nhàng lúc `00:00`. |
-| **Hạ tầng kinh doanh** | 5. Hoạt động chính | Cập nhật bộ lọc Regex cho các ngân hàng/ví VN; đo lường tỷ lệ giữ tiền & chuyển đổi gói Plus; cải tiến liên tục từ phản hồi sinh viên. |
-| | 6. Nguồn lực chính | Ứng dụng Android (Kotlin + Jetpack Compose) xử lý cục bộ, bộ test tự động 20 mẫu thông báo, đội ngũ phát triển & dữ liệu khảo sát. |
-| | 7. Đối tác chính | CLB/Đoàn trường ĐH, chuyên gia tư vấn tài chính cá nhân, đối tác dịch vụ ưu đãi tài chính cho sinh viên. |
-| **Năng lực tài chính** | 8. Cấu trúc chi phí | Chi phí vận hành server gần như `0đ` ở giai đoạn đầu (Offline-first); chi phí phát triển phần mềm, phí tài khoản Google Play & truyền thông campus. |
-| | 9. Dòng doanh thu | **Freemium:** Bản Sinh viên `0đ` trọn đời; gói **Lương Ngày Plus** (`15.000đ/tháng` hoặc `99.000đ/năm`: hũ mục tiêu, tổng kết ẩn danh cho phụ huynh, báo cáo tháng); nguồn thu bổ trợ từ đối tác ưu đãi sinh viên minh bạch. |
+| | 3. Kênh phân phối | Google Play Store (Internal Testing → Production), Landing Page GitHub Pages, file cài đặt `SafeSpend.apk`, kênh CLB sinh viên. |
+| **Sản phẩm dịch vụ** | 4. Giải pháp giá trị | Biết ngay giới hạn tiêu hôm nay trước khi quét QR; tự động báo số dư an toàn sau giao dịch; bảo mật cục bộ 100% không quảng cáo; san đều lúc `00:00`. |
+| **Hạ tầng kinh doanh** | 5. Hoạt động chính | Cập nhật bộ lọc Regex cho 6 ngân hàng/ví VN; tối ưu độ ổn định thông báo trên nhiều dòng máy Android; cải tiến UI/UX theo phản hồi người dùng. |
+| | 6. Nguồn lực chính | Ứng dụng Android (Kotlin + Jetpack Compose) xử lý cục bộ, bộ 9 Unit Tests tự động, đội ngũ phát triển & dữ liệu khảo sát thực tế. |
+| | 7. Đối tác chính | CLB/Đoàn trường ĐH, chuyên gia tư vấn tài chính cá nhân, chuyên gia bảo mật di động & UX. |
+| **Năng lực tài chính** | 8. Cấu trúc chi phí | Chi phí vận hành server gần như `0đ` (100% xử lý cục bộ trên thiết bị); chi phí phát triển phần mềm, phí đăng ký Google Play & truyền thông campus. |
+| | 9. Dòng doanh thu | **Thuần Freemium (Không quảng cáo in-app):** **Free** `0đ` trọn đời; **Plus** `15.000đ/tháng` (Trả hộ 24h, Burn-rate chi tiết, Home Widget); **Pro** `99.000đ` trọn đời (toàn bộ Plus vĩnh viễn + Hũ tiết kiệm mục tiêu + Xuất báo cáo CSV). |
 
 ---
 
@@ -119,58 +119,53 @@ flowchart TB
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `[Điền MSSV]` | `[Điền Họ tên]` | Trưởng nhóm & Phát triển Android MVP | `[Điền kỹ năng kỹ thuật / điều phối]` |
 | 2 | `[Điền MSSV]` | `[Điền Họ tên]` | Nghiên cứu thị trường & Phỏng vấn KH | `[Điền kỹ năng khảo sát / phân tích]` |
-| 3 | `[Điền MSSV]` | `[Điền Họ tên]` | Thiết kế UX/UI & Landing Page MVP | `[Điền kỹ năng thiết kế / trình bày]` |
+| 3 | `[Điền MSSV]` | `[Điền Họ tên]` | Thiết kế UX/UI & Landing Page | `[Điền kỹ năng thiết kế / trình bày]` |
 | 4 | `[Điền MSSV]` | `[Điền Họ tên]` | Tài chính, BMC & Phân tích số liệu | `[Điền kỹ năng tài chính / báo cáo]` |
-| 5 | `[Điền MSSV]` | `[Điền Họ tên]` | Kiểm thử MVP & Truyền thông demo | `[Điền kỹ năng kiểm thử / pitching]` |
+| 5 | `[Điền MSSV]` | `[Điền Họ tên]` | Kiểm thử thực địa & Truyền thông demo | `[Điền kỹ năng kiểm thử / pitching]` |
 
 ### 5.2 Chuyên gia cần tham vấn thêm để triển khai thực tế
-1. **Chuyên gia Tài chính cá nhân / Tâm lý học hành vi:** Hiệu chỉnh ngưỡng cảnh báo Pin (`50%`, `20%`), câu từ khoảng dừng không phán xét và mô hình tài chính gói Plus.
-2. **Chuyên gia Bảo mật di động & Pháp lý dữ liệu (Nghị định 13/2023/NĐ-CP):** Kiểm định cơ chế `NotificationListenerService` xử lý cục bộ, đảm bảo tuân thủ chính sách Google Play về quyền đọc thông báo và dữ liệu cá nhân.
-3. **Chuyên gia Growth / EdTech cho sinh viên:** Tối ưu kênh tiếp cận tại các trường đại học và mô hình hợp tác ưu đãi tài chính sinh viên minh bạch.
+1. **Chuyên gia Tài chính cá nhân / Tâm lý học hành vi:** Hiệu chỉnh ngưỡng cảnh báo Pin (`50%`, `20%`), câu từ khoảng dừng không phán xét và cấu trúc gói Plus/Pro.
+2. **Chuyên gia Bảo mật di động & Pháp lý dữ liệu (Nghị định 13/2023/NĐ-CP):** Kiểm định cơ chế `NotificationListenerService` xử lý cục bộ, hoàn thiện hồ sơ xét duyệt quyền nhạy cảm trên Google Play Console.
+3. **Chuyên gia Growth / EdTech cho sinh viên:** Tối ưu kênh tiếp cận tại các trường đại học.
 
 ---
 
 ## 6. MVP (Sản phẩm khả dụng tối thiểu)
 
-### 6.1 Chiến lược MVP & Ba giả thuyết cần kiểm chứng
-Theo lý thuyết Tinh gọn (Lean Startup), dự án kết hợp **2 loại hình MVP**:
-1. **MVP Đơn tính năng (Single-Feature MVP — App Android `SafeSpendAndroid/` + Demo Web `prototype-preview.html`):** Tập trung giải quyết đúng chuỗi cốt lõi *Lọc biến động cục bộ -> Pin tài chính -> Khoảng dừng trước QR -> Tái cân bằng 00:00* để đo hành vi `[Giữ lại tiền]`.
-2. **MVP Cổng giả (Fake Door MVP — `index.html` & Tab `Kiểm chứng` trong App):** Đo mức độ quan tâm và sẵn sàng chi trả thực tế cho gói **Lương Ngày Plus** (`15.000đ/tháng` hoặc `99.000đ/năm`) trước khi đầu tư code tính năng nâng cao/backend.
+### 6.1 Thiết kế MVP & Phân tầng tính năng thực tế
+App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](prototype-preview.html) được thiết kế như một sản phẩm người dùng thực thụ (bỏ các tab kỹ thuật/nội bộ, khởi tạo **lịch sử giao dịch hoàn toàn trống** và có nút **Reset lại từ đầu** trong `Cài đặt` để giảng viên kiểm thử mới tinh):
 
-**Ba giả thuyết cốt lõi kiểm tra trên tab `Kiểm chứng`:**
-- **H1 (Không ma sát & Bảo mật):** Sinh viên sẵn sàng dùng hơn khi app tự nhận diện `10/10` biến động số dư đa ngân hàng cục bộ và chặn `10/10` OTP/tin rác.
-- **H2 (Khoảng dừng nhận thức):** Nhắc số tiền an toàn + suất cơm ở mép trên lúc mở app ngân hàng giúp sinh viên giảm chi cảm tính mà không gây phiền phức.
-- **H3 (Không phán xét):** Tự động san đều khoản vượt chi lúc `00:00` (giữ định mức ngày mới `>= 10.000đ`) giúp sinh viên tiếp tục dùng app thay vì bỏ cuộc.
+| Gói | Mức giá | Tính năng |
+| :--- | :--- | :--- |
+| **SafeSpend Free** | `0đ` trọn đời | Pin tài chính ngày, đặt ngân sách tháng & định mức ngày, tự đọc 6 ngân hàng/ví VN (chặn OTP), Khoảng dừng trước QR, Báo số dư an toàn sau giao dịch, Lịch sử thu chi (tự động + ghi tiền mặt), Cân bằng `00:00`. |
+| **SafeSpend Plus** | `15.000đ / tháng` | Toàn bộ **Free** + Chế độ **`[Trả hộ / Chia tiền 24h]`** + **Thống kê Burn-rate chi tiết** + **Home Screen Widget**. |
+| **SafeSpend Pro** | `99.000đ` trọn đời | Toàn bộ **Plus vĩnh viễn** + **Hũ tiết kiệm mục tiêu** + **Xuất báo cáo chi tiêu (CSV / Text)**. |
 
-### 6.2 Cấu trúc mã nguồn & Công cụ triển khai MVP
-- [`index.html`](index.html) — **Landing Page MVP** (trình bày Vấn đề → Giải pháp UVP → Phễu Thị trường & BMC → Tải APK ~2.3 MB & Cổng giả Đăng ký dùng thử → Khảo sát Google Form & xuất Markdown).
-- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** trên trình duyệt (`Pin ngày`, `Cài đặt`, `Kiểm chứng`, `Mô hình KD`) kèm Android Home Widget mô phỏng.
-- [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk) — **Bản cài đặt Android Release (R8 minify & shrink, ~2.3 MB)** cài trực tiếp lên điện thoại Android 9.0+ khi thử nghiệm thực địa.
-- [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`, Adaptive Launcher Icon):
-  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/quảng cáo & trích xuất biến động số dư 6 ngân hàng/ví VN phổ biến (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`).
-  - `domain/BudgetCalculator.kt` — Tính định mức ngày, suất cơm `30.000đ`, Burn-rate, cân bằng `00:00` và quyết định vòng lặp *Build–Measure–Learn* (`Persevere / Iterate / Pivot`).
-  - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), quản lý `Trả hộ 24h`, Cooldown `10 phút`, số liệu MVP & xuất báo cáo kiểm chứng.
-  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/FloatingPauseBanner.kt`, `notification/CognitivePauseNotifier.kt` — Lắng nghe biến động & bật **Thẻ nổi mép trên (`SYSTEM_ALERT_WINDOW`)** + Heads-up Notification kèm đủ 3 nút `[Giữ lại tiền]`, `[Trả hộ / Chia tiền]`, `[Chỉ xem số dư]`.
-  - `widget/FinancialBatteryWidgetProvider.kt` & `worker/MidnightRecalibrationWorker.kt` — Widget màn hình chính & lịch cân bằng `00:05`.
-  - `ui/screens/` — `OnboardingScreen.kt` (2 bước trực quan), `HomeDashboardScreen.kt` (`Pin ngày`), `SettingsScreen.kt` (`Cài đặt & 5 quyền`), `MvpValidationScreen.kt` (`Kiểm chứng`), `BusinessModelScreen.kt` (`Mô hình KD`).
-  - `app/src/test/java/com/dmst/luongngay/BudgetAndParserTest.kt` — Bộ **8 Unit Tests** kiểm chứng logic tính toán, lọc Regex và vòng lặp MVP.
+### 6.2 Cấu trúc mã nguồn chính
+- [`index.html`](index.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form khảo sát ngoài app).
+- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm thanh mô phỏng giao dịch ngân hàng bên ngoài khung điện thoại.
+- [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release đã ký (R8, `2.325.696` bytes)**.
+  - **SHA-256 APK:** `1B867F9941A7ADCA340EA69F9B4BEE80BAAA6702EA8553A5E07AC96E0E55B76B`
+  - **Signer Cert SHA-256:** `526636a04b1e198e9aa9ee1e9ae9fbfc004bd6227e8e07739233959a189b4677` (`CN=SafeSpend MVP, OU=CH2021, O=HUST`)
+- [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`):
+  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/tin rác & trích xuất biến động số dư `6` ngân hàng/ví VN (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`), hỗ trợ chữ hoa `Đ/VNĐ` và các câu thông báo có từ đệm.
+  - `domain/BudgetCalculator.kt` — Tính định mức ngày, suất cơm `30.000đ`, Burn-rate, cân bằng `00:00` và thông điệp Khoảng dừng / Sau giao dịch.
+  - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), khởi tạo lịch sử rỗng, quản lý gói `Free / Plus / Pro`, Hũ tiết kiệm mục tiêu, xuất CSV & hàm `resetAllDataToFreshInstall`.
+  - `service/BankNotificationListenerService.kt`, `service/BankAppMonitorService.kt`, `notification/FloatingPauseBanner.kt`, `notification/CognitivePauseNotifier.kt` — Tự động đọc thông báo ngân hàng, báo số dư an toàn sau mỗi giao dịch & bật thẻ nổi mép trên trước lúc quét QR.
+  - `widget/FinancialBatteryWidgetProvider.kt` & `worker/MidnightRecalibrationWorker.kt` — Widget màn hình chính (mở khóa ở Plus/Pro) & lịch cân bằng `00:05`.
+  - `ui/screens/` — `OnboardingScreen.kt` (2 bước), `HomeDashboardScreen.kt` (`Tổng quan`), `HistoryScreen.kt` (`Lịch sử`), `UpgradeScreen.kt` (`Nâng cấp`), `SettingsScreen.kt` (`Cài đặt` + nút Reset từ đầu).
+  - `app/src/test/java/com/dmst/luongngay/BudgetAndParserTest.kt` — Bộ **9 Unit Tests** kiểm chứng logic tính toán, lọc Regex đa định dạng và phân quyền 3 gói.
 
-### 6.3 Hướng dẫn bật GitHub Pages & Build file `.APK`
-1. **Bật Landing Page trên GitHub Pages:**
-   - Vào **Settings → Pages** trên repo GitHub `AppQuanLyTaiChinhCaNhan_DMST`.
-   - Mục **Source** chọn `Deploy from a branch`, chọn nhánh `main` / thư mục `/ (root)` → **Save**.
-   - Truy cập `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/` (và `/prototype-preview.html` cho bản Demo 4 tab).
-2. **Build `.APK` R8 gọn nhẹ (~2.3 MB) bằng Android Studio / Gradle:**
+### 6.3 Hướng dẫn cài đặt APK (Google Play Protect), bật GitHub Pages & Build từ mã nguồn
+1. **Cài đặt `SafeSpend.apk` trên điện thoại Android 9.0+:**
+   - Tải trực tiếp [`releases/SafeSpend.apk`](releases/SafeSpend.apk) (hoặc tải từ Landing Page).
+   - Vì APK chưa phân phối qua Google Play Store và có yêu cầu quyền đọc thông báo/hiển thị thẻ nổi, **Google Play Protect** có thể hiện cảnh báo nguồn ngoài. Bấm **Chi tiết khác (More details) → Vẫn cài đặt (Install anyway)**.
+   - *Lộ trình sản phẩm thật:* Đưa lên **Google Play Console (Internal Testing → Production)** để người dùng cài đặt trực tiếp không gặp cảnh báo.
+2. **Bật Landing Page trên GitHub Pages:**
+   - Vào **Settings → Pages** trên repo GitHub `AppQuanLyTaiChinhCaNhan_DMST`, chọn **Deploy from a branch** (`main`, `/ (root)`).
+3. **Build `.APK` Release đã ký từ mã nguồn:**
    - Mở thư mục `SafeSpendAndroid/` bằng Android Studio (JDK 17/21, Android SDK 35).
-   - Chạy kiểm thử & build bản Release R8 từ terminal: `.\gradlew.bat testDebugUnitTest assembleRelease`
-   - File cài đặt xuất ra tại: `SafeSpendAndroid/app/build/outputs/apk/release/app-release.apk` (đã đóng gói sẵn tại [`releases/LuongNgay-MVP.apk`](releases/LuongNgay-MVP.apk)).
-
-### 6.4 Kịch bản Demo MVP khi thuyết trình (`3–5 phút`)
-1. Mở Landing Page [`index.html`](index.html) giới thiệu giá trị cốt lõi & chuyển sang bản Demo [`prototype-preview.html`](prototype-preview.html) (hoặc App Android thật).
-2. **Nhận trợ cấp `+4.5tr`:** Tách tiền trọ/điện nước cố định → ra định mức an toàn mỗi ngày (`Pin ngày`).
-3. **Mở MB Bank chuẩn bị quét QR:** Heads-up Notification bật ở mép trên không che mã QR, thử `[Giữ lại tiền]` / `[Trả hộ 24h]` / `[Chỉ xem số dư]`.
-4. **Chi vượt `150%` & qua `00:00`:** Chứng minh cơ chế san đều nhẹ không phán xét (`>= 10.000đ/ngày`).
-5. Mở tab **Kiểm chứng** & **Mô hình KD**: Trình bày 3 giả thuyết `H1–H3`, Cổng giả *Lương Ngày Plus* và chỉ số vòng lặp *Xây dựng – Đo lường – Học hỏi*.
+   - Chạy kiểm thử & build: `.\gradlew.bat testDebugUnitTest assembleRelease` *(nếu chưa có `keystore.properties`, Gradle tự động fallback sang debug key).*
 
 ---
 
@@ -191,43 +186,43 @@ Theo lý thuyết Tinh gọn (Lean Startup), dự án kết hợp **2 loại hì
 
 ### 8.1 Bộ câu hỏi phỏng vấn khách hàng (`>= 20` sinh viên)
 1. *Thông tin nền:* Bạn đang là sinh viên năm mấy, sống ở KTX hay thuê trọ, và nhận trợ cấp/thu nhập trung bình bao nhiêu mỗi tháng?
-2. *Thói quen thanh toán:* Mỗi ngày bạn thanh toán bằng quét mã QR (Ngân hàng/MoMo/ZaloPay) khoảng bao nhiêu lần?
+2. *Thói quen thanh toán:* Mỗi ngày bạn thanh toán bằng quét mã QR (Ngân hàng/MoMo) khoảng bao nhiêu lần?
 3. *Vấn đề thực tế:* Trong 3 tháng gần đây, bạn có từng bị thiếu tiền sinh hoạt vào tuần cuối tháng không? Nguyên nhân chính là gì?
 4. *Cách xử lý hiện tại:* Bạn đã từng dùng app quản lý chi tiêu hoặc ghi chú trên điện thoại chưa? Nếu đã bỏ, lý do bạn dừng là gì?
-5. *Rào cản bảo mật:* Bạn cảm thấy thế nào nếu một ứng dụng yêu cầu liên kết tài khoản ngân hàng so với việc chỉ đọc thông báo biến động số dư cục bộ trên máy (chặn OTP)?
-6. *Phản ứng với MVP:* Khi chuẩn bị quét mã QR, nếu màn hình hiện nhắc nhẹ số tiền an toàn còn lại hôm nay (quy đổi ra suất cơm) kèm nút `[Giữ lại tiền]` và `[Trả hộ 24h]`, điều đó có giúp bạn cân nhắc lại không?
-7. *Định giá & Cổng giả Plus:* Với bản miễn phí `0đ` cho các tính năng lõi, bạn có sẵn sàng trả `15.000đ/tháng` (hoặc `99.000đ/năm`) cho gói nâng cao (hũ tiết kiệm mục tiêu, gửi tổng kết ẩn danh cho phụ huynh, báo cáo tháng) không? Vì sao?
-8. *Góp ý cải tiến:* Điều gì ở mẫu thử Lương Ngày khiến bạn thích nhất, và bạn muốn sửa/thêm tính năng nào để dùng hằng ngày?
+5. *Rào cản bảo mật & quảng cáo:* Bạn cảm thấy thế nào nếu một ứng dụng yêu cầu liên kết tài khoản ngân hàng hoặc chèn quảng cáo so với việc SafeSpend xử lý 100% cục bộ trên máy, chặn OTP và không quảng cáo?
+6. *Phản ứng với SafeSpend:* Khi mở app ngân hàng chuẩn bị quét QR (hiện thẻ nổi số dư an toàn) và ngay sau giao dịch nhận thông báo số dư an toàn còn lại, điều đó có giúp bạn kiểm soát chi tiêu tốt hơn không?
+7. *Định giá Freemium:* Với gói **Free (`0đ`)** đủ tính năng lõi, bạn có sẵn sàng nâng cấp gói **Plus (`15.000đ/tháng`)** hoặc **Pro (`99.000đ` trọn đời)** để dùng Trả hộ 24h, Burn-rate, Widget, Hũ tiết kiệm và Xuất CSV không? Vì sao?
+8. *Góp ý cải tiến:* Điều gì ở SafeSpend khiến bạn thích nhất, và bạn muốn sửa/thêm tính năng nào để dùng hằng ngày?
 
 ### 8.2 Bảng tổng hợp kết quả phỏng vấn khách hàng *(Mẫu chờ điền dữ liệu thật từ Google Form / phỏng vấn trực tiếp)*
 
 > *Lưu ý:* Tuyệt đối giữ nguyên dữ liệu thực tế từ người được phỏng vấn. Nhóm điền đầy đủ từ `#01` đến `#20` (hoặc nhiều hơn) kèm link Google Form và biểu đồ tổng hợp vào báo cáo Word.
 
-| STT | Đối tượng (Tên/Năm học) | Có từng hụt tiền cuối tháng? | Đã từng dùng & bỏ app ghi chép? | Đánh giá Khoảng dừng trước QR (1–5) | Quan tâm bản 0đ / gói Plus? | Góp ý chính |
+| STT | Đối tượng (Tên/Năm học) | Có từng hụt tiền cuối tháng? | Đã từng dùng & bỏ app ghi chép? | Đánh giá SafeSpend (1–5) | Chọn gói Free / Plus / Pro? | Góp ý chính |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| 01 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 02 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 03 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 04 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 05 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 06 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 07 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 08 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 09 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 10 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 11 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 12 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 13 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 14 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 15 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 16 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 17 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 18 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 19 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
-| 20 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[0đ / Plus]` | `[Điền]` |
+| 01 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 02 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 03 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 04 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 05 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 06 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 07 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 08 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 09 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 10 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 11 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 12 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 13 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 14 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 15 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 16 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 17 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 18 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 19 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
+| 20 | `[Điền]` | `[Có/Không]` | `[Có/Không]` | `[1-5]` | `[Free / Plus / Pro]` | `[Điền]` |
 
 ### 8.3 Checklist minh chứng đính kèm Phụ lục báo cáo Word
-- [ ] Ảnh chụp giao diện MVP (4 tab Android / Demo Web & Heads-up Notification trước QR)
+- [ ] Ảnh chụp giao diện SafeSpend (4 tab: Tổng quan, Lịch sử, Nâng cấp, Cài đặt & Thẻ nổi trước QR + Thông báo sau giao dịch)
 - [ ] Link Landing Page đã bật GitHub Pages (`index.html`) và Link Google Form khảo sát
 - [ ] Bảng câu hỏi và câu trả lời gốc của tối thiểu `20` khách hàng thật
 - [ ] Biểu đồ tổng hợp kết quả khảo sát & dữ liệu phản hồi cải tiến sản phẩm

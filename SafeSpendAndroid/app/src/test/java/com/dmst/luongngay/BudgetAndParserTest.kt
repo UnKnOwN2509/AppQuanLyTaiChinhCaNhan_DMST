@@ -5,12 +5,12 @@ import com.dmst.luongngay.domain.NotificationParser
 import com.dmst.luongngay.domain.ParseResult
 import com.dmst.luongngay.model.BatteryLevel
 import com.dmst.luongngay.model.MonthBudgetState
-import com.dmst.luongngay.model.MvpValidationMetrics
+import com.dmst.luongngay.model.SubscriptionTier
 import com.dmst.luongngay.model.TransactionRecord
 import com.dmst.luongngay.model.TransactionStatus
 import com.dmst.luongngay.model.TransactionType
-import com.dmst.luongngay.model.UatFeedbackEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -37,6 +37,36 @@ class BudgetAndParserTest {
 
         assertEquals(10, validCount)
         assertEquals(10, noiseBlockedCount)
+    }
+
+    @Test
+    fun testVietnameseBankFormats_UppercaseVndAndFillerWordsAndTrailingPromo() {
+        val uppercaseRes = NotificationParser.parse(
+            "com.mservice.momotransfer",
+            "MoMo",
+            "Thanh toán thành công 45.000Đ tại Căng tin Bách Khoa."
+        )
+        assertTrue(uppercaseRes is ParseResult.ValidTransaction)
+        assertEquals(45_000L, (uppercaseRes as ParseResult.ValidTransaction).record.amountVnd)
+        assertEquals(TransactionType.EXPENSE, uppercaseRes.record.type)
+
+        val fillerRes = NotificationParser.parse(
+            "com.VCB",
+            "Vietcombank",
+            "Số tiền giao dịch: -35.000 VNĐ lúc 12:00. Ưu đãi hoàn tiền khi mở thẻ mới."
+        )
+        assertTrue(fillerRes is ParseResult.ValidTransaction)
+        assertEquals(35_000L, (fillerRes as ParseResult.ValidTransaction).record.amountVnd)
+        assertEquals(TransactionType.EXPENSE, fillerRes.record.type)
+
+        val transferInRes = NotificationParser.parse(
+            "com.mbmobile",
+            "MB Bank",
+            "Nhận được 120.000 VNĐ từ Nguyen Van A."
+        )
+        assertTrue(transferInRes is ParseResult.ValidTransaction)
+        assertEquals(120_000L, (transferInRes as ParseResult.ValidTransaction).record.amountVnd)
+        assertEquals(TransactionType.INCOME, transferInRes.record.type)
     }
 
     @Test
@@ -73,7 +103,7 @@ class BudgetAndParserTest {
             fixedUtilitiesVnd = 300_000L,
             fixedOtherVnd = 0L,
             priorDaysPersonalSpentVnd = 0L,
-            todayPersonalSpentVnd = 135_000L, // 150% cua 90k
+            todayPersonalSpentVnd = 135_000L,
             currentDayOfMonth = 1,
             totalDaysInMonth = 30
         )
@@ -119,7 +149,7 @@ class BudgetAndParserTest {
     }
 
     @Test
-    fun testCognitivePauseMessage_GuiltFreeWhenOverspent() {
+    fun testCognitivePauseAndPostTxMessages() {
         val overspentState = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
             fixedRentVnd = 1_500_000L,
@@ -138,6 +168,18 @@ class BudgetAndParserTest {
         val safeSnap = BudgetCalculator.computeSnapshot(overspentState.copy(todayPersonalSpentVnd = 20_000L))
         val safeMsg = BudgetCalculator.buildCognitivePauseMessage(safeSnap)
         assertTrue(safeMsg.contains("suất cơm cuối tháng"))
+
+        val tx = TransactionRecord(
+            id = "tx-2",
+            bankName = "MB Bank",
+            packageName = "com.mbmobile",
+            type = TransactionType.EXPENSE,
+            amountVnd = 20_000L,
+            note = "Banh mi"
+        )
+        val postMsg = BudgetCalculator.buildPostTransactionMessage(tx, safeSnap)
+        assertTrue(postMsg.contains("Đã trừ -20.000đ"))
+        assertTrue(postMsg.contains("Số dư an toàn hôm nay"))
     }
 
     @Test
@@ -163,37 +205,14 @@ class BudgetAndParserTest {
     }
 
     @Test
-    fun testLearningDecision_PersevereIteratePivotAndInsufficientData() {
-        val metrics = MvpValidationMetrics(pauseTriggeredCount = 5, impulseAvoidedCount = 2)
+    fun testSubscriptionTierPermissions_FreePlusPro() {
+        assertFalse(SubscriptionTier.FREE.hasPlusFeatures)
+        assertFalse(SubscriptionTier.FREE.hasProFeatures)
 
-        val (insufficientTitle, _) = BudgetCalculator.computeLearningDecision(
-            metrics,
-            listOf(UatFeedbackEntry("1", "An", 5, 5, 5, "Tốt"))
-        )
-        assertTrue(insufficientTitle.contains("Đang thu thập"))
+        assertTrue(SubscriptionTier.PLUS.hasPlusFeatures)
+        assertFalse(SubscriptionTier.PLUS.hasProFeatures)
 
-        val highFeedbacks = listOf(
-            UatFeedbackEntry("1", "An", 5, 5, 4, "Hay", wouldRecommend = true),
-            UatFeedbackEntry("2", "Bình", 4, 5, 5, "Dễ dùng", wouldRecommend = true),
-            UatFeedbackEntry("3", "Chi", 5, 4, 4, "Ổn", wouldRecommend = true)
-        )
-        val (persevereTitle, _) = BudgetCalculator.computeLearningDecision(metrics, highFeedbacks)
-        assertTrue(persevereTitle.contains("Persevere"))
-
-        val midFeedbacks = listOf(
-            UatFeedbackEntry("1", "An", 3, 4, 3, "Tạm", wouldRecommend = true),
-            UatFeedbackEntry("2", "Bình", 3, 3, 4, "Cần gọn hơn", wouldRecommend = false),
-            UatFeedbackEntry("3", "Chi", 4, 3, 3, "Hơi dài", wouldRecommend = true)
-        )
-        val (iterateTitle, _) = BudgetCalculator.computeLearningDecision(metrics, midFeedbacks)
-        assertTrue(iterateTitle.contains("Iterate"))
-
-        val lowFeedbacks = listOf(
-            UatFeedbackEntry("1", "An", 2, 2, 2, "Khó dùng", wouldRecommend = false),
-            UatFeedbackEntry("2", "Bình", 2, 3, 2, "Chưa phù hợp", wouldRecommend = false),
-            UatFeedbackEntry("3", "Chi", 1, 2, 2, "Không cần", wouldRecommend = false)
-        )
-        val (pivotTitle, _) = BudgetCalculator.computeLearningDecision(metrics, lowFeedbacks)
-        assertTrue(pivotTitle.contains("Pivot"))
+        assertTrue(SubscriptionTier.PRO.hasPlusFeatures)
+        assertTrue(SubscriptionTier.PRO.hasProFeatures)
     }
 }

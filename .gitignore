@@ -7,8 +7,11 @@
 local.properties
 **/local.properties
 *.apk
-!releases/LuongNgay-MVP.apk
+!releases/SafeSpend.apk
 *.aab
+*.jks
+*.keystore
+keystore.properties
 .DS_Store
 Thumbs.db
 Lý thuyết/

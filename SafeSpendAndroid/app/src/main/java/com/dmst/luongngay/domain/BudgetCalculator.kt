@@ -3,11 +3,9 @@ package com.dmst.luongngay.domain
 import com.dmst.luongngay.model.BatteryLevel
 import com.dmst.luongngay.model.BudgetSnapshot
 import com.dmst.luongngay.model.MonthBudgetState
-import com.dmst.luongngay.model.MvpValidationMetrics
 import com.dmst.luongngay.model.TransactionRecord
 import com.dmst.luongngay.model.TransactionStatus
 import com.dmst.luongngay.model.TransactionType
-import com.dmst.luongngay.model.UatFeedbackEntry
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.max
@@ -104,9 +102,9 @@ object BudgetCalculator {
     }
 
     /**
-     * Khoi 4: Tu dong can bang ngan sach luc 00:00 ngay moi (Guilt-free Recalibration).
+     * Tu dong can bang ngan sach luc 00:00 ngay moi (Guilt-free Recalibration).
      * Neu hom qua chi vuot dinh muc (delta > 0), chia deu nhe phan vuot chi cho cac ngay con lai
-     * va dam bao dinh muc ngay moi luon > 0 de khong gay hoang loan tam ly.
+     * va dam bao dinh muc ngay moi luon >= 10.000d de khong gay ap luc tam ly.
      */
     fun rolloverToNewDay(
         state: MonthBudgetState,
@@ -127,50 +125,28 @@ object BudgetCalculator {
         )
     }
 
-    /**
-     * Noi dung nhac nhe tai diem cham mo app ngan hang, luon tich cuc va khong phan xet.
-     */
     fun buildCognitivePauseMessage(snapshot: BudgetSnapshot): String {
         return if (snapshot.todayRemainingVnd >= 0L) {
             "Hôm nay bạn còn ${formatVnd(snapshot.todayRemainingVnd)} an toàn (~ ${formatMeals(snapshot.mealEquivalent)} suất cơm cuối tháng)."
         } else {
-            "Hôm nay bạn đã vượt ${formatVnd(-snapshot.todayRemainingVnd)} • Khoản chi thêm sẽ được san đều nhẹ sang các ngày còn lại, bạn cứ bình tĩnh cân nhắc nhé!"
+            "Hôm nay bạn đã vượt ${formatVnd(-snapshot.todayRemainingVnd)} • SafeSpend sẽ san đều nhẹ sang các ngày còn lại, cứ bình tĩnh cân nhắc nhé!"
         }
     }
 
-    /**
-     * Tong hop quyet dinh hoc hoi theo vong lap Lean Startup (Xay dung - Do luong - Hoc hoi).
-     */
-    fun computeLearningDecision(
-        metrics: MvpValidationMetrics,
-        feedbackList: List<UatFeedbackEntry>
-    ): Pair<String, String> {
-        if (feedbackList.size < 3) {
-            return "Đang thu thập dữ liệu" to
-                "Cần tối thiểu 5–10 lượt đánh giá từ tân sinh viên (hiện có ${feedbackList.size}) cùng số liệu hành vi (${metrics.pauseTriggeredCount} lần bật khoảng dừng) trước khi chốt hướng đi tiếp."
+    fun buildPostTransactionMessage(record: TransactionRecord, snapshot: BudgetSnapshot): String {
+        val actionLabel = if (record.type == TransactionType.INCOME) {
+            "Đã cộng +${formatVnd(record.amountVnd)}"
+        } else if (record.status == TransactionStatus.PENDING_SPLIT) {
+            "Đã tạm treo trả hộ ${formatVnd(record.amountVnd)} (24h)"
+        } else {
+            "Đã trừ -${formatVnd(record.amountVnd)}"
         }
-
-        val avgScore = feedbackList.map {
-            (it.usefulnessScore + it.easeOfUseScore + it.emotionScore) / 3.0
-        }.average()
-        val recommendRate = (feedbackList.count { it.wouldRecommend }.toDouble() / feedbackList.size.toDouble()) * 100.0
-        val avgStr = String.format(Locale.US, "%.1f", avgScore)
-        val recStr = "${recommendRate.roundToInt()}%"
-
-        return when {
-            avgScore >= 4.0 && recommendRate >= 70.0 -> {
-                "GIỮ HƯỚNG & MỞ RỘNG (Persevere)" to
-                    "Điểm trung bình $avgStr/5 và $recStr sinh viên sẵn sàng giới thiệu cho bạn cùng phòng. Giả thuyết giá trị cốt lõi đã được kiểm chứng, có thể mở rộng thử nghiệm và tinh chỉnh gói Plus."
-            }
-            avgScore >= 3.0 -> {
-                "TINH CHỈNH NGUYÊN MẪU (Iterate)" to
-                    "Điểm trung bình $avgStr/5 (tỷ lệ giới thiệu $recStr). Người dùng thấy hữu ích nhưng cần cải thiện trải nghiệm theo các phản hồi khách hàng trước khi mở rộng."
-            }
-            else -> {
-                "CẦN CHUYỂN HƯỚNG (Pivot)" to
-                    "Điểm trung bình $avgStr/5 (tỷ lệ giới thiệu $recStr) chưa đạt kỳ vọng. Cần phỏng vấn lại sinh viên để điều chỉnh giả thuyết giá trị hoặc cách can thiệp."
-            }
+        val balanceText = if (snapshot.todayRemainingVnd >= 0L) {
+            "Số dư an toàn hôm nay còn ${formatVnd(snapshot.todayRemainingVnd)} (~ ${formatMeals(snapshot.mealEquivalent)} suất cơm)."
+        } else {
+            "Bạn đã vượt ${formatVnd(-snapshot.todayRemainingVnd)} hôm nay — hệ thống sẽ san đều nhẹ vào ngày mai."
         }
+        return "$actionLabel • $balanceText"
     }
 
     fun formatVnd(amount: Long): String {

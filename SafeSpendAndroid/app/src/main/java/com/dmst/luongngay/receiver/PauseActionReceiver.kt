@@ -15,6 +15,15 @@ class PauseActionReceiver : BroadcastReceiver() {
 
         when (action) {
             ACTION_SPLIT_BILL -> {
+                if (!repo.uiState.value.budgetState.subscriptionTier.hasPlusFeatures) {
+                    CognitivePauseNotifier.cancelCognitivePause(context)
+                    Toast.makeText(
+                        context,
+                        "Tính năng Trả hộ / Chia tiền 24h mở khóa ở gói SafeSpend Plus (15k/tháng)!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return
+                }
                 val converted = repo.markNextOrRecentAsSplitBill()
                 CognitivePauseNotifier.cancelCognitivePause(context)
                 val msg = if (converted) {
@@ -36,11 +45,10 @@ class PauseActionReceiver : BroadcastReceiver() {
             }
 
             ACTION_AVOID_IMPULSE -> {
-                repo.recordImpulseAvoided()
                 CognitivePauseNotifier.cancelCognitivePause(context)
                 Toast.makeText(
                     context,
-                    "Tuyệt vời! Bạn vừa tránh được 1 khoản chi cảm tính hôm nay.",
+                    "Tuyệt vời! Bạn vừa giữ lại tiền và tránh 1 khoản chi cảm tính hôm nay.",
                     Toast.LENGTH_SHORT
                 ).show()
             }

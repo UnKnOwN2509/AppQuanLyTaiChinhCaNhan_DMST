@@ -116,7 +116,7 @@ fun OnboardingScreen(
             Spacer(modifier = Modifier.width(10.dp))
             Column {
                 Text(
-                    text = "Lương Ngày • SafeSpend",
+                    text = "SafeSpend • Quản lý chi tiêu thông minh",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = TextDark
@@ -161,7 +161,7 @@ fun OnboardingScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Xử lý 100% cục bộ trên máy: chỉ đọc biến động (+/- tiền) từ ngân hàng, tự động chặn OTP, mật khẩu, tin nhắn riêng tư và không gửi dữ liệu ra ngoài.",
+                        text = "Xử lý 100% cục bộ trên máy, không quảng cáo và không gửi dữ liệu ra máy chủ: chỉ đọc biến động (+/- tiền) từ ngân hàng, tự động chặn OTP và tin nhắn riêng tư.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF166534)
                     )

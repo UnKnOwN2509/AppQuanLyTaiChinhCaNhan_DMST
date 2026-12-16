@@ -17,6 +17,18 @@ enum class BatteryLevel {
     OVER_LIMIT  // < 20% hoac am
 }
 
+enum class SubscriptionTier(val displayName: String, val priceLabel: String) {
+    FREE("SafeSpend Free", "0đ trọn đời"),
+    PLUS("SafeSpend Plus", "15.000đ / tháng"),
+    PRO("SafeSpend Pro", "99.000đ trọn đời");
+
+    val hasPlusFeatures: Boolean
+        get() = this == PLUS || this == PRO
+
+    val hasProFeatures: Boolean
+        get() = this == PRO
+}
+
 data class BankAppConfig(
     val packageName: String,
     val displayName: String,
@@ -35,35 +47,12 @@ data class TransactionRecord(
     val splitExpiresAtMillis: Long? = null
 )
 
-data class UatFeedbackEntry(
+data class SavingsGoal(
     val id: String,
-    val testerName: String,
-    val usefulnessScore: Int,
-    val easeOfUseScore: Int,
-    val emotionScore: Int,
-    val suggestion: String,
-    val keepDoing: String = "",
-    val stopDoing: String = "",
-    val tryNext: String = "",
-    val wouldRecommend: Boolean = true,
-    val timestampMillis: Long = System.currentTimeMillis()
+    val name: String,
+    val targetVnd: Long,
+    val savedVnd: Long = 0L
 )
-
-data class MvpValidationMetrics(
-    val pauseTriggeredCount: Int = 0,
-    val impulseAvoidedCount: Int = 0,
-    val splitBillUsedCount: Int = 0,
-    val checkOnlyUsedCount: Int = 0,
-    val fakeDoorClicksCount: Int = 0,
-    val fakeDoorInterested: Boolean = false,
-    val fakeDoorSelectedPlan: String = "",
-    val h1AutoFilterTested: Boolean = false,
-    val h2CognitivePauseTested: Boolean = false,
-    val h3GuiltFreeRolloverTested: Boolean = false
-) {
-    val hypothesesTestedCount: Int
-        get() = listOf(h1AutoFilterTested, h2CognitivePauseTested, h3GuiltFreeRolloverTested).count { it }
-}
 
 data class MonthBudgetState(
     val monthlyAllowanceVnd: Long = 4_500_000L,
@@ -71,18 +60,20 @@ data class MonthBudgetState(
     val fixedUtilitiesVnd: Long = 350_000L,
     val fixedOtherVnd: Long = 150_000L,
     val mealUnitPriceVnd: Long = 30_000L,
-    val priorDaysPersonalSpentVnd: Long = 420_000L,
+    val priorDaysPersonalSpentVnd: Long = 0L,
     val todayPersonalSpentVnd: Long = 0L,
-    val currentDayOfMonth: Int = 8,
+    val currentDayOfMonth: Int = 1,
     val totalDaysInMonth: Int = 30,
-    val safeStreakDays: Int = 3,
+    val safeStreakDays: Int = 0,
     val lastRecalibrationDeltaVnd: Long = 0L,
     val lastRecalibrationPerDayVnd: Long = 0L,
     val needsAllowanceSetupPrompt: Boolean = false,
     val cooldownUntilMillis: Long = 0L,
     val nextExpenseIsSplitBill: Boolean = false,
     val onboardingCompleted: Boolean = false,
-    val monitorEnabled: Boolean = true
+    val monitorEnabled: Boolean = true,
+    val postTransactionNotifEnabled: Boolean = true,
+    val subscriptionTier: SubscriptionTier = SubscriptionTier.FREE
 ) {
     val totalFixedVnd: Long
         get() = fixedRentVnd + fixedUtilitiesVnd + fixedOtherVnd

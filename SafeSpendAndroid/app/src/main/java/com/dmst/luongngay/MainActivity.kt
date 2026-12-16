@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.BusinessCenter
-import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,11 +40,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.dmst.luongngay.data.BudgetRepository
 import com.dmst.luongngay.notification.CognitivePauseNotifier
 import com.dmst.luongngay.service.BankAppMonitorService
-import com.dmst.luongngay.ui.screens.BusinessModelScreen
+import com.dmst.luongngay.ui.screens.HistoryScreen
 import com.dmst.luongngay.ui.screens.HomeDashboardScreen
-import com.dmst.luongngay.ui.screens.MvpValidationScreen
 import com.dmst.luongngay.ui.screens.OnboardingScreen
 import com.dmst.luongngay.ui.screens.SettingsScreen
+import com.dmst.luongngay.ui.screens.UpgradeScreen
 import com.dmst.luongngay.ui.theme.LuongNgayTheme
 import com.dmst.luongngay.ui.theme.TextDark
 import com.dmst.luongngay.util.PermissionHelper
@@ -77,7 +77,10 @@ class MainActivity : ComponentActivity() {
                     val observer = LifecycleEventObserver { _, event ->
                         if (event == Lifecycle.Event.ON_RESUME) {
                             permissions = PermissionHelper.checkAll(context)
-                            if (permissions.usageStatsGranted && uiState.budgetState.monitorEnabled) {
+                            if (uiState.budgetState.onboardingCompleted &&
+                                permissions.usageStatsGranted &&
+                                uiState.budgetState.monitorEnabled
+                            ) {
                                 runCatching { BankAppMonitorService.start(context) }
                             }
                         }
@@ -108,6 +111,7 @@ class MainActivity : ComponentActivity() {
                             repo.updateAllowanceSettings(allowance, rent, utilities, other, meal)
                             repo.completeOnboarding()
                             forceShowOnboarding = false
+                            selectedTab = 0
                             if (permissions.usageStatsGranted && uiState.budgetState.monitorEnabled) {
                                 runCatching { BankAppMonitorService.start(context) }
                             }
@@ -120,10 +124,10 @@ class MainActivity : ComponentActivity() {
                                 title = {
                                     Text(
                                         text = when (selectedTab) {
-                                            0 -> "Lương Ngày • Pin Tài Chính"
-                                            1 -> "Cài Đặt & Lá Chắn QR"
-                                            2 -> "Kiểm Chứng MVP • CH2021"
-                                            else -> "Mô Hình Kinh Doanh • BMC"
+                                            0 -> "SafeSpend • Pin Tài Chính"
+                                            1 -> "Lịch Sử Thu Chi"
+                                            2 -> "SafeSpend Plus & Pro"
+                                            else -> "Cài Đặt"
                                         },
                                         fontWeight = FontWeight.Bold,
                                         color = TextDark
@@ -138,49 +142,73 @@ class MainActivity : ComponentActivity() {
                                     selected = selectedTab == 0,
                                     onClick = { selectedTab = 0 },
                                     icon = { Icon(Icons.Default.BatteryChargingFull, contentDescription = null) },
-                                    label = { Text("Pin ngày") }
+                                    label = { Text("Tổng quan") }
                                 )
                                 NavigationBarItem(
                                     selected = selectedTab == 1,
                                     onClick = { selectedTab = 1 },
-                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                    label = { Text("Cài đặt") }
+                                    icon = { Icon(Icons.Default.ReceiptLong, contentDescription = null) },
+                                    label = { Text("Lịch sử") }
                                 )
                                 NavigationBarItem(
                                     selected = selectedTab == 2,
                                     onClick = { selectedTab = 2 },
-                                    icon = { Icon(Icons.Default.Science, contentDescription = null) },
-                                    label = { Text("Kiểm chứng") }
+                                    icon = { Icon(Icons.Default.WorkspacePremium, contentDescription = null) },
+                                    label = { Text("Nâng cấp") }
                                 )
                                 NavigationBarItem(
                                     selected = selectedTab == 3,
                                     onClick = { selectedTab = 3 },
-                                    icon = { Icon(Icons.Default.BusinessCenter, contentDescription = null) },
-                                    label = { Text("Mô hình KD") }
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { Text("Cài đặt") }
                                 )
                             }
                         }
                     ) { innerPadding ->
-                        val shareReportAction = {
-                            val reportText = repo.buildValidationSummaryReport()
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Báo cáo Kiểm chứng MVP - Lương Ngày (CH2021)")
-                                putExtra(Intent.EXTRA_TEXT, reportText)
-                            }
-                            context.startActivity(Intent.createChooser(sendIntent, "Chia sẻ báo cáo MVP"))
-                        }
-
                         Box(modifier = Modifier.padding(innerPadding)) {
                             when (selectedTab) {
                                 0 -> HomeDashboardScreen(
                                     uiState = uiState,
                                     onUpdateAllowance = repo::updateAllowanceSettings,
                                     onDismissSetupPrompt = repo::dismissSetupPrompt,
-                                    onSettlePendingSplit = repo::settlePendingSplit
+                                    onAddSavingsGoal = repo::addSavingsGoal,
+                                    onContributeToGoal = repo::contributeToGoal,
+                                    onDeleteSavingsGoal = repo::deleteSavingsGoal,
+                                    onNavigateToUpgrade = { selectedTab = 2 }
                                 )
 
-                                1 -> SettingsScreen(
+                                1 -> HistoryScreen(
+                                    uiState = uiState,
+                                    onAddManualTransaction = { type, amount, note, isSplit ->
+                                        val record = repo.addManualTransaction(type, amount, note, isSplit)
+                                        val latest = repo.uiState.value
+                                        if (latest.budgetState.postTransactionNotifEnabled) {
+                                            CognitivePauseNotifier.showTransactionUpdatedNotification(
+                                                context,
+                                                record,
+                                                latest.snapshot
+                                            )
+                                        }
+                                    },
+                                    onSettlePendingSplit = repo::settlePendingSplit,
+                                    onExportCsv = {
+                                        val csvText = repo.buildCsvExportReport()
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/csv"
+                                            putExtra(Intent.EXTRA_SUBJECT, "Báo cáo chi tiêu SafeSpend")
+                                            putExtra(Intent.EXTRA_TEXT, csvText)
+                                        }
+                                        context.startActivity(Intent.createChooser(sendIntent, "Xuất báo cáo SafeSpend"))
+                                    },
+                                    onNavigateToUpgrade = { selectedTab = 2 }
+                                )
+
+                                2 -> UpgradeScreen(
+                                    uiState = uiState,
+                                    onSelectTier = repo::setSubscriptionTier
+                                )
+
+                                else -> SettingsScreen(
                                     uiState = uiState,
                                     permissions = permissions,
                                     onToggleMonitor = { enabled ->
@@ -191,6 +219,7 @@ class MainActivity : ComponentActivity() {
                                             BankAppMonitorService.stop(context)
                                         }
                                     },
+                                    onTogglePostTxNotif = repo::setPostTransactionNotifEnabled,
                                     onToggleBankApp = repo::toggleBankApp,
                                     onClearCooldown = repo::clearCooldown,
                                     onRestartMonitorService = {
@@ -207,57 +236,18 @@ class MainActivity : ComponentActivity() {
                                     onRequestOverlayPermission = { PermissionHelper.openOverlayPermissionSettings(context) },
                                     onRequestBatteryOptimization = { PermissionHelper.openBatteryOptimizationSettings(context) },
                                     onPreviewHeadsUp = {
-                                        repo.recordCognitivePauseTriggered()
                                         CognitivePauseNotifier.showCognitivePause(
                                             context,
                                             "MB Bank",
                                             uiState.snapshot
                                         )
                                     },
-                                    onOpenPermissionsSetup = { forceShowOnboarding = true }
-                                )
-
-                                2 -> MvpValidationScreen(
-                                    uiState = uiState,
-                                    onSimulateNotification = repo::processIncomingNotification,
-                                    onSimulateAllowance = {
-                                        repo.processIncomingNotification(
-                                            "com.mbmobile",
-                                            "MB Bank",
-                                            "TK 0987****12 GD: +4.500.000 VND Bo me chuyen tro cap dau thang"
-                                        )
-                                    },
-                                    onQuickDemoExpense = { amount, label ->
-                                        repo.addQuickDemoExpense(amount, label)
-                                    },
-                                    onTriggerCognitivePause = { bankName ->
-                                        repo.recordCognitivePauseTriggered()
-                                        CognitivePauseNotifier.showCognitivePause(
-                                            context,
-                                            bankName,
-                                            uiState.snapshot
-                                        )
-                                    },
-                                    onAvoidImpulseAction = { repo.recordImpulseAvoided() },
-                                    onPauseSplitAction = { repo.markNextOrRecentAsSplitBill() },
-                                    onPauseCheckOnlyAction = { repo.activateCooldown(10) },
-                                    onSimulateOverspend = { pct -> repo.simulateOverspend(pct) },
-                                    onSimulateMidnightRollover = {
-                                        val msg = repo.simulateMidnightRollover()
-                                        if (!msg.isNullOrBlank()) {
-                                            CognitivePauseNotifier.showMorningSummary(context, msg)
-                                        }
-                                    },
-                                    onMarkHypothesisTested = repo::markHypothesisTested,
-                                    onRecordFakeDoorInterest = repo::recordFakeDoorInterest,
-                                    onResetDemo = repo::resetDemoData,
-                                    onSubmitFeedback = repo::addUatFeedback,
-                                    onShareReport = shareReportAction
-                                )
-
-                                else -> BusinessModelScreen(
-                                    uiState = uiState,
-                                    onShareReport = shareReportAction
+                                    onOpenPermissionsSetup = { forceShowOnboarding = true },
+                                    onResetAllData = {
+                                        repo.resetAllDataToFreshInstall(context)
+                                        selectedTab = 0
+                                        forceShowOnboarding = false
+                                    }
                                 )
                             }
                         }

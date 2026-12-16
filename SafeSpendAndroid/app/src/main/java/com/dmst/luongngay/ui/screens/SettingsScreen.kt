@@ -21,7 +21,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -31,7 +33,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +53,8 @@ import com.dmst.luongngay.ui.theme.CautionAmberBg
 import com.dmst.luongngay.ui.theme.PrimaryBlue
 import com.dmst.luongngay.ui.theme.SafeGreen
 import com.dmst.luongngay.ui.theme.SafeGreenBg
+import com.dmst.luongngay.ui.theme.SoftAlertOrange
+import com.dmst.luongngay.ui.theme.SoftAlertOrangeBg
 import com.dmst.luongngay.ui.theme.TextDark
 import com.dmst.luongngay.ui.theme.TextMuted
 import com.dmst.luongngay.util.PermissionStatus
@@ -55,6 +64,7 @@ fun SettingsScreen(
     uiState: AppUiState,
     permissions: PermissionStatus,
     onToggleMonitor: (Boolean) -> Unit,
+    onTogglePostTxNotif: (Boolean) -> Unit,
     onToggleBankApp: (String) -> Unit,
     onClearCooldown: () -> Unit,
     onRestartMonitorService: () -> Unit,
@@ -65,8 +75,11 @@ fun SettingsScreen(
     onRequestOverlayPermission: () -> Unit,
     onRequestBatteryOptimization: () -> Unit,
     onPreviewHeadsUp: () -> Unit,
-    onOpenPermissionsSetup: () -> Unit
+    onOpenPermissionsSetup: () -> Unit,
+    onResetAllData: () -> Unit
 ) {
+    var showResetConfirmDialog by remember { mutableStateOf(false) }
+
     val now = System.currentTimeMillis()
     val cooldownRemainingMin = ((uiState.budgetState.cooldownUntilMillis - now) / 60_000L).coerceAtLeast(0L)
     val inCooldown = uiState.budgetState.cooldownUntilMillis > now
@@ -79,7 +92,7 @@ fun SettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Muc 1: Tat ca quyen can bat (dac biet la Thong bao noi & The noi mep tren)
+        // Muc 1: Quyền hệ thống & Thông báo nổi
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
@@ -113,7 +126,7 @@ fun SettingsScreen(
                     }
 
                     Text(
-                        text = "Để thẻ nhắc tự động hiện khi bạn mở app ngân hàng quét QR, hãy bật đủ các quyền dưới đây (đặc biệt là mục Thông báo nổi & Thẻ nổi mép trên):",
+                        text = "Để thẻ nhắc tự động hiện khi bạn mở app ngân hàng và báo số dư an toàn sau mỗi giao dịch, hãy bật đủ các quyền dưới đây:",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted
                     )
@@ -140,7 +153,7 @@ fun SettingsScreen(
                     SettingsPermissionRow(
                         icon = Icons.Default.Layers,
                         title = "2. Thẻ nổi mép trên (Hiển thị trên app khác)",
-                        subtitle = "Hiển thị thẻ nhắc 3 nút ở mép trên khi mở MB, VCB, VietinBank, MoMo",
+                        subtitle = "Hiển thị thẻ nhắc gọn ở mép trên khi mở MB, VCB, VietinBank, MoMo",
                         granted = permissions.overlayGranted,
                         buttonText = if (permissions.overlayGranted) "Đã bật" else "Bật ngay",
                         onClick = onRequestOverlayPermission
@@ -194,36 +207,59 @@ fun SettingsScreen(
             }
         }
 
-        // Muc 2: Bat/tat Khoang dung nhan thuc & Cooldown
+        // Muc 2: Bat/tat Khoang dung nhan thuc & Thong bao sau giao dich
         item {
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Khoảng dừng nhận thức khi mở App Bank",
-                            fontWeight = FontWeight.Bold,
-                            color = TextDark
-                        )
-                        Text(
-                            text = "Hiện thẻ nhắc định mức an toàn ở mép trên mà không che khung quét QR.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Khoảng dừng nhận thức khi mở App Bank",
+                                fontWeight = FontWeight.Bold,
+                                color = TextDark
+                            )
+                            Text(
+                                text = "Hiện thẻ nhắc định mức an toàn ở mép trên mà không che khung quét QR.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
+                        }
+                        Switch(
+                            checked = uiState.budgetState.monitorEnabled,
+                            onCheckedChange = onToggleMonitor
                         )
                     }
-                    Switch(
-                        checked = uiState.budgetState.monitorEnabled,
-                        onCheckedChange = onToggleMonitor
-                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Thông báo số dư an toàn sau giao dịch",
+                                fontWeight = FontWeight.Bold,
+                                color = TextDark
+                            )
+                            Text(
+                                text = "Báo ngay số tiền vừa thu/chi và số dư an toàn còn lại hôm nay mỗi khi có biến động.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
+                        }
+                        Switch(
+                            checked = uiState.budgetState.postTransactionNotifEnabled,
+                            onCheckedChange = onTogglePostTxNotif
+                        )
+                    }
                 }
             }
         }
@@ -291,7 +327,7 @@ fun SettingsScreen(
             }
         }
 
-        // Muc 4: Mo lai man hinh Onboarding 2 buoc
+        // Muc 4: Mo lai huong dan Onboarding & Nut Reset trang tu dau
         item {
             OutlinedButton(
                 onClick = onOpenPermissionsSetup,
@@ -302,7 +338,72 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = SoftAlertOrangeBg)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.RestartAlt,
+                            contentDescription = null,
+                            tint = SoftAlertOrange,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Đặt lại ứng dụng (Reset từ đầu)",
+                            fontWeight = FontWeight.Bold,
+                            color = SoftAlertOrange
+                        )
+                    }
+                    Text(
+                        text = "Xóa sạch lịch sử giao dịch, hũ tiết kiệm, đưa gói về Free và quay lại màn hình thiết lập ban đầu như lúc vừa mới tải app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextDark
+                    )
+                    Button(
+                        onClick = { showResetConfirmDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = SoftAlertOrange),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Reset lại từ đầu", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
         item { Spacer(modifier = Modifier.height(16.dp)) }
+    }
+
+    if (showResetConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmDialog = false },
+            title = { Text("Xác nhận đặt lại SafeSpend?") },
+            text = {
+                Text(
+                    "Toàn bộ lịch sử thu/chi, hũ tiết kiệm, cấu hình ngân sách và trạng thái gói Plus/Pro sẽ bị xóa sạch để đưa ứng dụng về trạng thái mới cài đặt. Bạn chắc chắn muốn tiếp tục?"
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetConfirmDialog = false
+                        onResetAllData()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = SoftAlertOrange)
+                ) {
+                    Text("Xóa sạch & Reset")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmDialog = false }) {
+                    Text("Hủy")
+                }
+            }
+        )
     }
 }
 
