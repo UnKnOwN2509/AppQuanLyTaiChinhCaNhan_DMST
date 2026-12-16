@@ -82,6 +82,7 @@ fun HomeDashboardScreen(
     onUpdateAllowance: (Long, Long, Int, Boolean, Long?) -> Unit,
     onUpdatePriorSpent: (Long) -> Unit,
     onResolvePendingDebt: (Boolean) -> Unit,
+    onDismissRefillPrompt: () -> Unit,
     onAddSavingsGoal: (String, Long) -> Unit,
     onDeleteSavingsGoal: (String) -> Unit,
     onNavigateToUpgrade: () -> Unit
@@ -112,6 +113,54 @@ fun HomeDashboardScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Spacer(modifier = Modifier.height(6.dp)) }
+
+        // Hoi xac nhan sau khi chu ky moi tu dong nap ngan sach (Refill)
+        if (budget.needsRefillConfirmPrompt) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF))
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Chu kỳ mới đã tự động nạp ngân sách",
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryBlue
+                        )
+                        val carryNote = if (budget.carryOverVnd > 0L) {
+                            " (đã cộng +${BudgetCalculator.formatVnd(budget.carryOverVnd)} tiền dư tháng trước)"
+                        } else {
+                            ""
+                        }
+                        Text(
+                            text = "Ngân sách chu kỳ mới: ${BudgetCalculator.formatVnd(snapshot.cycleBudgetVnd)}$carryNote. Bạn giữ nguyên mức này hay muốn chỉnh sửa?",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextDark
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = onDismissRefillPrompt,
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Giữ nguyên", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    onDismissRefillPrompt()
+                                    showBudgetDialog = true
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Chỉnh sửa", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // Hoi nguoi dung neu thang truoc du no
         if (budget.pendingDebtVnd > 0L) {
@@ -213,34 +262,36 @@ fun HomeDashboardScreen(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFFEFF6FF))
-                                .padding(horizontal = 8.dp, vertical = 5.dp)
-                        ) {
-                            Text(
-                                text = "Streak ${budget.safeStreakDays} ngày",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryBlue,
-                                maxLines = 1,
-                                softWrap = false
-                            )
+                        if (!budget.isPlusTrialActive) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFEFF6FF))
+                                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    text = "Streak ${budget.safeStreakDays} ngày",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryBlue,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
 
-                    if (budget.isProTrialActive) {
+                    if (budget.isPlusTrialActive) {
                         Text(
-                            text = "Đang dùng Pro miễn phí nhờ Streak 30 ngày — còn ${budget.proTrialDaysRemaining} ngày",
+                            text = "Đang dùng SafeSpend Plus miễn phí — còn ${budget.plusTrialDaysRemaining} ngày",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = SafeGreen
                         )
                     } else if (budget.subscriptionTier == SubscriptionTier.FREE) {
                         Text(
-                            text = "Streak ${budget.safeStreakDays}/${MonthBudgetState.STREAK_REWARD_DAYS} • đủ 30 ngày mở Pro miễn phí 5 ngày",
+                            text = "Streak ${budget.safeStreakDays}/${MonthBudgetState.STREAK_REWARD_DAYS} • đủ 30 ngày mở Plus miễn phí 7 ngày",
                             style = MaterialTheme.typography.labelSmall,
                             color = PrimaryBlue
                         )
@@ -489,7 +540,7 @@ fun HomeDashboardScreen(
                 LockedFeatureCard(
                     badge = "SafeSpend Plus",
                     title = "Burn-rate theo ngày Refill & Tiết kiệm 10%",
-                    description = "Theo dõi tốc độ chi tiêu tháng theo ngày nạp ngân sách, tự động trích đề xuất 10% tiết kiệm và mở khóa Widget màn hình chính. Mở khóa với gói Plus (15.000đ/tháng) hoặc giữ Streak 30 ngày.",
+                    description = "Theo dõi tốc độ chi tiêu tháng theo ngày nạp ngân sách, tự động trích đề xuất 10% tiết kiệm và mở khóa Widget màn hình chính. Mở khóa với gói Plus (15.000đ/tháng) hoặc giữ Streak 30 ngày để mở Plus miễn phí 7 ngày.",
                     buttonLabel = "Mở khóa Plus",
                     accentColor = PrimaryBlue,
                     onClick = onNavigateToUpgrade
@@ -565,7 +616,7 @@ fun HomeDashboardScreen(
                 LockedFeatureCard(
                     badge = "SafeSpend Pro",
                     title = "Hũ tiết kiệm mục tiêu & Cảnh báo hụt quỹ",
-                    description = "Đặt mục tiêu về quê, giáo trình, học phí để tự động trừ vào Burn-rate tháng và cảnh báo ngay khi chi tiêu có nguy cơ không đủ mục tiêu. Mở khóa vĩnh viễn với gói Pro (99.000đ) hoặc dùng miễn phí 5 ngày khi giữ Streak 30 ngày.",
+                    description = "Đặt mục tiêu về quê, giáo trình, học phí để tự động trừ vào Burn-rate tháng và cảnh báo ngay khi chi tiêu có nguy cơ không đủ mục tiêu. Mở khóa vĩnh viễn với gói Pro (99.000đ trọn đời).",
                     buttonLabel = "Mở khóa Pro",
                     accentColor = SafeGreen,
                     onClick = onNavigateToUpgrade

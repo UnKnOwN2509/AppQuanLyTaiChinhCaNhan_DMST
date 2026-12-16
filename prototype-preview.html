@@ -216,16 +216,6 @@
       font-size: 12px;
     }
     .tx-item:last-child { border-bottom: none; }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #86efac;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      margin-bottom: 8px;
-    }
     .perm-row, .bank-row {
       display: flex;
       justify-content: space-between;
@@ -262,7 +252,7 @@
     <div class="phone-screen">
       <div class="status-bar">
         <span>21:35</span>
-        <span>SafeSpend v2.2 • Android 9+</span>
+        <span>SafeSpend v2.3 • Android 9+</span>
         <span>🔋 92%</span>
       </div>
 
@@ -292,10 +282,9 @@
   <!-- BANG DIEU KHIEN KICH BAN DEMO & HOME WIDGET -->
   <div class="side-panel">
     <div class="side-card">
-      <a href="index.html" class="back-link">← Về Landing Page SafeSpend</a>
-      <h2 style="margin:0 0 6px;font-size:18px;">SafeSpend v2.2 • Demo Tương tác 4 Tab</h2>
+      <h2 style="margin:0 0 6px;font-size:18px;">SafeSpend v2.3 • Demo Tương tác 4 Tab</h2>
       <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">
-        Đồng bộ 1:1 bản Android v2.2: gộp 1 khoản chi cố định, thu nhập thêm tự cộng vào ngân sách tháng, tiền dư cộng tháng sau / hỏi trừ nợ, báo dư nợ &gt;100% và Streak 30 ngày mở Pro miễn phí 5 ngày.
+        Đồng bộ 1:1 bản Android v2.3: hỏi xác nhận Refill chu kỳ mới, thu nhập thêm tự cộng vào ngân sách tháng, tiền dư cộng tháng sau / hỏi trừ nợ, báo dư nợ &gt;100% và Streak 30 ngày mở Plus miễn phí 7 ngày (ẩn Streak khi đang dùng thử).
       </p>
     </div>
 
@@ -333,7 +322,7 @@
         <button class="btn btn-outline" onclick="simOverspend()">Chi vượt 150%</button>
         <button class="btn btn-blue" onclick="simMidnight()">Qua ngày mới (00:00)</button>
         <button class="btn btn-amber" onclick="simNextMonth()">Qua tháng mới (Refill)</button>
-        <button class="btn btn-green" style="grid-column:span 2;" onclick="simSetStreak29()">🔥 +29 ngày Streak (demo thưởng Pro 5 ngày)</button>
+        <button class="btn btn-green" style="grid-column:span 2;" onclick="simAdvance30Days()">⏩ +30 ngày (Chu kỳ mới &amp; Plus 7 ngày)</button>
         <button class="btn btn-outline" style="grid-column:span 2;" onclick="resetAll()">🔄 Reset lại từ đầu (như mới tải)</button>
       </div>
     </div>
@@ -341,13 +330,14 @@
 
 <script>
 const STREAK_REWARD_DAYS = 30;
-const PRO_TRIAL_DAYS = 5;
+const PLUS_TRIAL_DAYS = 7;
 
 function initialState() {
   return {
     tab: 0,
     tier: 'FREE', // FREE | PLUS | PRO (purchased tier)
-    proTrialDays: 0,
+    plusTrialDays: 0,
+    refillConfirmPrompt: false,
     monthlyAllowance: 4500000,
     fixedCosts: 2000000,
     extraIncome: 0,
@@ -384,7 +374,8 @@ function initialState() {
 
 let state = initialState();
 
-function effectiveTier() { return state.proTrialDays > 0 ? 'PRO' : state.tier; }
+function isPlusTrial() { return state.tier === 'FREE' && state.plusTrialDays > 0; }
+function effectiveTier() { return isPlusTrial() ? 'PLUS' : state.tier; }
 function hasPlus() { const t = effectiveTier(); return t === 'PLUS' || t === 'PRO'; }
 function hasPro() { return effectiveTier() === 'PRO'; }
 
@@ -533,6 +524,15 @@ function resolvePendingDebt(deduct) {
   render();
 }
 
+function dismissRefillPrompt(openEditor) {
+  state.refillConfirmPrompt = false;
+  if (openEditor) {
+    state.showBudgetEditor = true;
+    state.showPriorEditor = false;
+  }
+  render();
+}
+
 function render() {
   updateWidget();
   const s = snapshot();
@@ -540,6 +540,16 @@ function render() {
 
   if (state.tab === 0) {
     c.innerHTML = `
+      ${state.refillConfirmPrompt ? `
+        <div class="card" style="background:#eff6ff;border-color:#93c5fd;">
+          <div style="font-weight:800;font-size:13px;color:#1d4ed8;">🔄 Chu kỳ mới đã tự động nạp ngân sách</div>
+          <div style="font-size:12px;color:#0f172a;margin:4px 0 8px;">Ngân sách chu kỳ mới: <b>${fmt(s.cycleBudget)}</b>${state.carryOver > 0 ? ` (đã cộng +${fmt(state.carryOver)} tiền dư tháng trước)` : ''}. Bạn giữ nguyên mức này hay muốn chỉnh sửa?</div>
+          <div class="row">
+            <button class="btn btn-blue" style="flex:1;" onclick="dismissRefillPrompt(false)">Giữ nguyên</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="dismissRefillPrompt(true)">Chỉnh sửa</button>
+          </div>
+        </div>` : ''}
+
       ${state.pendingDebt > 0 ? `
         <div class="card" style="background:#ffedd5;border-color:#fdba74;">
           <div style="font-weight:800;font-size:13px;color:#ea580c;">Tháng trước bạn dư nợ ${fmt(state.pendingDebt)}</div>
@@ -559,11 +569,11 @@ function render() {
       <div class="card">
         <div class="row space-between" style="margin-bottom:6px;">
           <span class="badge" style="background:${s.bg};color:${s.color};">🔋 ${s.label}</span>
-          <span class="badge" style="background:#eff6ff;color:#1d4ed8;">Streak ${state.safeStreak} ngày</span>
+          ${!isPlusTrial() ? `<span class="badge" style="background:#eff6ff;color:#1d4ed8;">Streak ${state.safeStreak} ngày</span>` : ''}
         </div>
-        ${state.proTrialDays > 0
-          ? `<div style="font-size:11px;color:#16a34a;font-weight:700;margin-bottom:6px;">🎁 Đang dùng Pro miễn phí nhờ Streak 30 ngày — còn ${state.proTrialDays} ngày</div>`
-          : (state.tier === 'FREE' ? `<div style="font-size:11px;color:#1d4ed8;margin-bottom:6px;">Streak ${state.safeStreak}/${STREAK_REWARD_DAYS} • đủ 30 ngày mở Pro miễn phí 5 ngày</div>` : '')}
+        ${isPlusTrial()
+          ? `<div style="font-size:11px;color:#16a34a;font-weight:700;margin-bottom:6px;">🎁 Đang dùng SafeSpend Plus miễn phí — còn ${state.plusTrialDays} ngày</div>`
+          : (state.tier === 'FREE' ? `<div style="font-size:11px;color:#1d4ed8;margin-bottom:6px;">Streak ${state.safeStreak}/${STREAK_REWARD_DAYS} • đủ 30 ngày mở Plus miễn phí 7 ngày</div>` : '')}
 
         <div style="font-size:12px;color:#64748b;">Hôm nay bạn có thể tiêu an toàn:</div>
         <div style="font-size:28px;font-weight:900;color:${(s.todayRemaining >= 0 && !s.isInMonthlyDebt) ? '#0f172a' : s.color};margin:2px 0 8px;">
@@ -703,7 +713,7 @@ function render() {
             <b class="flex-title" style="font-size:13px;">🔒 Hũ tiết kiệm mục tiêu</b>
             <span class="badge" style="background:#fef3c7;color:#d97706;">SafeSpend Pro</span>
           </div>
-          <p style="font-size:11.5px;color:#64748b;margin:6px 0 10px;">Đặt mục tiêu để tự động trừ vào Burn-rate tháng và cảnh báo ngay khi có nguy cơ thiếu hụt quỹ. Bao gồm toàn bộ Plus trọn đời hoặc miễn phí 5 ngày khi giữ Streak 30 ngày.</p>
+          <p style="font-size:11.5px;color:#64748b;margin:6px 0 10px;">Đặt mục tiêu để tự động trừ vào Burn-rate tháng và cảnh báo ngay khi có nguy cơ thiếu hụt quỹ. Bao gồm toàn bộ Plus trọn đời (99.000đ).</p>
           <button class="btn btn-outline" style="width:100%;color:#16a34a;" onclick="jumpToTab(2)">Mở khóa Pro trọn đời (99k)</button>
         </div>`}
     `;
@@ -725,7 +735,7 @@ function render() {
         </div>
         <div class="row">
           <button class="btn btn-green" style="flex:1;" onclick="state.showManualForm=!state.showManualForm;render()">+ Ghi thu / chi</button>
-          <button class="btn btn-outline" style="flex:1;" onclick="${hasPro() ? 'exportCsvDemo()' : 'jumpToTab(2)'}">${hasPro() ? '⬇ Xuất CSV' : '🔒 Xuất CSV (Pro)'}</button>
+          <button class="btn ${hasPro() ? 'btn-outline' : ''}" style="flex:1;${hasPro() ? '' : 'background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0;opacity:0.55;'}" onclick="${hasPro() ? 'exportCsvDemo()' : 'jumpToTab(2)'}">${hasPro() ? '⬇ Xuất CSV' : '🔒 Xuất CSV (Pro)'}</button>
         </div>
         ${state.showManualForm ? `
           <div style="margin-top:10px;padding:10px;background:#f8fafc;border-radius:12px;">
@@ -761,28 +771,29 @@ function render() {
   } else if (state.tab === 2) {
     const eff = effectiveTier();
     const plusByPro = eff === 'PRO';
+    const trialOn = isPlusTrial();
     c.innerHTML = `
       <div class="card" style="background:#0f172a;color:#fff;">
-        <div style="font-weight:800;font-size:13px;">👑 ${state.proTrialDays > 0 ? `Đang dùng thử Pro miễn phí (còn ${state.proTrialDays} ngày)` : `Gói hiện tại: SafeSpend ${state.tier}${state.tier === 'PRO' ? ' (Đã bao gồm Plus)' : ''}`}</div>
+        <div style="font-weight:800;font-size:13px;">👑 ${trialOn ? `Đang dùng thử Plus miễn phí (còn ${state.plusTrialDays} ngày)` : `Gói hiện tại: SafeSpend ${state.tier}${state.tier === 'PRO' ? ' (Đã bao gồm Plus)' : ''}`}</div>
         <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Không quảng cáo • 100% xử lý cục bộ trên máy, không gửi dữ liệu lên máy chủ.</div>
       </div>
 
-      ${state.proTrialDays > 0 ? `
+      ${trialOn ? `
         <div class="card" style="background:#dcfce7;border-color:#86efac;">
-          <b style="color:#14532d;font-size:12px;">🎁 Đang dùng thử Pro miễn phí nhờ Streak 30 ngày — còn ${state.proTrialDays} ngày</b>
-          <div style="font-size:11px;color:#166534;margin-top:4px;">Hết 5 ngày app tự động trở về gói Free và reset Streak về 0.</div>
+          <b style="color:#14532d;font-size:12px;">🎁 Đang dùng thử SafeSpend Plus miễn phí — còn ${state.plusTrialDays} ngày</b>
+          <div style="font-size:11px;color:#166534;margin-top:4px;">Toàn bộ tính năng Plus (Burn-rate, trích 10% tiết kiệm, Widget) đang mở khóa. Hết 7 ngày, app tự động trở về Free và đếm lại Streak từ 0.</div>
         </div>` : ''}
 
       <div class="card">
-        <div class="row space-between"><b class="flex-title">SafeSpend Free</b><span class="badge" style="background:#dcfce7;color:#16a34a;">0đ trọn đời</span></div>
-        <div style="font-size:11.5px;color:#475569;margin:6px 0 8px;">• Pin ngày &amp; chọn ngày nạp ngân sách (Refill)<br/>• <b>Giữ Streak an toàn 30 ngày → mở Pro miễn phí 5 ngày</b><br/>• Nhập khoản đã chi giữa tháng tự trừ quỹ<br/>• Tự đọc 6 ngân hàng/ví (chặn OTP) &amp; cảnh báo vượt pin / dư nợ</div>
+        <div class="row space-between"><b class="flex-title">SafeSpend Free</b>${(state.tier==='FREE' && !trialOn) ? '<span class="badge" style="background:#dcfce7;color:#16a34a;">0đ trọn đời</span>' : '<span class="badge" style="background:#f1f5f9;color:#64748b;">0đ trọn đời</span>'}</div>
+        <div style="font-size:11.5px;color:#475569;margin:6px 0 8px;">• Pin ngày &amp; chọn ngày nạp ngân sách (Refill)<br/>• <b>Giữ Streak an toàn 30 ngày → mở Plus miễn phí 7 ngày</b><br/>• Nhập khoản đã chi giữa tháng tự trừ quỹ<br/>• Tự đọc 6 ngân hàng/ví (chặn OTP) &amp; cảnh báo vượt pin / dư nợ</div>
         <button class="btn btn-outline" style="width:100%;" ${state.tier==='FREE'?'disabled':''} onclick="setTier('FREE')">${state.tier==='FREE'?'Đang dùng gói Free':'Chuyển về gói Free'}</button>
       </div>
 
       <div class="card" style="border:2px solid #1d4ed8;">
         <div class="row space-between">
           <b class="flex-title">SafeSpend Plus</b>
-          <span class="badge" style="background:${plusByPro ? '#dcfce7' : '#dbeafe'};color:${plusByPro ? '#16a34a' : '#1d4ed8'};">${plusByPro ? 'Đã bao gồm trong Pro' : '15.000đ / tháng'}</span>
+          <span class="badge" style="background:${(plusByPro || trialOn) ? '#dcfce7' : '#dbeafe'};color:${(plusByPro || trialOn) ? '#16a34a' : '#1d4ed8'};">${plusByPro ? 'Đã bao gồm trong Pro' : (trialOn ? `Đang dùng thử (${state.plusTrialDays} ngày)` : '15.000đ / tháng')}</span>
         </div>
         <div style="font-size:11.5px;color:#475569;margin:6px 0 8px;">• Toàn bộ tính năng Free<br/>• <b>Burn-rate theo ngày nạp ngân sách (Refill)</b><br/>• <b>Tự động trích 10% tiết kiệm</b> vào định mức<br/>• <b>Widget màn hình chính</b></div>
         <button class="btn ${plusByPro ? 'btn-outline' : 'btn-blue'}" style="width:100%;" ${(state.tier !== 'FREE' || plusByPro) ? 'disabled' : ''} onclick="activateTier('PLUS')">
@@ -793,7 +804,7 @@ function render() {
       <div class="card" style="border:2px solid #d97706;">
         <div class="row space-between">
           <b class="flex-title">SafeSpend Pro</b>
-          <span class="badge" style="background:${state.proTrialDays > 0 && state.tier !== 'PRO' ? '#dcfce7' : '#fef3c7'};color:${state.proTrialDays > 0 && state.tier !== 'PRO' ? '#16a34a' : '#d97706'};">${state.proTrialDays > 0 && state.tier !== 'PRO' ? `Đang dùng thử (${state.proTrialDays} ngày)` : '99.000đ trọn đời'}</span>
+          <span class="badge" style="background:#fef3c7;color:#d97706;">99.000đ trọn đời</span>
         </div>
         <div style="font-size:11.5px;color:#475569;margin:6px 0 8px;">• <b>Mở khóa toàn bộ tính năng Plus vĩnh viễn</b><br/>• <b>Hũ tiết kiệm mục tiêu</b> trừ vào Burn-rate &amp; cảnh báo hụt quỹ<br/>• <b>Xuất báo cáo chi tiêu CSV / Text</b></div>
         <button class="btn btn-amber" style="width:100%;" ${state.tier==='PRO'?'disabled':''} onclick="activateTier('PRO')">${state.tier==='PRO'?'Đang trải nghiệm Pro':'Mở khóa Pro trọn đời (Dùng thử MVP)'}</button>
@@ -856,6 +867,7 @@ function saveBudgetInline() {
   const tenEl = document.getElementById('edTenPct');
   if (tenEl) state.enableTenPercent = tenEl.checked;
   state.showBudgetEditor = false;
+  state.refillConfirmPrompt = false;
   render();
 }
 
@@ -967,6 +979,7 @@ function handlePauseCheckOnly() {
 
 function setTier(t) {
   state.tier = t;
+  if (t !== 'FREE') state.plusTrialDays = 0;
   render();
 }
 
@@ -974,6 +987,7 @@ function activateTier(t) {
   const extra = t === 'PRO' ? '\nGói Pro tự động mở khóa cả toàn bộ quyền lợi SafeSpend Plus.' : '';
   if (confirm(`Bản dùng thử MVP (0đ, KHÔNG thu tiền thật):${extra}\nKích hoạt chế độ trải nghiệm SafeSpend ${t}?`)) {
     state.tier = t;
+    if (t !== 'FREE') state.plusTrialDays = 0;
     render();
   }
 }
@@ -989,7 +1003,7 @@ function rolloverOneDayInternal() {
   const delta = Math.max(0, state.todaySpent - s.todayAllowance);
   const newStreak = delta === 0 ? state.safeStreak + 1 : 0;
 
-  let trial = state.proTrialDays;
+  let trial = state.plusTrialDays;
   let streak = newStreak;
   let rewardMsg = null;
 
@@ -997,17 +1011,17 @@ function rolloverOneDayInternal() {
     trial -= 1;
     if (trial === 0) {
       streak = 0;
-      rewardMsg = 'Đã hết 5 ngày SafeSpend Pro miễn phí. Streak bắt đầu đếm lại từ 0 — giữ an toàn 30 ngày để nhận tiếp!';
+      rewardMsg = 'Đã hết 7 ngày SafeSpend Plus miễn phí. Streak bắt đầu đếm lại từ 0 — giữ an toàn 30 ngày để nhận tiếp!';
     }
   } else if (state.tier === 'FREE' && streak >= STREAK_REWARD_DAYS) {
-    trial = PRO_TRIAL_DAYS;
-    rewardMsg = 'Chúc mừng! Streak an toàn 30 ngày — bạn được mở SafeSpend Pro miễn phí 5 ngày.';
+    trial = PLUS_TRIAL_DAYS;
+    rewardMsg = 'Chúc mừng! Streak an toàn 30 ngày — bạn được mở SafeSpend Plus miễn phí 7 ngày.';
   }
 
   const nextDay = state.day < state.cycleLength ? state.day + 1 : 1;
   state.day = nextDay;
   state.safeStreak = streak;
-  state.proTrialDays = trial;
+  state.plusTrialDays = trial;
 
   if (nextDay === s.refillDay) {
     const leftover = s.netRemaining;
@@ -1018,6 +1032,7 @@ function rolloverOneDayInternal() {
     state.extraIncome = 0;
     state.carryOver = carry;
     state.pendingDebt = debt;
+    state.refillConfirmPrompt = true;
 
     if (rewardMsg) {
       state.morningMsg = rewardMsg;
@@ -1060,9 +1075,39 @@ function simNextMonth() {
   render();
 }
 
-function simSetStreak29() {
-  state.safeStreak = Math.max(state.safeStreak, 29);
-  state.morningMsg = 'Đã đặt Streak = 29 ngày (demo). Hãy bấm "Qua ngày mới (00:00)" để đạt mốc 30 ngày và nhận thưởng SafeSpend Pro miễn phí 5 ngày!';
+function simAdvance30Days() {
+  const s = snapshot();
+  const leftover = s.netRemaining;
+  const carry = leftover > 0 ? leftover : 0;
+  const debt = s.monthlyDebt;
+
+  state.priorSpent = 0;
+  state.todaySpent = 0;
+  state.extraIncome = 0;
+  state.carryOver = carry;
+  state.pendingDebt = debt;
+  state.day = s.refillDay;
+  state.refillConfirmPrompt = true;
+
+  if (state.tier === 'FREE') {
+    if (state.plusTrialDays === 0) {
+      state.safeStreak = STREAK_REWARD_DAYS;
+      state.plusTrialDays = PLUS_TRIAL_DAYS;
+      state.morningMsg = 'Chu kỳ mới đã tự động nạp ngân sách! Bạn đạt Streak an toàn 30 ngày và tự động mở khóa SafeSpend Plus miễn phí 7 ngày.';
+    } else {
+      const prevTrial = state.plusTrialDays;
+      state.plusTrialDays = 0;
+      state.safeStreak = Math.max(0, 30 - prevTrial);
+      state.morningMsg = 'Đã hết 7 ngày Plus miễn phí và qua chu kỳ mới (ngân sách đã tự động nạp lại).';
+    }
+  } else {
+    state.safeStreak += 30;
+    state.morningMsg = debt > 0
+      ? `Chu kỳ mới đã tự động nạp ngân sách! Tháng trước bạn dư nợ ${fmt(debt)} — chọn ở thẻ trên xem có trừ vào tháng này không.`
+      : (carry > 0
+        ? `Chu kỳ mới đã tự động nạp ngân sách! Tiền dư tháng trước +${fmt(carry)} đã được cộng vào ngân sách.`
+        : 'Chu kỳ mới đã tự động nạp ngân sách! Pin ngày hôm nay đã được nạp đầy.');
+  }
   render();
 }
 

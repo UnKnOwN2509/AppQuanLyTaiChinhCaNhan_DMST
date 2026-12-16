@@ -90,8 +90,17 @@ class BudgetRepository private constructor(private val appContext: Context) {
                     enableTenPercentSavings = enableTenPercentSavings,
                     priorDaysPersonalSpentVnd = priorDaysSpent?.coerceAtLeast(0L)
                         ?: current.budgetState.priorDaysPersonalSpentVnd,
-                    needsAllowanceSetupPrompt = false
+                    needsAllowanceSetupPrompt = false,
+                    needsRefillConfirmPrompt = false
                 )
+            )
+        }
+    }
+
+    fun dismissRefillConfirmPrompt() {
+        updateState { current ->
+            current.copy(
+                budgetState = current.budgetState.copy(needsRefillConfirmPrompt = false)
             )
         }
     }
@@ -137,7 +146,12 @@ class BudgetRepository private constructor(private val appContext: Context) {
 
     fun setSubscriptionTier(tier: SubscriptionTier) {
         updateState { current ->
-            current.copy(budgetState = current.budgetState.copy(subscriptionTier = tier))
+            current.copy(
+                budgetState = current.budgetState.copy(
+                    subscriptionTier = tier,
+                    plusTrialDaysRemaining = if (tier != SubscriptionTier.FREE) 0 else current.budgetState.plusTrialDaysRemaining
+                )
+            )
         }
     }
 
@@ -281,8 +295,8 @@ class BudgetRepository private constructor(private val appContext: Context) {
         val b = state.budgetState
         val snap = state.snapshot
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        val tierLabel = if (b.isProTrialActive) {
-            "${b.effectiveTier.displayName} (Thưởng Streak - còn ${b.proTrialDaysRemaining} ngày)"
+        val tierLabel = if (b.isPlusTrialActive) {
+            "${b.effectiveTier.displayName} (Thưởng Streak - còn ${b.plusTrialDaysRemaining} ngày)"
         } else {
             b.effectiveTier.displayName
         }
@@ -346,11 +360,12 @@ class BudgetRepository private constructor(private val appContext: Context) {
                 currentDayOfMonth = b.optInt("currentDayOfMonth", freshDefaults.currentDayOfMonth).coerceIn(1, 31),
                 totalDaysInMonth = 31,
                 safeStreakDays = b.optInt("safeStreakDays", 0),
-                proTrialDaysRemaining = b.optInt("proTrialDaysRemaining", 0).coerceAtLeast(0),
+                plusTrialDaysRemaining = b.optInt("plusTrialDaysRemaining", 0).coerceAtLeast(0),
                 lastRewardMessage = b.optString("lastRewardMessage", "").ifBlank { null },
                 lastRecalibrationDeltaVnd = b.optLong("lastRecalibrationDeltaVnd", 0L),
                 lastRecalibrationPerDayVnd = b.optLong("lastRecalibrationPerDayVnd", 0L),
                 needsAllowanceSetupPrompt = false,
+                needsRefillConfirmPrompt = b.optBoolean("needsRefillConfirmPrompt", false),
                 cooldownUntilMillis = b.optLong("cooldownUntilMillis", 0L),
                 onboardingCompleted = b.optBoolean("onboardingCompleted", false),
                 monitorEnabled = b.optBoolean("monitorEnabled", true),
@@ -413,13 +428,14 @@ class BudgetRepository private constructor(private val appContext: Context) {
             put("currentDayOfMonth", b.currentDayOfMonth)
             put("totalDaysInMonth", b.totalDaysInMonth)
             put("safeStreakDays", b.safeStreakDays)
-            put("proTrialDaysRemaining", b.proTrialDaysRemaining)
+            put("plusTrialDaysRemaining", b.plusTrialDaysRemaining)
             if (b.lastRewardMessage != null) {
                 put("lastRewardMessage", b.lastRewardMessage)
             }
             put("lastRecalibrationDeltaVnd", b.lastRecalibrationDeltaVnd)
             put("lastRecalibrationPerDayVnd", b.lastRecalibrationPerDayVnd)
             put("needsAllowanceSetupPrompt", false)
+            put("needsRefillConfirmPrompt", b.needsRefillConfirmPrompt)
             put("cooldownUntilMillis", b.cooldownUntilMillis)
             put("onboardingCompleted", b.onboardingCompleted)
             put("monitorEnabled", b.monitorEnabled)

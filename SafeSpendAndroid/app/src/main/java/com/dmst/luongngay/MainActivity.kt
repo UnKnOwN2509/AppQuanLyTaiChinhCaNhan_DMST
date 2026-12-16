@@ -178,6 +178,7 @@ class MainActivity : ComponentActivity() {
                                     onUpdateAllowance = repo::updateAllowanceSettings,
                                     onUpdatePriorSpent = repo::updatePriorDaysSpent,
                                     onResolvePendingDebt = repo::resolvePendingDebt,
+                                    onDismissRefillPrompt = repo::dismissRefillConfirmPrompt,
                                     onAddSavingsGoal = repo::addSavingsGoal,
                                     onDeleteSavingsGoal = repo::deleteSavingsGoal,
                                     onNavigateToUpgrade = { selectedTab = 2 }

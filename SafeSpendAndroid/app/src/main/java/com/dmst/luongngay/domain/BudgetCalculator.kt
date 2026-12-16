@@ -162,7 +162,7 @@ object BudgetCalculator {
     }
 
     /**
-     * Tu dong can bang ngan sach luc 00:00 ngay moi, tinh Streak va thuong Pro 5 ngay khi Free dat 30 ngay.
+     * Tu dong can bang ngan sach luc 00:00 ngay moi, tinh Streak va thuong Plus 7 ngay khi Free dat 30 ngay.
      * Khi cham ngay Refill: cong tien du sang thang sau (carryOverVnd), neu dang no thi luu pendingDebtVnd de hoi nguoi dung.
      */
     fun rolloverToNewDay(
@@ -178,7 +178,7 @@ object BudgetCalculator {
         val delta = max(0L, state.todayPersonalSpentVnd - beforeSnapshot.todayDailyAllowanceVnd)
         val newStreak = if (delta == 0L) state.safeStreakDays + 1 else 0
 
-        var trial = state.proTrialDaysRemaining
+        var trial = state.plusTrialDaysRemaining
         var streak = newStreak
         var rewardMsg: String? = null
 
@@ -186,11 +186,11 @@ object BudgetCalculator {
             trial -= 1
             if (trial == 0) {
                 streak = 0
-                rewardMsg = "Đã hết 5 ngày SafeSpend Pro miễn phí. Streak bắt đầu đếm lại từ 0 — giữ an toàn 30 ngày để nhận tiếp!"
+                rewardMsg = "Đã hết 7 ngày SafeSpend Plus miễn phí. Streak bắt đầu đếm lại từ 0 — giữ an toàn 30 ngày để nhận tiếp!"
             }
         } else if (state.subscriptionTier == SubscriptionTier.FREE && streak >= MonthBudgetState.STREAK_REWARD_DAYS) {
-            trial = MonthBudgetState.PRO_TRIAL_DAYS
-            rewardMsg = "Chúc mừng! Streak an toàn 30 ngày — bạn được mở SafeSpend Pro miễn phí 5 ngày."
+            trial = MonthBudgetState.PLUS_TRIAL_DAYS
+            rewardMsg = "Chúc mừng! Streak an toàn 30 ngày — bạn được mở SafeSpend Plus miễn phí 7 ngày."
         }
 
         if (normalizedNewDay == refillDay) {
@@ -205,10 +205,11 @@ object BudgetCalculator {
                 pendingDebtVnd = debt,
                 currentDayOfMonth = normalizedNewDay,
                 safeStreakDays = streak,
-                proTrialDaysRemaining = trial,
+                plusTrialDaysRemaining = trial,
                 lastRewardMessage = rewardMsg,
                 lastRecalibrationDeltaVnd = 0L,
-                lastRecalibrationPerDayVnd = 0L
+                lastRecalibrationPerDayVnd = 0L,
+                needsRefillConfirmPrompt = true
             )
         }
 
@@ -225,7 +226,7 @@ object BudgetCalculator {
             todayPersonalSpentVnd = 0L,
             currentDayOfMonth = normalizedNewDay,
             safeStreakDays = streak,
-            proTrialDaysRemaining = trial,
+            plusTrialDaysRemaining = trial,
             lastRewardMessage = rewardMsg,
             lastRecalibrationDeltaVnd = delta,
             lastRecalibrationPerDayVnd = perDayAdjustment

@@ -333,7 +333,7 @@ fun OnboardingScreen(
                                     text = if (hasPlus) {
                                         "Bật để tự động trừ 10% khỏi quỹ chi tiêu tháng & Burn-rate."
                                     } else {
-                                        "Tự động trích 10% mở khóa ở gói SafeSpend Plus (hoặc mở Pro miễn phí khi đạt Streak 30 ngày)."
+                                        "Tự động trích 10% mở khóa ở gói SafeSpend Plus (hoặc mở Plus miễn phí 7 ngày khi đạt Streak 30 ngày)."
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = TextMuted

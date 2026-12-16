@@ -332,6 +332,7 @@ class BudgetAndParserTest {
         val nextWithCarry = BudgetCalculator.rolloverToNewDay(withLeftover, newDayOfMonth = 1)
         assertEquals(900_000L, nextWithCarry.carryOverVnd)
         assertEquals(0L, nextWithCarry.pendingDebtVnd)
+        assertTrue(nextWithCarry.needsRefillConfirmPrompt)
         assertEquals(0L, nextWithCarry.cycleExtraIncomeVnd)
         assertEquals(0L, nextWithCarry.priorDaysPersonalSpentVnd)
 
@@ -354,6 +355,7 @@ class BudgetAndParserTest {
         val nextWithDebt = BudgetCalculator.rolloverToNewDay(withDebt, newDayOfMonth = 1)
         assertEquals(0L, nextWithDebt.carryOverVnd)
         assertEquals(500_000L, nextWithDebt.pendingDebtVnd)
+        assertTrue(nextWithDebt.needsRefillConfirmPrompt)
     }
 
     @Test
@@ -378,7 +380,7 @@ class BudgetAndParserTest {
     }
 
     @Test
-    fun testStreak30_AutoActivatesProTrialThenResets() {
+    fun testStreak30_AutoActivatesPlusTrial7DaysThenResets() {
         val freeDay29 = MonthBudgetState(
             monthlyAllowanceVnd = 4_500_000L,
             fixedCostsVnd = 2_000_000L,
@@ -391,19 +393,23 @@ class BudgetAndParserTest {
         )
         val triggered = BudgetCalculator.rolloverToNewDay(freeDay29, newDayOfMonth = 3)
         assertEquals(30, triggered.safeStreakDays)
-        assertEquals(5, triggered.proTrialDaysRemaining)
-        assertEquals(SubscriptionTier.PRO, triggered.effectiveTier)
+        assertEquals(7, triggered.plusTrialDaysRemaining)
+        assertTrue(triggered.isPlusTrialActive)
+        assertEquals(SubscriptionTier.PLUS, triggered.effectiveTier)
+        assertTrue(triggered.effectiveTier.hasPlusFeatures)
+        assertFalse(triggered.effectiveTier.hasProFeatures)
         assertEquals(SubscriptionTier.FREE, triggered.subscriptionTier)
         assertNotNull(triggered.lastRewardMessage)
 
         var current = triggered
-        for (i in 1..5) {
+        for (i in 1..7) {
             current = BudgetCalculator.rolloverToNewDay(
                 current.copy(todayPersonalSpentVnd = 10_000L),
                 newDayOfMonth = 3 + i
             )
         }
-        assertEquals(0, current.proTrialDaysRemaining)
+        assertEquals(0, current.plusTrialDaysRemaining)
+        assertFalse(current.isPlusTrialActive)
         assertEquals(0, current.safeStreakDays)
         assertEquals(SubscriptionTier.FREE, current.effectiveTier)
         assertNotNull(current.lastRewardMessage)
@@ -411,7 +417,8 @@ class BudgetAndParserTest {
         // PLUS user reaching streak 30 should NOT trigger free trial
         val plusDay29 = freeDay29.copy(subscriptionTier = SubscriptionTier.PLUS)
         val plusRolled = BudgetCalculator.rolloverToNewDay(plusDay29, newDayOfMonth = 3)
-        assertEquals(0, plusRolled.proTrialDaysRemaining)
+        assertEquals(0, plusRolled.plusTrialDaysRemaining)
+        assertFalse(plusRolled.isPlusTrialActive)
         assertEquals(SubscriptionTier.PLUS, plusRolled.effectiveTier)
     }
 }

@@ -1,5 +1,6 @@
 package com.dmst.luongngay.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -133,7 +135,17 @@ fun HistoryScreen(
                             onClick = { if (isPro) onExportCsv() else onNavigateToUpgrade() },
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                            modifier = Modifier.weight(1f)
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (isPro) Color.White else Color(0xFFF1F5F9),
+                                contentColor = if (isPro) PrimaryBlue else TextMuted
+                            ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isPro) Color(0xFFCBD5E1) else Color(0xFFE2E8F0)
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .alpha(if (isPro) 1f else 0.55f)
                         ) {
                             Icon(
                                 imageVector = if (isPro) Icons.Default.Download else Icons.Default.Lock,

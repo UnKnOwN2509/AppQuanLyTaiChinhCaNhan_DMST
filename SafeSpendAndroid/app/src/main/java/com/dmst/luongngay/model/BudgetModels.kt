@@ -64,11 +64,12 @@ data class MonthBudgetState(
     val currentDayOfMonth: Int = 1,
     val totalDaysInMonth: Int = 31,
     val safeStreakDays: Int = 0,
-    val proTrialDaysRemaining: Int = 0,
+    val plusTrialDaysRemaining: Int = 0,
     val lastRewardMessage: String? = null,
     val lastRecalibrationDeltaVnd: Long = 0L,
     val lastRecalibrationPerDayVnd: Long = 0L,
     val needsAllowanceSetupPrompt: Boolean = false,
+    val needsRefillConfirmPrompt: Boolean = false,
     val cooldownUntilMillis: Long = 0L,
     val onboardingCompleted: Boolean = false,
     val monitorEnabled: Boolean = true,
@@ -78,15 +79,15 @@ data class MonthBudgetState(
     val totalFixedVnd: Long
         get() = fixedCostsVnd
 
-    val effectiveTier: SubscriptionTier
-        get() = if (proTrialDaysRemaining > 0) SubscriptionTier.PRO else subscriptionTier
+    val isPlusTrialActive: Boolean
+        get() = subscriptionTier == SubscriptionTier.FREE && plusTrialDaysRemaining > 0
 
-    val isProTrialActive: Boolean
-        get() = proTrialDaysRemaining > 0
+    val effectiveTier: SubscriptionTier
+        get() = if (isPlusTrialActive) SubscriptionTier.PLUS else subscriptionTier
 
     companion object {
         const val STREAK_REWARD_DAYS = 30
-        const val PRO_TRIAL_DAYS = 5
+        const val PLUS_TRIAL_DAYS = 7
     }
 }
 
