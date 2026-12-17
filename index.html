@@ -617,9 +617,8 @@
         <p style="margin:0 0 18px;color:#475569;">
           Nhóm thu thập dữ liệu phỏng vấn và đánh giá trải nghiệm SafeSpend từ tối thiểu <strong>20 sinh viên</strong> qua biểu mẫu Google Form độc lập ngoài ứng dụng.
         </p>
-        <!-- THAY LINK GOOGLE FORM CỦA NHÓM TẠI ĐÂY (thay href bên dưới bằng URL Google Form thật) -->
-        <a id="googleFormLink" href="#google-form-placeholder" onclick="handleFormLinkClick(event)" class="btn btn-blue">
-          📝 Mở Google Form khảo sát ([Điền link Google Form khảo sát của nhóm])
+        <a id="googleFormLink" href="https://forms.gle/4bzTLJbpKd2ddiGg8" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+          📝 Mở Google Form khảo sát trải nghiệm SafeSpend
         </a>
       </div>
     </div>
@@ -639,14 +638,5 @@
     </div>
   </footer>
 
-<script>
-function handleFormLinkClick(e) {
-  const link = document.getElementById('googleFormLink').getAttribute('href');
-  if (link === '#google-form-placeholder') {
-    e.preventDefault();
-    alert('Placeholder: Hãy thay href="#google-form-placeholder" trong file index.html bằng link Google Form khảo sát thật của nhóm trước khi phát hành!');
-  }
-}
-</script>
 </body>
 </html>
