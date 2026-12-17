@@ -3,8 +3,8 @@
 > **Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)**  
 > **Nhóm thực hiện:** Nhóm 5 Tỷ Phú Tương Lai  
 > **Tải file cài đặt Android (Signed R8 • ~2.34 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
-> **Landing Page sản phẩm (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
-> **Demo tương tác 4 tab trên trình duyệt:** [`prototype-preview.html`](prototype-preview.html)  
+> **Landing Page sản phẩm (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/landingpage.html`  
+> **MVP tương tác 4 tab trên trình duyệt:** [`mvp-preview.html`](mvp-preview.html)  
 > **Link Google Form khảo sát khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8
 
 > *Ghi chú sử dụng:* File `README.md` này được tổ chức khớp theo **8 mục của Mẫu Báo cáo Dự án Cuối kỳ (CH2021)** để làm khung nội dung chuẩn khi biên soạn bản Word (`15–20 trang`, phông Times New Roman cỡ `13`, không tính Phụ lục). Các ô `[Điền ...]` là dữ liệu thực tế của nhóm và kết quả khảo sát tối thiểu `20` khách hàng thật.
@@ -142,7 +142,7 @@ flowchart TB
 ## 6. MVP (Sản phẩm khả dụng tối thiểu)
 
 ### 6.1 Thiết kế MVP & Phân tầng tính năng thực tế
-App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](prototype-preview.html) được thiết kế như một sản phẩm người dùng thực thụ (bỏ các tab kỹ thuật/nội bộ, khởi tạo **lịch sử giao dịch hoàn toàn trống** và có nút **Reset lại từ đầu** trong `Cài đặt` để giảng viên kiểm thử mới tinh):
+App Android **SafeSpend** và bản mô phỏng [`mvp-preview.html`](mvp-preview.html) được thiết kế như một sản phẩm người dùng thực thụ (bỏ các tab kỹ thuật/nội bộ, khởi tạo **lịch sử giao dịch hoàn toàn trống** và có nút **Reset lại từ đầu** trong `Cài đặt` để giảng viên kiểm thử mới tinh):
 
 | Gói | Mức giá | Tính năng |
 | :--- | :--- | :--- |
@@ -151,8 +151,8 @@ App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](proto
 | **SafeSpend Pro** | `99.000đ` trọn đời | Mở khóa toàn bộ **Plus vĩnh viễn** + **Hũ tiết kiệm mục tiêu** (trừ vào Burn-rate & cảnh báo hụt quỹ) + **Xuất báo cáo chi tiêu (CSV / Text)**. |
 
 ### 6.2 Cấu trúc mã nguồn chính
-- [`index.html`](index.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form khảo sát ngoài app).
-- [`prototype-preview.html`](prototype-preview.html) — **Bản Demo tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm bảng mô phỏng demo (`+ / - tiền` tùy nhập, qua ngày mới `00:00`, qua tháng mới Refill, `+30 ngày` qua chu kỳ mới & tự động mở thử Plus 7 ngày, nút xuất CSV làm mờ khi chưa có Pro).
+- [`landingpage.html`](landingpage.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form khảo sát ngoài app).
+- [`mvp-preview.html`](mvp-preview.html) — **Bản MVP tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm bảng mô phỏng demo (`+ / - tiền` tùy nhập, qua ngày mới `00:00`, qua tháng mới Refill, `+30 ngày` qua chu kỳ mới & tự động mở thử Plus 7 ngày, nút xuất CSV làm mờ khi chưa có Pro).
 - [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release v2.3-MVP đã ký (R8, `2.342.060` bytes)**.
   - **SHA-256 APK:** `F6AD6D660F686E1F7FCB82651D5E443F208BCF2F053026BBE11C9DCCCC1BC4A5`
   - **Signer Cert SHA-256:** `526636a04b1e198e9aa9ee1e9ae9fbfc004bd6227e8e07739233959a189b4677` (`CN=SafeSpend MVP, OU=CH2021, O=HUST`)
@@ -248,6 +248,6 @@ App Android **SafeSpend** và bản mô phỏng [`prototype-preview.html`](proto
 
 ### 8.3 Checklist minh chứng đính kèm Phụ lục báo cáo Word
 - [ ] Ảnh chụp giao diện SafeSpend (4 tab: Tổng quan, Lịch sử, Nâng cấp, Cài đặt & Thẻ nổi trước QR + Thông báo sau giao dịch)
-- [ ] Link Landing Page đã bật GitHub Pages (`index.html`) và Link Google Form khảo sát
+- [ ] Link Landing Page đã bật GitHub Pages (`landingpage.html`) và Link Google Form khảo sát
 - [ ] Bảng câu hỏi và câu trả lời gốc của tối thiểu `20` khách hàng thật
 - [ ] Biểu đồ tổng hợp kết quả khảo sát & dữ liệu phản hồi cải tiến sản phẩm
