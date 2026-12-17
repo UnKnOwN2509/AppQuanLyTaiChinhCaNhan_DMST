@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeSpend — Trợ lý Chi tiêu Trước Quét QR cho Sinh viên | CH2021</title>
+  <title>SafeSpend — Trợ lý Quản lý Chi tiêu Không Tiền Mặt cho Sinh viên</title>
   <style>
     :root {
       --green: #16a34a;
@@ -306,7 +306,7 @@
       </nav>
       <div style="display:flex;gap:8px;align-items:center;">
         <a href="releases/SafeSpend.apk" download class="btn btn-outline btn-sm">⬇ Tải APK (~2.3 MB)</a>
-        <a href="prototype-preview.html" class="btn btn-green btn-sm">▶ Demo 4 Tab</a>
+        <a href="prototype-preview.html" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">▶ Demo 4 Tab</a>
       </div>
     </div>
   </header>
@@ -316,14 +316,14 @@
     <div class="container hero-grid">
       <div>
         <div class="pill">🎓 Dự án CH2021 • Đổi mới Sáng tạo & Khởi nghiệp (HUST)</div>
-        <h1>Biết ngay hôm nay còn tiêu được bao nhiêu — trước khi quét mã QR</h1>
+        <h1>Biết ngay hôm nay còn tiêu được bao nhiêu — trước khi thanh toán không tiền mặt</h1>
         <p class="hero-sub">
           <strong>SafeSpend</strong> chuyển hóa khoản ngân sách đầu tháng của sinh viên sống tự lập thành
           <strong>Pin tài chính theo ngày</strong>, tự động thông báo số dư an toàn sau mỗi giao dịch từ 6 ngân hàng/ví phổ biến và bật thẻ nổi nhắc nhẹ ngay lúc mở app ngân hàng.
         </p>
         <div class="hero-cta">
           <a href="#cai-dat-apk" class="btn btn-green">⬇ Tải SafeSpend.apk (~2.3 MB)</a>
-          <a href="prototype-preview.html" class="btn btn-blue">▶ Trải nghiệm Demo 4 Tab</a>
+          <a href="prototype-preview.html" target="_blank" rel="noopener noreferrer" class="btn btn-blue">▶ Trải nghiệm Demo 4 Tab</a>
           <a href="#bang-gia" class="btn btn-outline">👑 Xem gói Plus & Pro</a>
         </div>
         <div class="hero-trust">
@@ -362,7 +362,7 @@
     <div class="container">
       <div class="section-head">
         <h2>Vì sao sinh viên nhận trợ cấp đầu tháng vẫn hay hết tiền cuối tháng?</h2>
-        <p>Ba rào cản tâm lý và hành vi phổ biến khi thanh toán không tiền mặt bằng mã QR.</p>
+        <p>Ba rào cản tâm lý và hành vi phổ biến khi thanh toán không tiền mặt (chuyển khoản &amp; quét mã QR).</p>
       </div>
       <div class="grid-3">
         <div class="card">
@@ -372,8 +372,8 @@
         </div>
         <div class="card">
           <div class="icon-box" style="background:#ffedd5;color:#ea580c;">📱</div>
-          <h3>Quét QR quá nhanh, không xót tiền</h3>
-          <p>Thanh toán QR diễn ra trong vài giây và không tạo cảm giác mất tiền như rút tiền mặt; các app tài chính truyền thống chỉ thống kê sau khi tiền đã mất.</p>
+          <h3>Thanh toán không tiền mặt quá nhanh, không xót tiền</h3>
+          <p>Chuyển khoản và quét mã QR diễn ra trong vài giây và không tạo cảm giác mất tiền như rút tiền mặt; các app tài chính truyền thống chỉ thống kê sau khi tiền đã mất.</p>
         </div>
         <div class="card">
           <div class="icon-box" style="background:#dbeafe;color:#1d4ed8;">🔒</div>
@@ -401,8 +401,8 @@
           <p>Nhập tiền tự động phân cách dấu chấm (<code>1.500.000đ</code>), gộp gọn <strong>1 khoản chi cố định</strong>, tự cộng khoản nhận thêm vào ngân sách tháng hiện tại, cộng tiền dư sang tháng sau (hoặc hỏi trừ nợ nếu vượt &gt;100% ngân sách tháng).</p>
         </div>
         <div class="card">
-          <h3>3. Thẻ nổi mép trên trước lúc quét QR</h3>
-          <p>Khi mở app ngân hàng, thẻ nổi gọn ở mép trên (không che camera QR) hiển thị Pin ngày an toàn kèm 2 nút nhanh: <strong>[Giữ lại tiền]</strong> và <strong>[Chỉ xem số dư (10p)]</strong>.</p>
+          <h3>3. Thẻ nổi mép trên trước lúc thanh toán không tiền mặt</h3>
+          <p>Khi mở app ngân hàng, thẻ nổi gọn ở mép trên (không che màn hình chuyển khoản / camera QR) hiển thị Pin ngày an toàn kèm 2 nút nhanh: <strong>[Giữ lại tiền]</strong> và <strong>[Chỉ xem số dư (10p)]</strong>.</p>
         </div>
         <div class="card">
           <h3>4. Tái cân bằng 00:00 không phán xét</h3>
@@ -423,7 +423,7 @@
           <tbody>
             <tr>
               <td><strong>Thời điểm can thiệp</strong></td>
-              <td><strong style="color:#16a34a;">Tiền kiểm trước lúc quét QR & Báo số dư sau giao dịch</strong></td>
+              <td><strong style="color:#16a34a;">Tiền kiểm trước lúc thanh toán không tiền mặt &amp; Báo số dư sau giao dịch</strong></td>
               <td>Hậu kiểm (sau khi đã tiêu tiền)</td>
               <td>Tạo độ trễ thở hoặc chỉ xem sau</td>
             </tr>
@@ -469,7 +469,7 @@
             <li><strong>Giữ Streak an toàn 30 ngày → mở Plus miễn phí 7 ngày</strong></li>
             <li>Nhập khoản đã chi trước đó nếu tải app giữa tháng</li>
             <li>Tự đọc 6 ngân hàng/ví 100% cục bộ (chặn OTP)</li>
-            <li>Khoảng dừng trước QR &amp; Cảnh báo vượt pin / dư nợ tháng</li>
+            <li>Khoảng dừng trước khi chuyển khoản/QR &amp; Cảnh báo vượt pin / dư nợ tháng</li>
           </ul>
           <div style="margin-top:auto;padding-top:10px;">
             <a href="#cai-dat-apk" class="btn btn-outline" style="width:100%;">Tải dùng miễn phí 0đ</a>
@@ -487,7 +487,7 @@
             <li><strong>Widget Pin Tài Chính</strong> ngoài màn hình chính</li>
           </ul>
           <div style="margin-top:auto;padding-top:10px;">
-            <a href="prototype-preview.html" class="btn btn-blue" style="width:100%;">Thử mở khóa Plus trên Demo</a>
+            <a href="prototype-preview.html" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="width:100%;">Thử mở khóa Plus trên Demo</a>
           </div>
         </div>
 
@@ -505,7 +505,7 @@
             <li>Ưu tiên cập nhật tính năng mới trọn đời</li>
           </ul>
           <div style="margin-top:auto;padding-top:10px;">
-            <a href="prototype-preview.html" class="btn btn-amber" style="width:100%;">Thử mở khóa Pro trên Demo</a>
+            <a href="prototype-preview.html" target="_blank" rel="noopener noreferrer" class="btn btn-amber" style="width:100%;">Thử mở khóa Pro trên Demo</a>
           </div>
         </div>
       </div>
@@ -566,21 +566,21 @@
           <p style="margin-bottom:16px;"><strong>Khách hàng chính:</strong> Sinh viên ĐH sống tự lập (dùng Free & nâng cấp Plus/Pro). <strong>Khách hàng thứ cấp:</strong> Phụ huynh & người mới đi làm.</p>
 
           <div class="funnel-row">
-            <div class="funnel-head"><span>TAM (Toàn thể SV Việt Nam)</span><span style="color:#1d4ed8;">~264 tỷ đ/năm</span></div>
+            <div class="funnel-head"><span>TAM (SV Việt Nam thanh toán không tiền mặt)</span><span style="color:#1d4ed8;">~75,6 tỷ đ/năm</span></div>
             <div class="progress-track"><div class="progress-fill" style="width:100%;background:#1d4ed8;"></div></div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">~2,2 triệu SV ĐH–CĐ thanh toán số × 120.000đ/người/năm.</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">~2,1 triệu SV ĐH–CĐ thanh toán không tiền mặt (~2,2 tr × 95,2%) × 36.000đ/SV/năm (tính theo tỷ lệ khảo sát n = 21: 9,5% Plus 15k/tháng + 19,0% Pro 99k).</div>
           </div>
 
           <div class="funnel-row">
-            <div class="funnel-head"><span>SAM (SV xa nhà HN & TP.HCM)</span><span style="color:#16a34a;">~78 tỷ đ/năm</span></div>
-            <div class="progress-track"><div class="progress-fill" style="width:36%;background:#16a34a;"></div></div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">~650.000 SV sống xa nhà dùng Android & QR × 120.000đ/năm.</div>
+            <div class="funnel-head"><span>SAM (SV Android tại Hà Nội không tiền mặt)</span><span style="color:#16a34a;">~14,4 tỷ đ/năm</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:28%;background:#16a34a;"></div></div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">~400.000 SV tại Hà Nội dùng Android &amp; thanh toán không tiền mặt × 36.000đ/SV/năm.</div>
           </div>
 
           <div class="funnel-row">
-            <div class="funnel-head"><span>SOM (Mục tiêu 1–2 năm đầu)</span><span style="color:#d97706;">25.000 SV (~99 tr+/năm)</span></div>
+            <div class="funnel-head"><span>SOM (Mục tiêu 1–2 năm đầu tại Hà Nội)</span><span style="color:#d97706;">25.000 SV (~225 tr/năm)</span></div>
             <div class="progress-track"><div class="progress-fill" style="width:14%;background:#d97706;"></div></div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">25.000 SV tại các trường ĐH Hà Nội; chuyển đổi Plus/Pro 4% (~1.000 người dùng trả phí).</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;">25.000 SV các trường ĐH Hà Nội; chiết khấu thận trọng 1/4 ý định khảo sát (~7,1% trả phí thực: ~2,4% Plus + ~4,8% Pro → ~225 tr/năm; trần tiềm năng khảo sát 28,6% ≈ 900 tr/năm).</div>
           </div>
         </div>
 
@@ -593,7 +593,7 @@
             </div>
             <div class="bmc-box">
               <h4>2. Giải pháp giá trị</h4>
-              <p>Pin ngày theo ngày nạp ngân sách (Refill), Streak 30 ngày mở Plus miễn phí 7 ngày, Đề xuất tiết kiệm 10% &amp; Hũ mục tiêu cảnh báo dư nợ, Thẻ nổi trước QR, Lọc 6 ngân hàng 100% cục bộ không OTP.</p>
+              <p>Pin ngày theo ngày nạp ngân sách (Refill), Streak 30 ngày mở Plus miễn phí 7 ngày, Đề xuất tiết kiệm 10% &amp; Hũ mục tiêu cảnh báo dư nợ, Thẻ nổi trước lúc thanh toán không tiền mặt, Lọc 6 ngân hàng 100% cục bộ không OTP.</p>
             </div>
             <div class="bmc-box">
               <h4>3. Hạ tầng & Đối tác</h4>
@@ -615,7 +615,7 @@
       <div class="card" style="text-align:center;max-width:760px;margin:0 auto;">
         <h2 style="margin:0 0 10px;color:#0f172a;">📋 Khảo sát khách hàng (Phụ lục CH2021)</h2>
         <p style="margin:0 0 18px;color:#475569;">
-          Nhóm thu thập dữ liệu phỏng vấn và đánh giá trải nghiệm SafeSpend từ tối thiểu <strong>20 sinh viên</strong> qua biểu mẫu Google Form độc lập ngoài ứng dụng.
+          Đã khảo sát thực tế <strong>21 sinh viên</strong>: <strong>95,2%</strong> thanh toán không tiền mặt, <strong>76,2%</strong> từng hụt tiền cuối tháng, <strong>28,6%</strong> sẵn sàng chi trả Plus/Pro. Nhóm tiếp tục thu thập phản hồi qua Google Form dưới đây:
         </p>
         <a id="googleFormLink" href="https://forms.gle/4bzTLJbpKd2ddiGg8" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
           📝 Mở Google Form khảo sát trải nghiệm SafeSpend
@@ -628,11 +628,11 @@
     <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
       <div>
         <strong style="color:#fff;">SafeSpend — Trợ lý Quản lý Chi tiêu Cá nhân cho Sinh viên</strong><br/>
-        <span>Học phần CH2021 • Đổi mới Sáng tạo & Khởi nghiệp (HUST) • [Điền tên nhóm / GVHD]</span>
+        <span>Đổi mới Sáng tạo &amp; Khởi nghiệp (HUST) • Nhóm 5 Tỷ Phú Tương Lai</span>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;">
         <a href="releases/SafeSpend.apk" download style="color:#86efac;font-weight:700;">Tải SafeSpend.apk</a>
-        <a href="prototype-preview.html" style="color:#4ade80;font-weight:700;">Demo 4 Tab</a>
+        <a href="prototype-preview.html" target="_blank" rel="noopener noreferrer" style="color:#4ade80;font-weight:700;">Demo 4 Tab</a>
         <a href="https://github.com/UnKnOwN2509/AppQuanLyTaiChinhCaNhan_DMST" target="_blank" rel="noopener" style="color:#93c5fd;font-weight:700;">GitHub Repo</a>
       </div>
     </div>
