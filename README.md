@@ -54,7 +54,7 @@
 ### b. Giải pháp mới ở đâu? Khác biệt gì? (UVP)
 Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau khi tiền đã mất), **SafeSpend** đặt trọng tâm vào **tiền kiểm hành vi trước khi thanh toán không tiền mặt & phản hồi số dư an toàn tức thì** với 4 khác biệt cốt lõi:
 
-| Tiêu chí | SafeSpend (MVP) | App ghi chép truyền thống (Money Lover, MISA...) | Safe to Spend 365 / one sec |
+| Tiêu chí | SafeSpend (MVP) | App ghi chép truyền thống (SPENDEE, MISA...) | Safe to Spend 365 / one sec |
 | :--- | :--- | :--- | :--- |
 | **Thời điểm tác động** | **Tiền kiểm ngay khi mở app bank trước lúc chuyển khoản/quét QR & Báo số dư an toàn ngay sau giao dịch** | Hậu kiểm (sau khi đã chi tiền) | Chỉ hiển thị sau khi nhập hoặc chỉ tạo độ trễ thở |
 | **Thu thập giao dịch** | **Tự động đọc thông báo cục bộ 6 ngân hàng/ví VN phổ biến** (`VCB, VietinBank iPay, BIDV, Techcombank, MB Bank, MoMo`), chặn OTP | Nhập tay hoặc thu phí gói đồng bộ | Nhập tay / không hỗ trợ thông báo ngân hàng VN |
