@@ -5,7 +5,8 @@
 > **Tải file cài đặt Android (Signed R8 • ~2.34 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
 > **Landing Page sản phẩm (GitHub Pages):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/` (`landingpage.html`)  
 > **MVP tương tác 4 tab trên trình duyệt:** [`mvp-preview.html`](mvp-preview.html)  
-> **Link Google Form khảo sát khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8
+> **Link Google Form khảo sát nhu cầu khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8  
+> **Link Google Form phản hồi & cải tiến MVP:** https://forms.gle/2D5ywicmSDKm9Df46
 
 > *Ghi chú:* Tài liệu được cấu trúc theo **8 mục chuẩn của Báo cáo Dự án Đổi mới Sáng tạo & Khởi nghiệp (HUST)**.
 
@@ -212,7 +213,7 @@ Từ phản hồi định tính ở khảo sát ban đầu (`n = 21`: sinh viên
 > *Đối chiếu tương đồng giữa App Android (`SafeSpend.apk`) và Web Demo (`mvp-preview.html`):* Hai phiên bản đồng bộ ~95% logic và giao diện 4 tab; điểm khác duy nhất là APK thật có thêm màn Onboarding 2 bước (cấp 5 quyền), Widget màn hình chính thật, hộp thoại xác nhận "không thu tiền thật" ở tab Nâng cấp và cơ chế đọc thông báo OTT (người dùng máy thật cần bật thông báo đẩy của app ngân hàng).
 
 #### b. Kế hoạch & Khung ghi nhận Kiểm chứng MVP thực địa (`5–10` sinh viên)
-Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng dùng thử `SafeSpend.apk` / `mvp-preview.html`, đo phản hồi thực tế và rút ra bài học điều chỉnh), nhóm thiết lập 4 giả thuyết kiểm chứng trọng tâm và khung ghi nhận số liệu thật sau đợt thử nghiệm:
+Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng dùng thử `SafeSpend.apk` / `mvp-preview.html`, đo phản hồi thực tế và rút ra bài học điều chỉnh), nhóm triển khai thu thập đánh giá qua **Google Form phản hồi & cải tiến MVP** (`https://forms.gle/2D5ywicmSDKm9Df46`) theo 4 giả thuyết kiểm chứng trọng tâm và khung ghi nhận số liệu thật sau đợt thử nghiệm:
 
 | Mã | Giả thuyết cần kiểm chứng | Tiêu chí đạt dự kiến | Kết quả thực tế *(nhóm điền sau test)* |
 | :---: | :--- | :--- | :--- |
