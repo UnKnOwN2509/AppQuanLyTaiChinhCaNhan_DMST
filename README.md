@@ -3,7 +3,7 @@
 > **Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)**  
 > **Nhóm thực hiện:** Nhóm 5 Tỷ Phú Tương Lai  
 > **Tải file cài đặt Android (Signed R8 • ~2.34 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
-> **Landing Page sản phẩm (GitHub Pages dự kiến):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/landingpage.html`  
+> **Landing Page sản phẩm (GitHub Pages):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/` (`landingpage.html`)  
 > **MVP tương tác 4 tab trên trình duyệt:** [`mvp-preview.html`](mvp-preview.html)  
 > **Link Google Form khảo sát khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8
 
@@ -13,15 +13,15 @@
 
 | Hạng mục theo yêu cầu giảng viên | Thành phần / Tài liệu | Liên kết nhanh |
 | :--- | :--- | :--- |
-| **1. Mô tả thực trạng & dữ liệu nhu cầu** | Phân tích 4 câu hỏi trọng tâm + số liệu khảo sát (%) & báo chí | [Mục 1](#1-mô-tả-thực-trạng-vấn-đề) |
+| **1. Mô tả thực trạng & dữ liệu nhu cầu** | Phân tích 4 câu hỏi trọng tâm + số liệu thứ cấp & khảo sát sơ cấp (`n = 23`) | [Mục 1](#1-mô-tả-thực-trạng-vấn-đề) |
 | **2. Nội dung ý tưởng & Giải pháp UVP** | Pin tài chính ngày, tiền kiểm không tiền mặt, bảng so sánh đối thủ | [Mục 2](#2-nội-dung-ý-tưởng) |
-| **3. Phân tích thị trường & TAM – SAM – SOM** | Chân dung khách hàng, định giá Plus/Pro & phễu TAM – SAM – SOM | [Mục 3](#3-phân-tích-thị-trường) |
+| **3. Phân tích thị trường & TAM – SAM – SOM** | Chân dung khách hàng, định giá Plus/Pro & quy mô VNĐ/năm | [Mục 3](#3-phân-tích-thị-trường) |
 | **4. Mô hình kinh doanh (BMC — 9 cấu phần)** | Sơ đồ & bảng chi tiết 9 cấu phần Business Model Canvas | [Mục 4](#4-mô-hình-kinh-doanh-business-model-canvas) |
-| **5. Chuyên gia cần tham vấn** | Tài chính hành vi, bảo mật dữ liệu (NĐ 13/2023) & Growth | [Mục 5](#5-chuyên-gia-cần-tham-vấn) |
-| **6. Sản phẩm MVP (Android APK, Web MVP & Code)** | File cài đặt Android đã ký R8, bản MVP 4 tab trên trình duyệt & 15 Unit Tests | [`SafeSpend.apk`](releases/SafeSpend.apk) • [`mvp-preview.html`](mvp-preview.html) • [`SafeSpendAndroid/`](SafeSpendAndroid) |
-| **7. Landing Page giới thiệu sản phẩm** | Trang giới thiệu tổng quan, hướng dẫn Play Protect, bảng giá & BMC | [`landingpage.html`](landingpage.html) |
-| **8. Tài liệu tham khảo** | Giáo trình khởi nghiệp & các nguồn báo chí về thanh toán QR/không tiền mặt | [Mục 7](#7-tài-liệu-tham-khảo) |
-| **9. Khảo sát khách hàng** | Bộ câu hỏi, kết quả tổng hợp (%) & link Google Form thu thập thực tế | [Mục 8](#8-khảo-sát-khách-hàng) • [Google Form](https://forms.gle/4bzTLJbpKd2ddiGg8) |
+| **5. Đội ngũ thực hiện & Chuyên gia** | Phân công thành viên nhóm & chuyên gia lĩnh vực cần tham vấn | [Mục 5](#5-đội-ngũ-thực-hiện) |
+| **6. Sản phẩm MVP & Kiểm chứng MVP** | APK R8, Web MVP 4 tab, 15 Unit Tests, lộ trình `v2.0→v2.3` & khung test thực địa | [Mục 6](#6-mvp-sản-phẩm-khả-dụng-tối-thiểu) • [`SafeSpend.apk`](releases/SafeSpend.apk) |
+| **7. Landing Page giới thiệu sản phẩm** | Trang giới thiệu tổng quan, hướng dẫn Play Protect, bảng giá & BMC | [`index.html`](index.html) • [`landingpage.html`](landingpage.html) |
+| **8. Tài liệu tham khảo** | Giáo trình khởi nghiệp, báo chí VietQR/QR & thống kê Bộ GD&ĐT | [Mục 7](#7-tài-liệu-tham-khảo) |
+| **9. Khảo sát khách hàng (Phụ lục `n = 23`)** | 16 câu hỏi gốc, tổng hợp tỷ lệ `%` & bảng câu trả lời chi tiết 23 người (ẩn danh) | [Mục 8](#8-khảo-sát-khách-hàng) • [Google Form](https://forms.gle/4bzTLJbpKd2ddiGg8) |
 
 ---
 
@@ -36,13 +36,16 @@
 | **Gây ra hậu quả gì nếu không được giải quyết?** | Hụt tiền ăn uống dinh dưỡng vào tuần cuối tháng (chuyển sang ăn mì gói hoặc bỏ bữa), phải vay nóng bạn bè/ứng lương, căng thẳng tâm lý đầu tháng sau khi vừa nhận tiền đã phải trả nợ, và hình thành thói quen chi tiêu cảm tính kéo dài. |
 
 ### 1.2 Dữ liệu chứng minh nhu cầu thị trường
-- **Số liệu thứ cấp (báo cáo ngành/ngân hàng):** Bổ sung số liệu tăng trưởng thanh toán không tiền mặt / chuyển khoản VietQR tại Việt Nam và tỷ trọng người trẻ Gen Z sử dụng ví điện tử/Mobile Banking hằng ngày *(trích nguồn Ngân hàng Nhà nước / NAPAS / Decision Lab / Visa tại Mục 7)*.
-- **Số liệu sơ cấp từ khảo sát thực tế của nhóm (chủ yếu là sinh viên tại Hà Nội — `85,7%`):**
-  - **`95,2%`** sử dụng **thanh toán không tiền mặt** hằng ngày (`90,5%` chuyển khoản / quét mã VietQR ngân hàng, `52,4%` dùng thêm hoặc dùng ví điện tử).
-  - **`76,2%`** từng rơi vào cảnh đầu tháng chi thoải mái, tuần cuối tháng hụt tiền (`19,0%` gặp hầu như tháng nào cũng bị, `14,3%` gặp `4–7 tháng/năm`, `42,9%` gặp `1–3 tháng/năm`).
-  - **`61,9%`** hiện **không ghi chép gì** (chỉ mở app ngân hàng xem số dư); nhóm có ghi chép thì ngại nhập tay rườm rà khi chuyển khoản/quét QR nhiều khoản nhỏ lẻ.
-  - **`57,1%`** sẵn sàng cấp quyền đọc thông báo biến động số dư **nếu app xử lý cục bộ hoàn toàn (không OTP/mật khẩu) và có kiểm chứng uy tín**, thêm `14,3%` sẵn sàng dùng bản nhập số dư thủ công.
-  - **`28,6%`** bày tỏ sẵn sàng trả phí nếu app giúp tiết kiệm `300.000–500.000đ/tháng`: **`9,5%`** chọn gói tháng (`15.000–25.000đ/tháng`) và **`19,0%`** chọn gói mở khóa trọn đời (`59.000–99.000đ`).
+- **Số liệu thứ cấp (báo cáo ngành ngân hàng & thanh toán số tại Việt Nam):**
+  - **9 tháng đầu năm 2025:** Thanh toán không dùng tiền mặt qua mã QR đạt hơn **`337 triệu` giao dịch** với giá trị hơn **`288 nghìn tỷ đồng`**, tăng **`61,63%` về số lượng** và **`150,67%` về giá trị** so với cùng kỳ năm 2024 *(Báo Nhân Dân dẫn số liệu Vụ Thanh toán — NHNN & NAPAS, 11/2025)* `[4]`.
+  - **10 tháng đầu năm 2025:** Giao dịch qua hệ thống **VietQR** đạt khoảng **`3,6 tỷ` giao dịch** (**tăng `>52%`**) với tổng giá trị **`9,2 triệu tỷ đồng`** (**tăng `85%`**), cùng gần **`90 triệu` tài khoản Mobile Banking** sử dụng thường xuyên *(Tin nhanh Chứng khoán dẫn nguồn NAPAS & NHNN, 11/2025)* `[5]`.
+  - **Độ phủ trong tiêu dùng hằng ngày:** Mã QR đã phổ biến từ siêu thị, quán cà phê đến hàng quán vỉa hè, chợ dân sinh, thay thế dần tiền mặt trong các khoản chi nhỏ lẻ hằng ngày *(Báo Công Thương, 11/2025)* `[6]` — cũng là các điểm chạm chi tiêu thường xuyên nhất của sinh viên.
+- **Số liệu sơ cấp từ khảo sát thực tế của nhóm (`n = 23` sinh viên, trong đó `87,0%` đang học tại Hà Nội và `43,5%` thuê trọ/KTX tự lập tại Hà Nội):**
+  - **`95,7%`** (`22/23`) sử dụng **thanh toán không tiền mặt** hằng ngày (`87,0%` chuyển khoản / quét mã VietQR ngân hàng; `56,5%` dùng ví điện tử; chỉ `4,3%` thuần tiền mặt).
+  - **`78,3%`** (`18/23`) từng rơi vào cảnh đầu tháng chi thoải mái, tuần cuối tháng hụt tiền (`17,4%` hầu như tháng nào cũng gặp; `13,0%` gặp `4–7 tháng/năm`; `47,8%` gặp `1–3 tháng/năm`).
+  - **`60,9%`** (`14/23`) hiện **không ghi chép gì** (chỉ thỉnh thoảng mở app ngân hàng xem số dư); `26,1%` (`6/23`) ghi chép thủ công (Notes/Excel/Google Sheets) nhưng dễ quên khi quét QR nhiều khoản nhỏ lẻ; `13,0%` (`3/23`) dùng app chuyên dụng.
+  - **`60,9%`** (`14/23`) sẵn sàng cấp quyền đọc thông báo biến động số dư **nếu app xử lý cục bộ hoàn toàn không cần mật khẩu/OTP (`34,8%`) hoặc có xác thực uy tín (`26,1%`)**, thêm `13,0%` (`3/23`) sẵn sàng dùng chế độ nhập số dư đầu kỳ thủ công.
+  - **`26,1%`** (`6/23`) bày tỏ sẵn sàng trả phí nếu app giúp tiết kiệm `300.000–500.000đ/tháng`: **`8,7%`** (`2/23`) chọn gói tháng (`15.000–25.000đ/tháng`) và **`17,4%`** (`4/23`) chọn gói mở khóa trọn đời (`59.000–99.000đ/lần`).
 
 ---
 
@@ -84,17 +87,17 @@ Thay vì làm một "cuốn sổ kế toán hậu kiểm" (chỉ thống kê sau
 - **Hành vi:** Thanh toán không tiền mặt (chuyển khoản / quét mã QR / ví điện tử) `3–5 lần/ngày`; hay tải app giữa tháng khi đã tiêu một phần trợ cấp; từng tải app ghi chép nhưng bỏ sau 5 ngày vì ngại nhập tay và phiền vì quảng cáo.
 - **Mong muốn:** Biết giới hạn an toàn hôm nay ngay khi chuẩn bị chuyển khoản/quét QR, nhận báo số dư an toàn sau giao dịch và không bị làm phiền khi chỉ vào app kiểm tra số dư.
 
-### 3.3 Ước tính quy mô thị trường (`TAM – SAM – SOM`) theo dữ liệu khảo sát
-Từ dữ liệu khảo sát sinh viên (chủ yếu tại Hà Nội), tỷ lệ sử dụng thanh toán không tiền mặt đạt **`95,2%`** và tỷ lệ sẵn sàng chi trả theo bảng giá hiện tại (**Plus `15.000đ/tháng` = `180.000đ/năm`** và **Pro `99.000đ` trọn đời**) là:
-- **Gói Plus (`15.000đ/tháng`):** `9,5%` (`~9,52%`)
-- **Gói Pro (`99.000đ` trọn đời):** `19,0%` (`~19,05%`)
-- **ARPU kỳ vọng theo khảo sát (năm đầu):** `(9,52% × 180.000đ) + (19,05% × 99.000đ) = 36.000đ / sinh viên / năm`.
+### 3.3 Ước tính quy mô thị trường (`TAM – SAM – SOM`) theo giá trị VNĐ
+Từ dữ liệu khảo sát thực tế (`n = 23` sinh viên, trong đó `87,0%` tại Hà Nội), tỷ lệ sử dụng thanh toán không tiền mặt đạt **`95,7%`** (`22/23`) và tỷ lệ sẵn sàng chi trả theo bảng giá (**Plus `15.000đ/tháng` = `180.000đ/năm`** và **Pro `99.000đ` trọn đời**) là:
+- **Gói Plus (`15.000đ/tháng`):** `8,7%` (`2/23`)
+- **Gói Pro (`99.000đ` trọn đời):** `17,4%` (`4/23`)
+- **ARPU kỳ vọng theo khảo sát (năm đầu):** `(2/23 × 180.000đ) + (4/23 × 99.000đ) ≈ 32.870 VNĐ / sinh viên / năm`.
 
-| Chỉ số | Định nghĩa & Công thức ước tính | Quy mô ước tính |
+| Chỉ số | Định nghĩa & Công thức quy đổi | Quy mô ước tính (VNĐ/năm) |
 | :--- | :--- | :--- |
-| **TAM** *(Total Addressable Market)* | Toàn bộ sinh viên ĐH–CĐ tại Việt Nam có sử dụng thanh toán không tiền mặt (`~2,2 triệu SV × 95,2% ≈ 2,1 triệu SV`) × ARPU theo tỷ lệ khảo sát `36.000đ/SV/năm`. | **`~75,6 tỷ đồng / năm`** |
-| **SAM** *(Serviceable Available Market)* | Sinh viên tại Hà Nội dùng Android & thanh toán không tiền mặt (`~400.000 SV` trên địa bàn Hà Nội) × ARPU theo tỷ lệ khảo sát `36.000đ/SV/năm`. | **`~14,4 tỷ đồng / năm`** |
-| **SOM** *(Serviceable Obtainable Market)* | Mục tiêu năm 1–2 tại các trường ĐH Hà Nội: tiếp cận `25.000 sinh viên`; áp hệ số chiết khấu thận trọng bằng `1/4` ý định khảo sát (`~7,1%` chuyển đổi thực: `~2,4%` Plus `≈ 595 SV × 180k` + `~4,8%` Pro `≈ 1.190 SV × 99k`, ARPU thực `≈ 9.000đ/SV/năm`). *(Trần tiềm năng nếu đạt đúng `28,6%` khảo sát là `~900 triệu đồng/năm`.)* | **`25.000 người dùng`** (`~225 triệu đ/năm`) |
+| **TAM** *(Total Addressable Market)* | Toàn bộ SV ĐH–CĐ tại Việt Nam có sử dụng thanh toán không tiền mặt: theo thống kê Bộ GD&ĐT năm học 2024–2025 cả nước có `2.068.522` SV đại học `[7]` (tổng ĐH–CĐ ước tính `~2,2 triệu SV`) × `95,7%` thanh toán không tiền mặt ≈ `2,105 triệu SV` × ARPU `32.870 VNĐ/SV/năm`. | **`~69,2 tỷ VNĐ / năm`** |
+| **SAM** *(Serviceable Available Market)* | Sinh viên ĐH–CĐ tại Hà Nội dùng thiết bị Android & thanh toán không tiền mặt: ước tính `~650.000 SV` tại Hà Nội × `~65%` thị phần Android tại VN × `95,7%` không tiền mặt ≈ `404.000 SV` (làm tròn `~400.000 SV`) × ARPU `32.870 VNĐ/SV/năm`. | **`~13,1 tỷ VNĐ / năm`** |
+| **SOM** *(Serviceable Obtainable Market)* | Mục tiêu năm 1–2 tại các trường ĐH Hà Nội: tiếp cận `25.000 SV`, áp hệ số chiết khấu thận trọng bằng `1/4` ý định khảo sát (`~6,5%` chuyển đổi thực: `~2,2%` Plus `≈ 543 SV × 180.000đ` + `~4,3%` Pro `≈ 1.087 SV × 99.000đ`, ARPU thực `≈ 8.217 VNĐ/SV/năm`). *(Trần tiềm năng nếu đạt đúng `26,1%` khảo sát là `~822 triệu VNĐ/năm`.)* | **`~205 triệu VNĐ / năm`** |
 
 ---
 
@@ -135,7 +138,20 @@ flowchart TB
 
 ---
 
-## 5. Chuyên gia cần tham vấn
+## 5. Đội ngũ thực hiện
+
+### 5.1 Thành viên nhóm & Phân công nhiệm vụ *(Nhóm 5 Tỷ Phú Tương Lai)*
+
+> *Ghi chú bảo mật:* Danh sách họ tên và MSSV đầy đủ của các thành viên được trình bày tại trang bìa và Mục 5 của bản in Báo cáo dự án nộp giảng viên; dưới đây là bảng phân công vai trò chuẩn của nhóm:
+
+| STT | Vai trò trong nhóm | Nhiệm vụ chính |
+| :---: | :--- | :--- |
+| 1 | Trưởng nhóm & Kiến trúc sản phẩm | Điều phối tiến độ, thiết kế luồng 4 tab & tính năng Pin tài chính / Khoảng dừng nhận thức, kiểm thử tích hợp & hoàn thiện báo cáo. |
+| 2 | Phát triển Android & Kiểm thử | Xây dựng `SafeSpendAndroid` (Kotlin/Compose), bộ lọc Regex 6 ngân hàng/ví, 15 Unit Tests, build APK ký R8 & xử lý lỗi thiết bị thật. |
+| 3 | Nghiên cứu thị trường & Kiểm chứng MVP | Thiết kế Google Form, thu thập khảo sát (`n = 23`), tổng hợp insight khách hàng, tổ chức cho sinh viên dùng thử MVP & ghi nhận phản hồi. |
+| 4 | Thiết kế UI/UX, Thị trường & Thuyết trình | Thiết kế `landingpage.html` / `mvp-preview.html`, tính toán `TAM – SAM – SOM`, BMC 9 cấu phần, biên tập slide `12–17` trang & chuẩn bị pitch `3` phút. |
+
+### 5.2 Chuyên gia cần tham vấn
 
 Để triển khai sản phẩm thực tế một cách an toàn và hiệu quả cho sinh viên, dự án cần tham vấn chuyên môn từ các lĩnh vực sau:
 
@@ -183,6 +199,33 @@ App Android **SafeSpend** và bản mô phỏng [`mvp-preview.html`](mvp-preview
    - Mở thư mục `SafeSpendAndroid/` bằng Android Studio (JDK 17/21, Android SDK 35).
    - Chạy kiểm thử & build: `.\gradlew.bat testDebugUnitTest assembleRelease` *(nếu chưa có `keystore.properties`, Gradle tự động fallback sang debug key).*
 
+### 6.4 Quá trình cải tiến (`v2.0 → v2.3`) & Kiểm chứng MVP với khách hàng
+
+#### a. Lộ trình điều chỉnh MVP dựa trên phản hồi khảo sát ban đầu (`v2.0 → v2.3`)
+Từ phản hồi định tính ở khảo sát ban đầu (`n = 23`: sinh viên ngại nhập tay, không thích cảnh báo đỏ mang tính trách móc, muốn tách riêng chi cố định và nhập tiền dễ nhìn), nhóm đã liên tục cải tiến sản phẩm qua 4 phiên bản thực tế trên repo:
+- **`v2.0-MVP` (`d12f8a1`):** Tách gọn giao diện người dùng còn 4 tab (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`), khởi tạo lịch sử trống hoàn toàn để người dùng mới không bị rối bởi dữ liệu mẫu, hoàn thiện khung Freemium 3 gói.
+- **`v2.1-MVP` (`43844df`):** Bổ sung ô nhập tiền tự động thêm dấu chấm phân cách hàng nghìn (`1.500.000đ`), cho phép chọn **ngày nạp ngân sách (Refill)** thay vì cố định mùng 1, thêm mục **"Đã chi trước đó"** cho người tải app giữa tháng và đề xuất trích `10%` tiết kiệm.
+- **`v2.2-MVP` (`3538ba9`):** Gộp gọn các khoản chi cố định (trọ, điện, nước, mạng) thành 1 thao tác nhập, tự động cộng thu nhập thêm phát sinh trong tháng, bổ sung cơ chế chuyển tiền dư / hỏi trừ dư nợ sang chu kỳ mới và cảnh báo dư nợ `>100%` trên Burn-rate.
+- **`v2.3-MVP` (`1fcebde`):** Thêm **hộp thoại xác nhận ngày Refill** để không reset nhầm, cơ chế **giữ Streak 30 ngày mở khóa Plus miễn phí 7 ngày** (ẩn Streak trong thời gian dùng thử để tránh hiểu nhầm), và nút Xuất CSV hiển thị trực quan trạng thái khóa dẫn sang gói Pro.
+
+#### b. Kế hoạch & Khung ghi nhận Kiểm chứng MVP thực địa (`5–10` sinh viên)
+Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng dùng thử `SafeSpend.apk` / `mvp-preview.html`, đo phản hồi thực tế và rút ra bài học điều chỉnh), nhóm thiết lập 4 giả thuyết kiểm chứng trọng tâm và khung ghi nhận số liệu thật sau đợt thử nghiệm:
+
+| Mã | Giả thuyết cần kiểm chứng | Tiêu chí đạt dự kiến | Kết quả thực tế *(nhóm điền sau test)* |
+| :---: | :--- | :--- | :--- |
+| **H1** | Thẻ nổi Pin ngày khi mở app ngân hàng giúp sinh viên nhận thức rõ giới hạn chi trong ngày mà không thấy phiền. | `≥ 70%` người dùng thử đánh giá hữu ích (`≥ 4/5`) và không che thao tác quét QR. | `[Điền số/tỷ lệ thực tế sau test]` |
+| **H2** | Sinh viên đồng ý cấp quyền `NotificationListenerService` khi được giải thích cơ chế xử lý 100% cục bộ & chặn OTP. | `≥ 60%` người dùng thử Android tự hoàn tất cấp quyền hoặc chọn nhập tay thay thế. | `[Điền số/tỷ lệ thực tế sau test]` |
+| **H3** | Luồng Onboarding & 4 tab (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) đủ trực quan để thiết lập xong ngân sách tháng trong `< 2 phút`. | `≥ 80%` người thử tự thiết lập xong chu kỳ Refill + chi cố định không cần hướng dẫn thêm. | `[Điền số/tỷ lệ thực tế sau test]` |
+| **H4** | Cơ chế Streak 30 ngày mở Plus 7 ngày & mức giá Plus `15k/tháng` / Pro `99k` tạo động lực sử dụng dài hạn. | Ghi nhận mức độ quan tâm và ngưỡng giá thực tế sau khi tự tay trải nghiệm MVP. | `[Điền phản hồi thực tế sau test]` |
+
+**Bảng tổng hợp phản hồi thực tế & điều chỉnh sau kiểm chứng MVP** *(tuyệt đối chỉ điền dữ liệu ghi nhận thật từ buổi cho sinh viên dùng thử APK / bản demo web)*:
+
+| STT | Đối tượng thử nghiệm *(ẩn danh)* | Kênh test *(APK / Web MVP)* | Phản hồi thực tế & điểm vướng mắc | Bài học rút ra *(Validated Learning)* | Nhóm đã/sẽ điều chỉnh gì? |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | `[SV-01: năm ..., HN]` | `[APK / Web]` | `[Ghi nguyên văn phản hồi thật]` | `[Bài học rút ra]` | `[Chỉnh sửa cụ thể]` |
+| 2 | `[SV-02: ...]` | `[APK / Web]` | `[Ghi nguyên văn phản hồi thật]` | `[Bài học rút ra]` | `[Chỉnh sửa cụ thể]` |
+| ... | `[Tối thiểu 5–10 người]` | `[...]` | `[...]` | `[...]` | `[...]` |
+
 ---
 
 ## 7. Tài liệu tham khảo
@@ -196,30 +239,79 @@ App Android **SafeSpend** và bản mô phỏng [`mvp-preview.html`](mvp-preview
 4. Báo Nhân Dân (19/11/2025). *Đẩy nhanh sử dụng mã QR thanh toán*. Báo Nhân Dân. https://nhandan.vn/day-nhanh-su-dung-ma-qr-thanh-toan-post924223.html
 5. Tin nhanh Chứng khoán / Đầu tư (24/11/2025). *10 tháng đầu năm 2025, giao dịch qua mã VietQR tăng mạnh so với cùng kỳ năm 2024*. Tin nhanh Chứng khoán. https://www.tinnhanhchungkhoan.vn/10-thang-dau-nam-2025-giao-dich-qua-ma-vietqr-tang-manh-so-voi-cung-ky-nam-2024-post380979.html
 6. Báo Kinh tế & Dự báo / Công Thương (20/11/2025). *Thanh toán QR Code: Bước đột phá thúc đẩy kinh tế số Việt Nam*. Công Thương. https://kinhte.congthuong.vn/thanh-toan-qr-code-buoc-dot-pha-thuc-day-kinh-te-so-viet-nam-431271.html
+7. Bộ Giáo dục và Đào tạo (2024). *Thống kê giáo dục đại học năm học 2024–2025 (2.068.522 sinh viên đại học)*. Cổng thông tin điện tử Bộ Giáo dục và Đào tạo. https://moet.gov.vn/
 
 ---
 
 ## 8. Khảo sát khách hàng
 
-### 8.1 Bộ câu hỏi phỏng vấn khách hàng
-1. *Thông tin nền:* Bạn đang là sinh viên năm mấy, sống ở KTX hay thuê trọ, và nhận trợ cấp/thu nhập trung bình bao nhiêu mỗi tháng?
-2. *Thói quen thanh toán:* Mỗi ngày bạn **thanh toán không tiền mặt** (chuyển khoản ngân hàng, quét mã QR, ví điện tử) khoảng bao nhiêu lần?
-3. *Vấn đề thực tế:* Trong 3 tháng gần đây, bạn có từng bị thiếu tiền sinh hoạt vào tuần cuối tháng không? Nguyên nhân chính là gì?
-4. *Cách xử lý hiện tại:* Bạn đã từng dùng app quản lý chi tiêu hoặc ghi chú trên điện thoại chưa? Nếu đã bỏ, lý do bạn dừng là gì?
-5. *Rào cản bảo mật & quảng cáo:* Bạn cảm thấy thế nào nếu một ứng dụng yêu cầu liên kết tài khoản ngân hàng hoặc chèn quảng cáo so với việc SafeSpend xử lý 100% cục bộ trên máy, chặn OTP và không quảng cáo?
-6. *Phản ứng với SafeSpend:* Khi mở app ngân hàng chuẩn bị thanh toán không tiền mặt (hiện thẻ nổi số dư an toàn) và ngay sau giao dịch nhận thông báo số dư an toàn còn lại, điều đó có giúp bạn kiểm soát chi tiêu tốt hơn không?
-7. *Định giá Freemium:* Với gói **Free (`0đ`)** đủ tính năng lõi, bạn có sẵn sàng nâng cấp gói **Plus (`15.000đ/tháng`)** hoặc **Pro (`99.000đ` trọn đời)** để dùng Burn-rate theo chu kỳ Refill, tự động trích 10% tiết kiệm, Widget, Hũ mục tiêu cảnh báo và Xuất CSV không? Vì sao?
-8. *Góp ý cải tiến:* Điều gì ở SafeSpend khiến bạn thích nhất, và bạn muốn sửa/thêm tính năng nào để dùng hằng ngày?
+### 8.1 Bộ 16 câu hỏi khảo sát thực tế (Google Form)
+1. **Câu 1:** Bạn hiện là sinh viên năm mấy và đang sinh sống tại đâu?
+2. **Câu 2:** Tổng ngân sách sinh hoạt hằng tháng của bạn (trợ cấp gia đình + thu nhập làm thêm, không tính học phí) là bao nhiêu?
+3. **Câu 3:** Nguồn tiền sinh hoạt chính của bạn đến từ đâu và nhận theo chu kỳ nào?
+4. **Câu 4 (Mở):** Hãy mô tả ngắn gọn một tháng điển hình từ lúc bạn nhận tiền trợ cấp/lương đến khi chi trả các khoản cố định (tiền trọ, điện nước, mạng) và sinh hoạt hằng ngày diễn ra như thế nào?
+5. **Câu 5:** Phương thức thanh toán hằng ngày chủ yếu của bạn là gì? *(Chọn nhiều đáp án)*
+6. **Câu 6:** Tần suất bạn rơi vào tình trạng đầu tháng chi tiêu thoải mái, tuần cuối tháng thiếu hụt tiền sinh hoạt là bao nhiêu?
+7. **Câu 7:** Khi rơi vào cảnh thiếu tiền vào tuần cuối tháng, bạn thường gặp hậu quả hoặc xử lý theo cách nào? *(Chọn nhiều đáp án)*
+8. **Câu 8 (Mở):** Hãy kể lại chi tiết LẦN GẦN NHẤT bạn bị hụt tiền hoặc phải thắt chặt chi tiêu vào cuối tháng: Nguyên nhân từ đâu và lúc đó bạn cảm thấy thế nào?
+9. **Câu 9:** Hiện tại bạn đang kiểm soát chi tiêu hằng ngày bằng cách nào?
+10. **Câu 10 (Mở):** Với cách quản lý tiền hoặc ứng dụng bạn đang/đã từng dùng: Tại sao bạn chọn cách đó (tham khảo từ ai), mất bao nhiêu thời gian mỗi ngày, và điều bất tiện nhất khiến bạn nản hoặc từ bỏ là gì?
+11. **Câu 11 (Mở):** Khi sử dụng các ứng dụng ngân hàng hoặc quản lý tài chính, trải nghiệm hoặc thông báo nào (cảnh báo đỏ trách móc, nhập tay rườm rà, lo ngại bảo mật...) khiến bạn khó chịu hoặc e ngại nhất? Vì sao?
+12. **Câu 12 (Mở):** Theo bạn, một giải pháp quản lý chi tiêu tối ưu dành riêng cho sinh viên cần hoạt động như thế nào để bạn duy trì sử dụng hằng ngày mà không thấy phiền phức?
+13. **Câu 13:** Bạn có sẵn lòng cấp quyền cho ứng dụng đọc thông báo biến động số dư ngân hàng (chỉ xử lý cục bộ trên điện thoại, không thu thập mật khẩu hay mã OTP) để tự động tính định mức chi tiêu mỗi ngày không?
+14. **Câu 14:** Bạn thường biết đến và quyết định tải các ứng dụng tiện ích mới qua kênh nào? *(Chọn nhiều đáp án)*
+15. **Câu 15:** Nếu ứng dụng giúp bạn kiểm soát dòng tiền và tiết kiệm được ít nhất 300.000 - 500.000 VNĐ/tháng, bạn sẵn sàng sử dụng theo hình thức chi trả nào?
+16. **Câu 16 (Mở):** Bạn có góp ý hoặc mong muốn bổ sung tính năng nào khác cho nhóm phát triển ứng dụng quản lý chi tiêu sinh viên không?
 
-### 8.2 Tổng hợp kết quả khảo sát khách hàng thực tế
+### 8.2 Tổng hợp kết quả khảo sát khách hàng thực tế (`n = 23`)
 
-> *Nguồn:* Google Form khảo sát của **Nhóm 5 Tỷ Phú Tương Lai** (`https://forms.gle/4bzTLJbpKd2ddiGg8`, thu thập ngày `15/12/2026`; dữ liệu được tổng hợp theo tỷ lệ `%` và ẩn danh hoàn toàn thông tin cá nhân).
+> *Nguồn:* Google Form khảo sát của **Nhóm 5 Tỷ Phú Tương Lai** (`https://forms.gle/4bzTLJbpKd2ddiGg8`, thu thập từ `15/12/2026` đến `27/12/2026`; dữ liệu được tổng hợp theo số lượng + tỷ lệ `%` trên **`n = 23` người trả lời hợp lệ**, ẩn danh hoàn toàn thông tin cá nhân).
 
-| Nhóm chỉ số | Kết quả khảo sát thực tế (%) |
+| Nhóm chỉ số | Kết quả khảo sát thực tế (`n = 23`) |
 | :--- | :--- |
-| **Nơi sinh sống & hình thức ở** | **`85,7%`** đang học tại Hà Nội (`38,1%` thuê trọ/KTX tự lập; `47,6%` ở cùng gia đình tại HN); `14,3%` tại tỉnh/TP khác. |
-| **Thanh toán không tiền mặt** | **`95,2%`** sử dụng thanh toán không tiền mặt (`90,5%` chuyển khoản/VietQR ngân hàng; `52,4%` dùng ví điện tử; chỉ `4,8%` thuần tiền mặt). |
-| **Tần suất hụt tiền cuối tháng** | **`76,2%`** từng hụt tiền: `19,0%` hầu như tháng nào cũng gặp; `14,3%` khá thường xuyên (`4–7 th/năm`); `42,9%` thỉnh thoảng (`1–3 th/năm`); `23,8%` chưa từng gặp. |
-| **Thói quen ghi chép hiện tại** | **`61,9%`** không ghi chép gì; `28,6%` ghi chép thủ công (Notes/Excel/Google Sheets); `9,5%` dùng app chuyên dụng. |
-| **Mức độ đồng ý đọc TB cục bộ** | **`57,1%`** đồng ý nếu xử lý `100%` cục bộ không OTP (`28,6%`) hoặc có xác thực uy tín/kiểm định (`28,6%`); `14,3%` chọn nhập số dư thủ công; `28,6%` không đồng ý. |
-| **Mức sẵn sàng chi trả (WTP)** | **`71,4%`** chọn Free (`66,7%` chấp nhận bản miễn phí + `4,8%` không trả phí); **`9,5%`** chọn gói tháng Plus (`15k–25k/tháng`); **`19,0%`** chọn gói trọn đời Pro (`59k–99k/lần`). Tổng WTP trả phí: **`28,6%`**. |
+| **Nơi sinh sống & hình thức ở (Câu 1)** | **`87,0%` (`20/23`)** học tại Hà Nội (**`43,5%` (`10/23`)** thuê trọ/KTX tự lập — gồm `21,7%` năm 1–2 và `21,7%` năm 3–4; **`43,5%` (`10/23`)** ở cùng gia đình tại HN); **`13,0%` (`3/23`)** tại tỉnh/TP khác. |
+| **Ngân sách sinh hoạt / tháng (Câu 2)** | **`34,8%` (`8/23`)** dưới `2 triệu`; **`26,1%` (`6/23`)** từ `2–3,5 triệu`; **`17,4%` (`4/23`)** từ `3,5–5 triệu`; **`21,7%` (`5/23`)** trên `5 triệu` (gồm 1 trường hợp `10 triệu`). |
+| **Nguồn tiền & chu kỳ nhận (Câu 3)** | **`34,8%` (`8/23`)** gia đình chu cấp 100% nhận 1 lần đầu tháng; **`30,4%` (`7/23`)** gia đình chia nhỏ theo tuần/không cố định; **`26,1%` (`6/23`)** gia đình một phần + làm thêm; **`4,3%` (`1/23`)** tự trang trải; **`4,3%` (`1/23`)** hết tiền mới xin. |
+| **Thanh toán không tiền mặt (Câu 5)** | **`95,7%` (`22/23`)** dùng thanh toán không tiền mặt (**`87,0%` (`20/23`)** chuyển khoản/VietQR ngân hàng; **`56,5%` (`13/23`)** ví điện tử; `52,2%` (`12/23`) có dùng tiền mặt kèm theo; chỉ **`4,3%` (`1/23`)** thuần tiền mặt). |
+| **Tần suất hụt tiền cuối tháng (Câu 6)** | **`78,3%` (`18/23`)** từng hụt tiền: **`17,4%` (`4/23`)** hầu như tháng nào cũng gặp (`≥8 th/năm`); **`13,0%` (`3/23`)** khá thường xuyên (`4–7 th/năm`); **`47,8%` (`11/23`)** thỉnh thoảng (`1–3 th/năm`); **`21,7%` (`5/23`)** chưa bao giờ gặp. |
+| **Hậu quả khi thiếu tiền (Câu 7)** | **`47,8%` (`11/23`)** cắt giảm tối đa bữa ăn/chi tiêu (ăn mì gói, nhịn sáng); **`34,8%` (`8/23`)** xin ứng trước bố mẹ; **`13,0%` (`3/23`)** vay bạn bè/ví trả sau; **`8,7%` (`2/23`)** khất nợ tiền trọ/điện nước/nhóm; `43,5%` (`10/23`) chọn chưa từng gặp. |
+| **Cách kiểm soát hiện tại (Câu 9)** | **`60,9%` (`14/23`)** không ghi chép gì (chỉ xem số dư app bank); **`26,1%` (`6/23`)** ghi thủ công (Notes/Excel/Sheets); **`13,0%` (`3/23`)** dùng app chuyên dụng (Money Lover, MISA...). |
+| **Mức độ đồng ý đọc TB cục bộ (Câu 13)** | **`60,9%` (`14/23`)** đồng ý: **`34,8%` (`8/23`)** nếu chỉ xử lý cục bộ không OTP/mật khẩu + **`26,1%` (`6/23`)** nếu có xác thực uy tín; **`13,0%` (`3/23`)** chỉ dùng nếu cho nhập số dư thủ công; **`26,1%` (`6/23`)** không đồng ý. |
+| **Kênh biết đến & tải app (Câu 14)** | **`56,5%` (`13/23`)** video ngắn TikTok/Reels/Shorts; **`34,8%` (`8/23`)** hội nhóm/confession ĐH; **`30,4%` (`7/23`)** bạn bè giới thiệu trực tiếp; **`30,4%` (`7/23`)** tự tìm trên Store; `4,3%` (`1/23`) hỏi AI. |
+| **Mức sẵn sàng chi trả — WTP (Câu 15)** | **`73,9%` (`17/23`)** chọn Free (**`65,2%` (`15/23`)** bản miễn phí + **`8,7%` (`2/23`)** không trả phí); **`8,7%` (`2/23`)** chọn gói tháng (`15k–25k/tháng`, Plus); **`17,4%` (`4/23`)** chọn gói trọn đời (`59k–99k/lần`, Pro). **Tổng WTP trả phí: `26,1%` (`6/23`).** |
+
+**Tổng hợp Insight từ các câu hỏi mở (Câu 4, 8, 10, 11, 12, 16):**
+- **Điểm đau thực tế:** Quét mã VietQR nhiều khoản nhỏ (cà phê, ăn vặt, mua đồ online) không thấy tổng chi giảm rõ rệt; đầu tháng mua đồ/điện nước tăng hoặc ứng tiền nhóm làm thâm hụt tiền ăn cuối tháng gây căng thẳng, bối rối (`KH-09`, `KH-12`, `KH-19`, `KH-21`, `KH-23`).
+- **Lý do bỏ app cũ:** Thao tác nhập tay tốn `5–10 phút/ngày`, bận học nên quên ghi (`KH-17`, `KH-21`); khó chịu với **cảnh báo đỏ mang tính trách móc** và **lo ngại bảo mật** (`KH-03`, `KH-16`, `KH-19`, `KH-21`).
+- **Kỳ vọng giải pháp:** Tự động tách khoản cố định, chia hạn mức an toàn theo ngày, nhắc nhẹ ngay khi chi/quét QR, có biểu đồ tổng hợp đầu vào–đầu ra cuối tháng và giữ giao diện nhẹ, không quảng cáo (`KH-01`, `KH-03`, `KH-07`, `KH-12`, `KH-18`, `KH-21`, `KH-23`).
+- **Chiến lược không quảng cáo so với khảo sát WTP:** Dù `65,2%` (`15/23`) sẵn sàng dùng bản miễn phí có quảng cáo/voucher, SafeSpend chủ động loại bỏ hoàn toàn quảng cáo in-app để đáp ứng kỳ vọng giao diện nhẹ, không làm phiền (`KH-12`, `KH-21`) và tạo lợi thế giữ chân người dùng trước khi chuyển đổi tự nhiên sang Plus/Pro.
+
+### 8.3 Phụ lục: Bảng kết quả khảo sát chi tiết (`23` khách hàng — ẩn danh)
+
+> *Lưu ý:* Toàn bộ họ tên và email của người tham gia khảo sát đã được ẩn danh thành mã `KH-01` – `KH-23` theo nguyên tắc bảo mật dữ liệu; nội dung câu trả lời được giữ nguyên trung thực từ Google Form gốc.
+
+| Mã KH | Đối tượng & Ngân sách (Câu 1–2) | Thanh toán & Tần suất hụt tiền (Câu 5–6) | Cách QL hiện tại & Vướng mắc (Câu 8–11) | Giải pháp kỳ vọng & Góp ý (Câu 12, 16) | Cấp quyền TB & WTP (Câu 13, 15) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **KH-01** | SV năm 1–2 tự lập HN • `10.000.000đ` | VietQR/CK • Hầu như tháng nào cũng hụt | Không ghi chép (xem app bank). Hụt tiền do việc đột xuất phải vay người thân; app hiện nay hướng dẫn phức tạp. | Cần thông báo ngay sau khi thanh toán & bảng tổng kết cuối tháng. | Không đồng ý • Free (quảng cáo/voucher) |
+| **KH-02** | Ở cùng GĐ HN • `<2.000.000đ` | VietQR/CK, Ví ĐT, Tiền mặt • Chưa từng hụt | Ghi thủ công (5'/ngày, tham khảo Facebook) để biết chi nhiều vào đâu; chưa dùng app. | Chưa có ý kiến thêm. | Chỉ nhập số dư thủ công • Free |
+| **KH-03** | Tỉnh/TP khác • `2–3,5 triệu` | VietQR/CK, Ví ĐT • Chưa từng hụt | Ghi thủ công (5p chia quỹ khi có lương). Từng hụt do đi viện; lo ngại bảo mật khi dùng app. | Tự động chia số dư theo định mức và nhắc khi tiêu quá hạn mức. | Đồng ý (cục bộ, không OTP) • Free |
+| **KH-04** | Ở cùng GĐ HN • `<2.000.000đ` | Tiền mặt • Hầu như tháng nào cũng hụt | Không ghi chép (lười, nghĩ ít tiền không cần quản lý). Từng thiếu 10k trà đá phải vay bạn. | Hỏi điểm khác biệt của app so với các app quản lý hiện có. | Đồng ý (cục bộ, không OTP) • Free |
+| **KH-05** | Ở cùng GĐ HN • `3,5–5 triệu` | VietQR/CK, Ví ĐT, Tiền mặt • Khá thường xuyên (`4–7 th/năm`) | Không ghi chép, chỉ trích tiền mặt/tiết kiệm. Hụt do chi quá tay dịp sinh nhật, mua quà. | Mong muốn tách quỹ riêng biệt. | Chỉ nhập số dư thủ công • Free |
+| **KH-06** | SV năm 3–4 tự lập HN • `>5.000.000đ` | VietQR/CK, Tiền mặt • Chưa từng hụt | Không ghi chép (biết cần tiêu gì, dư 4–5 tr/tháng mua vàng). Ngại app bank lỗi sinh trắc học khi trời mưa. | Luôn có kế hoạch dự toán; app cần giao diện dễ thao tác, ưa nhìn, rõ mục. | Không đồng ý • Free |
+| **KH-07** | Ở cùng GĐ HN • `<2.000.000đ` | VietQR/CK, Tiền mặt • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép. Từng phải ăn tiết kiệm hơn cuối tháng do phát sinh mua sắm, đi chơi, quà tặng. | Chia nhỏ số dư thành định mức an toàn mỗi ngày; vượt hạn mức ngày nào thì trừ vào các ngày khác. | Đồng ý (nếu có xác thực uy tín) • Free |
+| **KH-08** | Tỉnh/TP khác • `<2.000.000đ` | VietQR/CK • Khá thường xuyên (`4–7 th/năm`) | Không ghi chép, chưa từng dùng app. Hụt tiền do tổ chức sinh nhật (từng phải ăn mì gói/cắt bữa). | Tách riêng từng phần tiền. | Đồng ý (nếu có xác thực uy tín) • **Pro trọn đời (59–99k)** |
+| **KH-09** | SV năm 1–2 tự lập HN • `>5.000.000đ` | VietQR/CK, Ví ĐT • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép (chia 2 app bank + MoMo). Hay ra cafe ôn thi 5 lần/tuần nên lẹm vào tiền ăn; MB hay bảo trì. | Chia tiền sinh hoạt theo ngày và không tiêu lố ngân sách. | Đồng ý (cục bộ, không OTP) • Free |
+| **KH-10** | Ở cùng GĐ HN • `>5.000.000đ` | VietQR/CK • Hầu như tháng nào cũng hụt | Không ghi chép; thấy app tài chính rườm rà và lười nhập. | Vứt vào tài khoản tiết kiệm. | Chỉ nhập số dư thủ công • Không trả phí |
+| **KH-11** | SV năm 3–4 tự lập HN • `>5.000.000đ` | VietQR/CK, Ví ĐT • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép. Ngại nhất thông báo trừ tiền. | Chia nguồn tiền riêng ra các app khác nhau theo mục đích. | Không đồng ý • **Pro trọn đời (59–99k)** |
+| **KH-12** | Ở cùng GĐ HN • `2–3,5 triệu` | Ví ĐT • Thỉnh thoảng (`1–3 th/năm`) | Ghi thủ công; ngại làm quen giao diện app. Từng lỡ deal 1,8 tr trên Shopee vì tiền kẹt trong tiết kiệm. | Giao diện nhẹ, đơn giản, không quảng cáo; mong tích hợp AI tự động hóa. | Đồng ý (nếu có xác thực uy tín) • **Pro trọn đời (59–99k)** |
+| **KH-13** | Ở cùng GĐ HN • `<2.000.000đ` | VietQR/CK, Tiền mặt • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép (đã có kế hoạch sẵn). Từng phải khất nợ nhóm khi thiếu nhẹ cuối tháng. | Cần tập trung cá nhân hóa cho từng đối tượng khách hàng. | Đồng ý (nếu có xác thực uy tín) • Free |
+| **KH-14** | Ở cùng GĐ HN • `3,5–5 triệu` | VietQR/CK, Ví ĐT • Chưa từng hụt | Không ghi chép (để tiền vào MoMo cho đỡ tiêu). Hết tiền vì bao người yêu ăn; ngại nhập lại mật khẩu. | Để hết tiền vào ví riêng, không nhìn thấy sẽ đỡ tiêu; đề xuất vui thêm thử thách mới cho rút tiền. | Không đồng ý • Free |
+| **KH-15** | SV năm 3–4 tự lập HN • `2–3,5 triệu` | VietQR/CK, Ví ĐT, Tiền mặt • Hầu như tháng nào cũng hụt | Dùng app (Money Lover/MISA), tham khảo người thân. Hụt do quét khoản to không dư; ngại thao tác. | Muốn app đơn giản, dễ dùng (cũng hay cắt bữa/vay tạm khi hụt). | Đồng ý (cục bộ, không OTP) • **Plus/Pro tháng (15–25k)** |
+| **KH-16** | Ở cùng GĐ HN • `<2.000.000đ` | VietQR/CK, Tiền mặt • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép. Nhận học bổng xong tiêu quá tay gần Tết phải đợi 2 tuần; lo ngại bảo mật. | Nhắc định mức chi tiêu hàng tuần. | Đồng ý (nếu có xác thực uy tín) • Free |
+| **KH-17** | SV năm 1–2 tự lập HN • `2–3,5 triệu` | VietQR/CK, Ví ĐT, Tiền mặt • Chưa từng hụt | Dùng app (Money Lover/MISA), học từ YouTube, mất `5–10 phút/ngày`; hay quên vì phải nhập tay. | Dự trù, tách riêng một phần tiền trọ từ đầu tháng. | Đồng ý (nếu có xác thực uy tín) • **Pro trọn đời (59–99k)** |
+| **KH-18** | Ở cùng GĐ HN • `<2.000.000đ` | VietQR/CK, Ví ĐT, Tiền mặt • Thỉnh thoảng (`1–3 th/năm`) | Ghi bằng Google Sheets tự thiết kế; chê app khác nhập tay rườm rà, ít tính năng. | Tự động chia số dư thành định mức an toàn mỗi ngày; mong quản lý cả đầu vào–đầu ra + biểu đồ tháng/năm + nhắc săn sale. | Đồng ý (cục bộ, không OTP) • Free |
+| **KH-19** | SV năm 3–4 tự lập HN • `3,5–5 triệu` | VietQR/CK, Ví ĐT, Tiền mặt • Khá thường xuyên (`4–7 th/năm`) | Không ghi chép vì nhiều khoản nhỏ lẻ ghi rất tốn thời gian. Đầu tháng tiền điện nước tăng + mua đồ đắt nên cuối tháng stress, mệt mỏi. | Tách riêng các quỹ tiền. | Không đồng ý • Free |
+| **KH-20** | Tỉnh/TP khác • `<2.000.000đ` | VietQR/CK, Ví ĐT, Tiền mặt • Thỉnh thoảng (`1–3 th/năm`) | Ghi thủ công (Notes/bảng tính). | Gợi ý đổi tiền mặt để kiểm soát tiêu dùng. | Không đồng ý • **Plus/Pro tháng (15–25k)** |
+| **KH-21** | SV năm 1–2 tự lập HN • `2–3,5 triệu` | VietQR/CK • Thỉnh thoảng (`1–3 th/năm`) | Ghi thủ công `3–5 phút/ngày`; dễ quên khi quét VietQR nhiều khoản nhỏ. Hụt `300–400k` 4–5 ngày cuối tháng vì QR nhỏ lẻ; rất ghét cảnh báo đỏ trách móc & nhập rườm rà. | Tự động tách cố định ngay khi nhận tiền, chia hạn mức ngày, nhắc nhẹ số dư ngày khi quét VietQR; mong có đánh dấu chi hộ nhóm & biểu đồ cuối tháng. | Đồng ý (cục bộ, không OTP) • Free |
+| **KH-22** | SV năm 1–2 tự lập HN • `2–3,5 triệu` | Ví ĐT • Thỉnh thoảng (`1–3 th/năm`) | Dùng app (Money Lover/MISA). Khó chịu khi app nhắc đóng tiền tiết kiệm. | Chia 2 phần: tiêu một nửa, tiết kiệm một nửa. | Đồng ý (cục bộ, không OTP) • Không trả phí |
+| **KH-23** | SV năm 3–4 tự lập HN • `3,5–5 triệu` | VietQR/CK • Thỉnh thoảng (`1–3 th/năm`) | Không ghi chép (ít để ý, khó dùng, hay quên). Từng lỡ đi chơi không để ý giá nên bối rối, phải thắt chặt bữa ăn. | Tổng hợp tiền đã chi từ nhiều app khác nhau; mong đảm bảo bảo mật & tương thích nhiều dòng máy. | Đồng ý (cục bộ, không OTP) • Free |
