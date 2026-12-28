@@ -41,7 +41,7 @@
   - **9 tháng đầu năm 2025:** Thanh toán không dùng tiền mặt qua mã QR đạt hơn **`337 triệu` giao dịch** với giá trị hơn **`288 nghìn tỷ đồng`**, tăng **`61,63%` về số lượng** và **`150,67%` về giá trị** so với cùng kỳ năm 2024 *(Báo Nhân Dân dẫn số liệu Vụ Thanh toán — NHNN & NAPAS, 11/2025)* `[4]`.
   - **10 tháng đầu năm 2025:** Giao dịch qua hệ thống **VietQR** đạt khoảng **`3,6 tỷ` giao dịch** (**tăng `>52%`**) với tổng giá trị **`9,2 triệu tỷ đồng`** (**tăng `85%`**), cùng gần **`90 triệu` tài khoản Mobile Banking** sử dụng thường xuyên *(Tin nhanh Chứng khoán dẫn nguồn NAPAS & NHNN, 11/2025)* `[5]`.
   - **Độ phủ trong tiêu dùng hằng ngày:** Mã QR đã phổ biến từ siêu thị, quán cà phê đến hàng quán vỉa hè, chợ dân sinh, thay thế dần tiền mặt trong các khoản chi nhỏ lẻ hằng ngày *(Báo Công Thương, 11/2025)* `[6]` — cũng là các điểm chạm chi tiêu thường xuyên nhất của sinh viên.
-  - **Thực trạng chi tiêu thiếu hợp lý ở người trẻ / Gen Z:** Theo bài viết *"Gen Z: Mới hơn giữa tháng đã sạch tiền tiêu"* trên **Báo Tuổi Trẻ** `[8]`, khảo sát ghi nhận khoảng **`41%` Gen Z mỗi tháng đều rơi vào tình trạng hết sạch tiền, không có tích lũy**, chủ yếu do chi tiêu thiếu kế hoạch đầu tháng, thói quen "tự thưởng" nhiều khoản nhỏ (trà sữa, cà phê, mua sắm online) và ảnh hưởng từ mạng xã hội.
+  - **Thực trạng chi tiêu thiếu hợp lý ở người trẻ / Gen Z:** Theo bài viết *"Gen Z: Mới hơn giữa tháng đã sạch tiền tiêu!"* trên **Báo Tuổi Trẻ (26/09/2025)** `[8]` (dẫn khảo sát trên `1.500` người dùng Gen Z của ứng dụng tài chính Step), có **`41%` Gen Z cho biết gần như hết sạch tiền mỗi tháng và không có tích lũy** (chỉ `22%` cảm thấy ổn định tài chính), xuất phát từ áp lực chi phí sinh hoạt và xu hướng tiêu dùng theo mạng xã hội.
 - **Số liệu sơ cấp từ khảo sát thực tế của nhóm (`n = 21` khách hàng độc lập — đã loại trừ thành viên nhóm để bảo đảm khách quan; `85,7%` đang học tại Hà Nội và `38,1%` thuê trọ/KTX tự lập tại Hà Nội):**
   - **`95,2%`** (`20/21`) sử dụng **thanh toán không tiền mặt** hằng ngày (`85,7%` chuyển khoản / quét mã VietQR ngân hàng; `61,9%` dùng ví điện tử; chỉ `4,8%` thuần tiền mặt).
   - **`76,2%`** (`16/21`) từng rơi vào cảnh đầu tháng chi thoải mái, tuần cuối tháng hụt tiền (`19,0%` hầu như tháng nào cũng gặp; `14,3%` gặp `4–7 tháng/năm`; `42,9%` gặp `1–3 tháng/năm`).
@@ -244,7 +244,7 @@ Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng 
 5. Tin nhanh Chứng khoán / Đầu tư (24/11/2025). *10 tháng đầu năm 2025, giao dịch qua mã VietQR tăng mạnh so với cùng kỳ năm 2024*. Tin nhanh Chứng khoán. https://www.tinnhanhchungkhoan.vn/10-thang-dau-nam-2025-giao-dich-qua-ma-vietqr-tang-manh-so-voi-cung-ky-nam-2024-post380979.html
 6. Báo Kinh tế & Dự báo / Công Thương (20/11/2025). *Thanh toán QR Code: Bước đột phá thúc đẩy kinh tế số Việt Nam*. Công Thương. https://kinhte.congthuong.vn/thanh-toan-qr-code-buoc-dot-pha-thuc-day-kinh-te-so-viet-nam-431271.html
 7. Bộ Giáo dục và Đào tạo (2024). *Thống kê giáo dục đại học năm học 2024–2025 (2.068.522 sinh viên đại học)*. Cổng thông tin điện tử Bộ Giáo dục và Đào tạo. https://moet.gov.vn/
-8. Báo Tuổi Trẻ (2024). *Gen Z: Mới hơn giữa tháng đã sạch tiền tiêu*. Tuổi Trẻ Online. https://tuoitre.vn/
+8. Báo Tuổi Trẻ (26/09/2025). *Gen Z: Mới hơn giữa tháng đã sạch tiền tiêu!*. Tuổi Trẻ Online. https://tuoitre.vn/moi-hon-giua-thang-da-sach-tien-tieu-20250926094343485.htm
 
 ---
 
