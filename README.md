@@ -243,7 +243,7 @@ Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng 
 4. Báo Nhân Dân (19/11/2025). *Đẩy nhanh sử dụng mã QR thanh toán*. Báo Nhân Dân. https://nhandan.vn/day-nhanh-su-dung-ma-qr-thanh-toan-post924223.html
 5. Tin nhanh Chứng khoán / Đầu tư (24/11/2025). *10 tháng đầu năm 2025, giao dịch qua mã VietQR tăng mạnh so với cùng kỳ năm 2024*. Tin nhanh Chứng khoán. https://www.tinnhanhchungkhoan.vn/10-thang-dau-nam-2025-giao-dich-qua-ma-vietqr-tang-manh-so-voi-cung-ky-nam-2024-post380979.html
 6. Báo Kinh tế & Dự báo / Công Thương (20/11/2025). *Thanh toán QR Code: Bước đột phá thúc đẩy kinh tế số Việt Nam*. Công Thương. https://kinhte.congthuong.vn/thanh-toan-qr-code-buoc-dot-pha-thuc-day-kinh-te-so-viet-nam-431271.html
-7. Bộ Giáo dục và Đào tạo (2024). *Thống kê giáo dục đại học năm học 2024–2025 (2.068.522 sinh viên đại học)*. Cổng thông tin điện tử Bộ Giáo dục và Đào tạo. https://moet.gov.vn/
+7. Báo Tuổi Trẻ (05/09/2024). *Toàn cảnh giáo dục Việt Nam năm học 2024-2025*. Tuổi Trẻ Online. https://tuoitre.vn/toan-canh-giao-duc-viet-nam-nam-hoc-2024-2025-2024090510153954.htm
 8. Báo Tuổi Trẻ (26/09/2025). *Gen Z: Mới hơn giữa tháng đã sạch tiền tiêu!*. Tuổi Trẻ Online. https://tuoitre.vn/moi-hon-giua-thang-da-sach-tien-tieu-20250926094343485.htm
 
 ---
