@@ -3,7 +3,7 @@
 > **Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)**  
 > **Nhóm thực hiện:** Nhóm 5 Tỷ Phú Tương Lai  
 > **Tải file cài đặt Android (Signed R8 • ~2.34 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
-> **Landing Page sản phẩm (GitHub Pages):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/` (`landingpage.html`)  
+> **Landing Page sản phẩm (GitHub Pages):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
 > **MVP tương tác 4 tab trên trình duyệt:** [`mvp-preview.html`](mvp-preview.html)  
 > **Link Google Form khảo sát nhu cầu khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8  
 > **Link Google Form phản hồi & cải tiến MVP:** https://forms.gle/2D5ywicmSDKm9Df46
@@ -20,7 +20,7 @@
 | **4. Mô hình kinh doanh (BMC — 9 cấu phần)** | Sơ đồ & bảng chi tiết 9 cấu phần Business Model Canvas | [Mục 4](#4-mô-hình-kinh-doanh-business-model-canvas) |
 | **5. Đội ngũ thực hiện & Chuyên gia** | Phân công thành viên nhóm & chuyên gia lĩnh vực cần tham vấn | [Mục 5](#5-đội-ngũ-thực-hiện) |
 | **6. Sản phẩm MVP & Kiểm chứng MVP** | APK R8, Web MVP 4 tab, 15 Unit Tests, lộ trình `v2.0→v2.3` & khung test thực địa | [Mục 6](#6-mvp-sản-phẩm-khả-dụng-tối-thiểu) • [`SafeSpend.apk`](releases/SafeSpend.apk) |
-| **7. Landing Page giới thiệu sản phẩm** | Trang giới thiệu tổng quan, hướng dẫn Play Protect, bảng giá & BMC | [`index.html`](index.html) • [`landingpage.html`](landingpage.html) |
+| **7. Landing Page giới thiệu sản phẩm** | Trang giới thiệu tổng quan, hướng dẫn Play Protect, bảng giá & BMC | [`index.html`](index.html) |
 | **8. Tài liệu tham khảo** | Giáo trình khởi nghiệp, báo chí VietQR/QR & thống kê Bộ GD&ĐT | [Mục 7](#7-tài-liệu-tham-khảo) |
 | **9. Khảo sát khách hàng (Phụ lục `n = 21`)** | 16 câu hỏi gốc, tổng hợp tỷ lệ `%` & bảng câu trả lời chi tiết 21 khách hàng độc lập (ẩn danh) | [Mục 8](#8-khảo-sát-khách-hàng) • [Google Form](https://forms.gle/4bzTLJbpKd2ddiGg8) |
 
@@ -151,7 +151,7 @@ flowchart TB
 | 2 | `20233935` | Nguyễn Chí Thành | Phát triển & Kiểm thử Android | Xây dựng `SafeSpendAndroid` (Kotlin/Compose), bộ lọc Regex 6 ngân hàng/ví, 15 Unit Tests & build APK ký R8. |
 | 3 | `202520830` | Trần Thanh Nam | Nghiên cứu thị trường & Mô hình kinh doanh | Tổng hợp số liệu thị trường, phân tích `TAM – SAM – SOM`, hoàn thiện BMC 9 cấu phần & tài liệu tham khảo. |
 | 4 | `202413363` | Nguyễn Hoàng Hiệp | Khảo sát khách hàng & Kiểm chứng MVP | Triển khai khảo sát khách hàng, tổ chức cho sinh viên dùng thử MVP thực địa & tổng hợp phản hồi kiểm chứng. |
-| 5 | `202517903` | Nguyễn Ngọc Tiến Nhật | Thiết kế UI/UX, Báo cáo & Thuyết trình | Thiết kế `landingpage.html` / `mvp-preview.html`, biên tập báo cáo dự án & chuẩn bị slide thuyết trình 3 phút. |
+| 5 | `202517903` | Nguyễn Ngọc Tiến Nhật | Thiết kế UI/UX, Báo cáo & Thuyết trình | Thiết kế `index.html` / `mvp-preview.html`, biên tập báo cáo dự án & chuẩn bị slide thuyết trình 3 phút. |
 
 ### 5.2 Định hướng tham vấn chuyên gia trong tương lai
 
@@ -175,7 +175,7 @@ App Android **SafeSpend** và bản mô phỏng [`mvp-preview.html`](mvp-preview
 | **SafeSpend Pro** | `99.000đ` trọn đời | Mở khóa toàn bộ **Plus vĩnh viễn** + **Hũ tiết kiệm mục tiêu** (trừ vào Burn-rate & cảnh báo hụt quỹ) + **Xuất báo cáo chi tiêu (CSV / Text)**. |
 
 ### 6.2 Cấu trúc mã nguồn chính
-- [`landingpage.html`](landingpage.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form khảo sát ngoài app).
+- [`index.html`](index.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form phản hồi MVP).
 - [`mvp-preview.html`](mvp-preview.html) — **Bản MVP tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm bảng mô phỏng demo (`+ / - tiền` tùy nhập, qua ngày mới `00:00`, qua tháng mới Refill, `+30 ngày` qua chu kỳ mới & tự động mở thử Plus 7 ngày, nút xuất CSV làm mờ khi chưa có Pro).
 - [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release v2.3-MVP đã ký (R8, `2.342.060` bytes)**.
   - **SHA-256 APK:** `F6AD6D660F686E1F7FCB82651D5E443F208BCF2F053026BBE11C9DCCCC1BC4A5`
