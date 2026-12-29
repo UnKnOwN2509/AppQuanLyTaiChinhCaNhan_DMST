@@ -6,7 +6,7 @@
 > **Landing Page sản phẩm (GitHub Pages):** `https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/`  
 > **MVP tương tác 4 tab trên trình duyệt:** [`mvp-preview.html`](mvp-preview.html)  
 > **Link Google Form khảo sát nhu cầu khách hàng:** https://forms.gle/4bzTLJbpKd2ddiGg8  
-> **Link Google Form phản hồi & cải tiến MVP:** https://forms.gle/2D5ywicmSDKm9Df46
+> **Link Google Form phản hồi & cải tiến MVP:** https://forms.gle/QLikFDRz46Z4yjrYA
 
 > *Ghi chú:* Tài liệu được cấu trúc theo **8 mục chuẩn của Báo cáo Dự án Đổi mới Sáng tạo & Khởi nghiệp (HUST)**.
 
@@ -19,7 +19,7 @@
 | **3. Phân tích thị trường & TAM – SAM – SOM** | Chân dung khách hàng, định giá Plus/Pro & quy mô VNĐ/năm | [Mục 3](#3-phân-tích-thị-trường) |
 | **4. Mô hình kinh doanh (BMC — 9 cấu phần)** | Sơ đồ & bảng chi tiết 9 cấu phần Business Model Canvas | [Mục 4](#4-mô-hình-kinh-doanh-business-model-canvas) |
 | **5. Đội ngũ thực hiện & Chuyên gia** | Phân công thành viên nhóm & chuyên gia lĩnh vực cần tham vấn | [Mục 5](#5-đội-ngũ-thực-hiện) |
-| **6. Sản phẩm MVP & Kiểm chứng MVP** | APK R8, Web MVP 4 tab, 15 Unit Tests, lộ trình `v2.0→v2.3` & khung test thực địa | [Mục 6](#6-mvp-sản-phẩm-khả-dụng-tối-thiểu) • [`SafeSpend.apk`](releases/SafeSpend.apk) |
+| **6. Sản phẩm MVP & Kiểm chứng MVP** | APK R8, Web MVP 4 tab, 15 Unit Tests, lộ trình `v2.0→v2.3` & kiểm chứng thực địa (`n = 8`) | [Mục 6](#6-mvp-sản-phẩm-khả-dụng-tối-thiểu) • [`SafeSpend.apk`](releases/SafeSpend.apk) |
 | **7. Landing Page giới thiệu sản phẩm** | Trang giới thiệu tổng quan, hướng dẫn Play Protect, bảng giá & BMC | [`index.html`](index.html) |
 | **8. Tài liệu tham khảo** | Giáo trình khởi nghiệp, báo chí VietQR/QR & thống kê Bộ GD&ĐT | [Mục 7](#7-tài-liệu-tham-khảo) |
 | **9. Khảo sát khách hàng (Phụ lục `n = 21`)** | 16 câu hỏi gốc, tổng hợp tỷ lệ `%` & bảng câu trả lời chi tiết 21 khách hàng độc lập (ẩn danh) | [Mục 8](#8-khảo-sát-khách-hàng) • [Google Form](https://forms.gle/4bzTLJbpKd2ddiGg8) |
@@ -212,23 +212,33 @@ Từ phản hồi định tính ở khảo sát ban đầu (`n = 21`: sinh viên
 
 > *Đối chiếu tương đồng giữa App Android (`SafeSpend.apk`) và Web Demo (`mvp-preview.html`):* Hai phiên bản đồng bộ ~95% logic và giao diện 4 tab; điểm khác duy nhất là APK thật có thêm màn Onboarding 2 bước (cấp 5 quyền), Widget màn hình chính thật, hộp thoại xác nhận "không thu tiền thật" ở tab Nâng cấp và cơ chế đọc thông báo OTT (người dùng máy thật cần bật thông báo đẩy của app ngân hàng).
 
-#### b. Kế hoạch & Khung ghi nhận Kiểm chứng MVP thực địa (`5–10` sinh viên)
-Nhằm đáp ứng tiêu chí **Kiểm chứng MVP** (tiếp cận khách hàng dùng thử `SafeSpend.apk` / `mvp-preview.html`, đo phản hồi thực tế và rút ra bài học điều chỉnh), nhóm triển khai thu thập đánh giá qua **Google Form phản hồi & cải tiến MVP** (`https://forms.gle/2D5ywicmSDKm9Df46`) theo 4 giả thuyết kiểm chứng trọng tâm và khung ghi nhận số liệu thật sau đợt thử nghiệm:
+#### b. Kết quả Kiểm chứng MVP thực địa (`n = 8` sinh viên độc lập)
+Nhằm kiểm chứng tính khả dụng và giá trị thực tế của `SafeSpend.apk` / `mvp-preview.html`, nhóm đã gửi sản phẩm cho **`8` sinh viên độc lập** (không có thành viên nhóm) trải nghiệm trực tiếp và thu thập phản hồi qua **Google Form kiểm chứng MVP** (`https://forms.gle/QLikFDRz46Z4yjrYA`, thu thập từ `28/12/2026` đến `29/12/2026`):
 
-| Mã | Giả thuyết cần kiểm chứng | Tiêu chí đạt dự kiến | Kết quả thực tế *(nhóm điền sau test)* |
+| Mã | Giả thuyết cần kiểm chứng | Tiêu chí đạt dự kiến | Kết quả thực tế (`n = 8`) |
 | :---: | :--- | :--- | :--- |
-| **H1** | Thẻ nổi Pin ngày khi mở app ngân hàng giúp sinh viên nhận thức rõ giới hạn chi trong ngày mà không thấy phiền. | `≥ 70%` người dùng thử đánh giá hữu ích (`≥ 4/5`) và không che thao tác quét QR. | `[Điền số/tỷ lệ thực tế sau test]` |
-| **H2** | Sinh viên đồng ý cấp quyền `NotificationListenerService` khi được giải thích cơ chế xử lý 100% cục bộ & chặn OTP. | `≥ 60%` người dùng thử Android tự hoàn tất cấp quyền hoặc chọn nhập tay thay thế. | `[Điền số/tỷ lệ thực tế sau test]` |
-| **H3** | Luồng Onboarding & 4 tab (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) đủ trực quan để thiết lập xong ngân sách tháng trong `< 2 phút`. | `≥ 80%` người thử tự thiết lập xong chu kỳ Refill + chi cố định không cần hướng dẫn thêm. | `[Điền số/tỷ lệ thực tế sau test]` |
-| **H4** | Cơ chế Streak 30 ngày mở Plus 7 ngày & mức giá Plus `15k/tháng` / Pro `99k` tạo động lực sử dụng dài hạn. | Ghi nhận mức độ quan tâm và ngưỡng giá thực tế sau khi tự tay trải nghiệm MVP. | `[Điền phản hồi thực tế sau test]` |
+| **H1** | Thẻ nổi Pin ngày khi mở app ngân hàng giúp sinh viên nhận thức rõ giới hạn chi trong ngày mà không thấy phiền. | `≥ 70%` đánh giá hữu ích (`≥ 4/5`) và không che thao tác quét QR. | **ĐẠT** — Điểm hữu ích TB **`4,38 / 5`**, **`7/8` (`87,5%`)** chấm `≥ 4/5`. Thẻ nhắc nổi: **`6/8` (`75,0%`)** thấy gọn không che QR, `1/8` (`12,5%`) hơi vướng nhẹ nhưng chấp nhận được nhờ `[Chỉ xem số dư (10p)]`, `1/8` (`12,5%`) chưa thử thẻ nhắc, **`0/8` thấy gây phiền**. |
+| **H2** | Sinh viên đồng ý cấp quyền `NotificationListenerService` khi được giải thích cơ chế xử lý 100% cục bộ & chặn OTP. | `≥ 60%` người dùng thử Android tự hoàn tất cấp quyền hoặc chọn nhập tay thay thế. | **ĐẠT** — **`5/5` (`100%`)** người dùng máy Android cài APK thật hoàn tất cấp quyền đọc thông báo cục bộ và thấy yên tâm (`62,5%` tổng mẫu); `3/8` (`37,5%`) dùng iOS nên trải nghiệm bản Web Demo. *(Lưu ý: 2 bạn chọn "Cả hai" ở câu kênh thử nhưng báo dùng iOS ở câu cấp quyền.)* |
+| **H3** | Luồng Onboarding & 4 tab (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) đủ trực quan để thiết lập xong ngân sách tháng trong `< 2 phút`. | `≥ 80%` người thử tự thiết lập xong chu kỳ Refill + chi cố định không cần hướng dẫn thêm. | **ĐẠT** — **`7/8` (`87,5%`)** hoàn tất trong `< 2 phút` (`5/8` dưới `1` phút, `2/8` từ `1–2` phút); `1/8` (`12,5%`) mất trên `2` phút và hơi bối rối. |
+| **H4** | Cơ chế Streak 30 ngày mở Plus 7 ngày & mức giá Plus `15k/tháng` / Pro `99k` tạo động lực sử dụng dài hạn. | Ghi nhận mức độ quan tâm và ngưỡng giá thực tế sau khi tự tay trải nghiệm MVP. | **Tích cực / Cần tối ưu thêm** — **`6/8` (`75,0%`)** phản hồi tích cực (`4/8` thấy Streak & giá Plus/Pro hợp lý; `2/8` dùng Free là đủ nhưng thích Streak); **`2/8` (`25,0%`)** đánh giá giá còn hơi cao hoặc chưa đủ động lực nâng cấp. |
 
-**Bảng tổng hợp phản hồi thực tế & điều chỉnh sau kiểm chứng MVP** *(tuyệt đối chỉ điền dữ liệu ghi nhận thật từ buổi cho sinh viên dùng thử APK / bản demo web)*:
+**Bảng phản hồi chi tiết từng người dùng thử MVP (`8` sinh viên độc lập — ẩn danh):**
 
-| STT | Đối tượng thử nghiệm *(ẩn danh)* | Kênh test *(APK / Web MVP)* | Phản hồi thực tế & điểm vướng mắc | Bài học rút ra *(Validated Learning)* | Nhóm đã/sẽ điều chỉnh gì? |
+| Mã SV | Đối tượng & Kênh test | Thiết lập (H3) | Hữu ích & Thẻ nhắc (H1) | Cấp quyền & Giá (H2, H4) | Phản hồi thực tế (Điểm thích nhất & Vướng mắc) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `[SV-01: năm ..., HN]` | `[APK / Web]` | `[Ghi nguyên văn phản hồi thật]` | `[Bài học rút ra]` | `[Chỉnh sửa cụ thể]` |
-| 2 | `[SV-02: ...]` | `[APK / Web]` | `[Ghi nguyên văn phản hồi thật]` | `[Bài học rút ra]` | `[Chỉnh sửa cụ thể]` |
-| ... | `[Tối thiểu 5–10 người]` | `[...]` | `[...]` | `[...]` | `[...]` |
+| **SV-01** | SV năm 4 (nhà riêng) • Cả hai (APK & Web) | `< 1 phút` | `5/5` • Gọn gàng, không che QR | Đã cấp quyền thành công • Streak & giá hợp lý | *"Rõ ràng từ khâu thiết kế đến quá trình sử dụng, giúp ích rất nhiều cho việc quản lý chi tiêu."* • Vướng mắc: `Không (N/A)`. |
+| **SV-02** | SV năm 1–2 tự lập • Web Demo 4 Tab | `1–2 phút` | `4/5` • Gọn gàng, không che QR | Dùng iOS / Web Demo • Dùng Free, thích Streak | *"Giao diện tốt, sử dụng dễ dàng."* • Vướng mắc: `Không`. |
+| **SV-03** | SV năm 1–2 tự lập • Chọn Cả hai (test iOS/Web) | `> 2 phút` (hơi bối rối) | `5/5` • Chưa thử tính năng thẻ nhắc | Dùng iOS / Web Demo • Giá còn cao / chưa đủ động lực | *"Giá rẻ."* • Vướng mắc: `Không có`. |
+| **SV-04** | SV năm 3–4 tự lập • Cả hai (APK & Web) | `< 1 phút` | `5/5` • Gọn gàng, không che QR | Đã cấp quyền thành công • Streak & giá hợp lý | *"Giao diện cực kỳ trực quan, dễ làm quen và thao tác nhập liệu rất nhanh (chỉ mất vài giây ghi khoản chi, hợp thói quen chi lặt vặt của sinh viên)."* • Vướng mắc: `Không có`. |
+| **SV-05** | SV ở cùng gia đình • APK thật (`SafeSpend.apk`) | `< 1 phút` | `3/5` • Gọn gàng, không che QR | Đã cấp quyền thành công • Streak & giá hợp lý | Không ghi góp ý chi tiết thêm. |
+| **SV-06** | SV năm 1–2 tự lập • APK thật (`SafeSpend.apk`) | `1–2 phút` | `4/5` • Gọn gàng, không che QR | Đã cấp quyền thành công • Streak & giá hợp lý | *"Giao diện dễ sử dụng."* • Vướng mắc: `Chưa thấy vướng mắc đáng kể`. |
+| **SV-07** | SV năm 3–4 tự lập • Cả hai (APK & Web) | `< 1 phút` | `5/5` • Gọn gàng, không che QR | Đã cấp quyền thành công • Giá còn cao / chưa đủ động lực | *"Mê."* • Vướng mắc: `Không`. |
+| **SV-08** | SV năm 3–4 tự lập • Chọn Cả hai (test iOS/Web) | `< 1 phút` | `4/5` • Hơi vướng nhẹ nhưng ổn nhờ `[Chỉ xem số dư (10p)]` | Dùng iOS / Web Demo • Dùng Free, thích Streak | *"Có thói quen kiểm tra số dư thường xuyên hơn."* • Vướng mắc: `Không có`. |
+
+**Bài học rút ra (Validated Learning) & Hướng điều chỉnh sản phẩm sau kiểm chứng:**
+1. **Nhu cầu đa nền tảng iOS (`37,5%` người test dùng iOS):** Hiện MVP mới có file `.apk` cho Android khiến người dùng iOS phải trải nghiệm qua Web Demo; nhóm xác định ưu tiên mở rộng phiên bản iOS/PWA trong giai đoạn phát triển tiếp theo.
+2. **Tối ưu hướng dẫn lần đầu (`SV-03` mất `>2 phút` & chưa thử thẻ nhắc):** Cần bổ sung tooltip hướng dẫn nhanh 1 chạm ngay khi mở tab `Tổng quan` và `Cài đặt` để người dùng mới dễ tìm thấy nút thử thẻ nhắc và thiết lập chu kỳ Refill nhanh hơn.
+3. **Tăng giá trị chuyển đổi gói trả phí (`25,0%` chưa đủ động lực lên Plus/Pro):** Cần bổ sung thêm tính năng giá trị cao cho gói Plus/Pro (như biểu đồ phân tích chi tiêu cuối tháng theo danh mục, gói ưu đãi theo học kỳ) để thuyết phục sinh viên nâng cấp ngoài bản Free `0đ`.
 
 ---
 
