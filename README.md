@@ -145,13 +145,13 @@ flowchart TB
 
 ### 5.1 Thành viên nhóm & Phân công nhiệm vụ *(Nhóm 5 Tỷ Phú Tương Lai — 5 thành viên)*
 
-| STT | MSSV | Họ và tên | Vai trò | Nhiệm vụ chính |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | `20233938` | Đỗ Đức Thiện | Nhóm trưởng & Kiến trúc sản phẩm | Điều phối tiến độ, thiết kế luồng 4 tab, tính năng Pin tài chính & Khoảng dừng nhận thức, kiểm thử tích hợp. |
-| 2 | `20233935` | Nguyễn Chí Thành | Phát triển & Kiểm thử Android | Xây dựng `SafeSpendAndroid` (Kotlin/Compose), bộ lọc Regex 6 ngân hàng/ví, 15 Unit Tests & build APK ký R8. |
-| 3 | `202520830` | Trần Thanh Nam | Nghiên cứu thị trường & Mô hình kinh doanh | Tổng hợp số liệu thị trường, phân tích `TAM – SAM – SOM`, hoàn thiện BMC 9 cấu phần & tài liệu tham khảo. |
-| 4 | `202413363` | Nguyễn Hoàng Hiệp | Khảo sát khách hàng & Kiểm chứng MVP | Triển khai khảo sát khách hàng, tổ chức cho sinh viên dùng thử MVP thực địa & tổng hợp phản hồi kiểm chứng. |
-| 5 | `202517903` | Nguyễn Ngọc Tiến Nhật | Thiết kế UI/UX, Báo cáo & Thuyết trình | Thiết kế `index.html` / `mvp-preview.html`, biên tập báo cáo dự án & chuẩn bị slide thuyết trình 3 phút. |
+| STT | MSSV | Họ và tên | Vai trò | Đóng góp | Nhiệm vụ chính |
+| :---: | :--- | :--- | :--- | :---: | :--- |
+| 1 | `20233938` | Đỗ Đức Thiện | Nhóm trưởng, Báo cáo & Thị trường | `32%` | Chủ trì viết báo cáo; phối hợp lập biểu mẫu khảo sát thị trường, vận động bạn bè điền và thu thập số liệu (cùng Thành); cập nhật `TAM – SAM – SOM`; tham gia thử nghiệm, cải tiến MVP từ `v2.0` lên `v2.3`. |
+| 2 | `20233935` | Nguyễn Chí Thành | Ý tưởng SP & Phát triển MVP | `32%` | Lên ý tưởng sản phẩm SafeSpend; phát triển MVP (Android & Web Demo 4 tab); lập biểu mẫu khảo sát kiểm chứng sản phẩm, vận động bạn bè trải nghiệm và thu thập số liệu thực địa (cùng Thiện); phối hợp viết báo cáo. |
+| 3 | `202413363` | Nguyễn Hoàng Hiệp | Hỗ trợ khảo sát thị trường | `12%` | Tham gia lập biểu mẫu khảo sát thị trường ban đầu (không thu thập minh chứng thực tế). |
+| 4 | `202520830` | Trần Thanh Nam | Thiết kế Figma & Pitching | `12%` | Thiết kế giao diện ứng dụng trên Figma; thực hiện thuyết trình (Pitching). |
+| 5 | `202517903` | Nguyễn Ngọc Tiến Nhật | Slide & Phác thảo thị trường | `12%` | Phác thảo sơ bộ `TAM – SAM – SOM` ban đầu; thiết kế slide Mock Pitching và slide Pitching. |
 
 ### 5.2 Định hướng tham vấn chuyên gia trong tương lai
 
