@@ -1,5 +1,10 @@
 # SafeSpend — Trợ lý Quản lý Chi tiêu Không Tiền Mặt cho Sinh viên
 
+## Truy cập nhanh
+
+- 🔗 **Trang giới thiệu & Tải file cài đặt Android (`SafeSpend.apk`):** https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/
+- 💻 **Bản Demo tương tác 4 Tab trên trình duyệt (nếu bạn dùng iOS hoặc muốn test nhanh):** https://unknown2509.github.io/AppQuanLyTaiChinhCaNhan_DMST/mvp-preview.html
+
 > **Đổi mới Sáng tạo và Khởi nghiệp (Đại học Bách khoa Hà Nội)**  
 > **Nhóm thực hiện:** Nhóm 5 Tỷ Phú Tương Lai  
 > **Tải file cài đặt Android (Signed R8 • ~2.34 MB):** [`releases/SafeSpend.apk`](releases/SafeSpend.apk)  
