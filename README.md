@@ -152,7 +152,7 @@ flowchart TB
 
 | STT | MSSV | Họ và tên | Vai trò | Đóng góp | Nhiệm vụ chính |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| 1 | `20233938` | Đỗ Đức Thiện | Nhóm trưởng, Báo cáo & Thị trường | `32%` | Chủ trì viết báo cáo; phối hợp lập biểu mẫu khảo sát thị trường, vận động bạn bè điền và thu thập số liệu (cùng Thành); cập nhật `TAM – SAM – SOM`; tham gia thử nghiệm, cải tiến MVP từ `v2.0` lên `v2.3`. |
+| 1 | `20233938` | Đỗ Đức Thiện | Nhóm trưởng, Báo cáo & Thị trường | `32%` | Chủ trì viết báo cáo; phối hợp lập biểu mẫu khảo sát thị trường, vận động bạn bè điền và thu thập số liệu (cùng Thành); tham gia thử nghiệm, cải tiến MVP từ `v2.0` lên `v2.3`. |
 | 2 | `20233935` | Nguyễn Chí Thành | Ý tưởng SP & Phát triển MVP | `32%` | Lên ý tưởng sản phẩm SafeSpend; phát triển MVP (Android & Web Demo 4 tab); lập biểu mẫu khảo sát kiểm chứng sản phẩm, vận động bạn bè trải nghiệm và thu thập số liệu thực địa (cùng Thiện); phối hợp viết báo cáo. |
 | 3 | `202413363` | Nguyễn Hoàng Hiệp | Hỗ trợ khảo sát thị trường | `12%` | Tham gia lập biểu mẫu khảo sát thị trường ban đầu (không thu thập minh chứng thực tế). |
 | 4 | `202520830` | Trần Thanh Nam | Thiết kế Figma & Pitching | `12%` | Thiết kế giao diện ứng dụng trên Figma; thực hiện thuyết trình (Pitching). |
