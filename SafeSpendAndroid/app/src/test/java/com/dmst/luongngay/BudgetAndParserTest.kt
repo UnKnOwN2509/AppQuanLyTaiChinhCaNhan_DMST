@@ -68,6 +68,101 @@ class BudgetAndParserTest {
         assertTrue(transferInRes is ParseResult.ValidTransaction)
         assertEquals(120_000L, (transferInRes as ParseResult.ValidTransaction).record.amountVnd)
         assertEquals(TransactionType.INCOME, transferInRes.record.type)
+
+        // MoMo OTT formats (both expense & income, including cross-bank text)
+        val momoCases = listOf(
+            Triple("Chuyển tiền thành công", "Bạn đã chuyển thành công 50.000đ đến Vietcombank NGUYEN VAN A.", Pair(TransactionType.EXPENSE, 50_000L)),
+            Triple("Chuyển tiền đến ngân hàng", "Bạn vừa chuyển tiền đến Vietcombank 120.000đ.", Pair(TransactionType.EXPENSE, 120_000L)),
+            Triple("Rút tiền thành công", "Rút tiền thành công 100.000đ về tài khoản Vietcombank.", Pair(TransactionType.EXPENSE, 100_000L)),
+            Triple("Nhận tiền", "NGUYEN VAN B vừa chuyển cho bạn 100.000đ.", Pair(TransactionType.INCOME, 100_000L)),
+            Triple("Nạp tiền thành công", "Bạn đã nạp thành công 200.000đ vào ví MoMo từ Vietcombank.", Pair(TransactionType.INCOME, 200_000L)),
+            Triple("Nạp tiền điện thoại", "Nạp tiền điện thoại thành công 50.000đ cho số 0912345678.", Pair(TransactionType.EXPENSE, 50_000L)),
+            Triple("Thanh toán thành công", "Thanh toán thành công 45.000đ tại Căng tin. Tặng bạn ưu đãi hoàn xu!", Pair(TransactionType.EXPENSE, 45_000L))
+        )
+        for ((title, body, expected) in momoCases) {
+            val res = NotificationParser.parse("com.mservice.momotransfer", title, body)
+            assertTrue("Expected valid MoMo OTT for: $title | $body", res is ParseResult.ValidTransaction)
+            val rec = (res as ParseResult.ValidTransaction).record
+            assertEquals("MoMo", rec.bankName)
+            assertEquals("Wrong type for: $body", expected.first, rec.type)
+            assertEquals("Wrong amount for: $body", expected.second, rec.amountVnd)
+        }
+
+        // SMS OTT across all 6 supported banks/wallets & SMS noise filtering
+        data class SmsCase(
+            val pkg: String,
+            val title: String,
+            val body: String,
+            val expectedValid: Boolean,
+            val expectedBank: String = "",
+            val expectedType: TransactionType? = null,
+            val expectedAmount: Long = 0L
+        )
+        val smsCases = listOf(
+            SmsCase("com.google.android.apps.messaging", "Vietcombank", "SD TK 1029****88 -50,000 VND luc 12:15. So du: 1,800,000 VND", true, "Vietcombank", TransactionType.EXPENSE, 50_000L),
+            SmsCase("com.vivo.message", "VCB", "So du TK 1029****88 giam 75,000 VND luc 18:00. So du hien tai 1,725,000 VND", true, "Vietcombank", TransactionType.EXPENSE, 75_000L),
+            SmsCase("com.google.android.apps.messaging", "Vietcombank", "So du TK 1029****88 tang 150,000 VND tu MOMO. SD: 1,875,000 VND", true, "Vietcombank", TransactionType.INCOME, 150_000L),
+            SmsCase("com.samsung.android.messaging", "MBBANK", "TK 0987****12|GD: -35,000VND|09/01/26 12:30|SD: 1,200,000VND|ND: Coffee", true, "MB Bank", TransactionType.EXPENSE, 35_000L),
+            SmsCase("com.android.mms", "MB", "TK 0987****12|GD: +200,000VND|09/01/26 13:00|SD: 1,400,000VND|ND: Tro cap", true, "MB Bank", TransactionType.INCOME, 200_000L),
+            SmsCase("com.android.mms", "VietinBank", "TK 1088****22|GD: -22,000VND|SD: 900,000VND|ND: Banh mi", true, "VietinBank iPay", TransactionType.EXPENSE, 22_000L),
+            SmsCase("com.google.android.apps.messaging", "CTG", "TK 1088****22 +500,000 VND Nhan tien chuyen khoan. SD: 1,400,000 VND", true, "VietinBank iPay", TransactionType.INCOME, 500_000L),
+            SmsCase("com.google.android.apps.messaging", "BIDV", "TK 2151****09 GD: -40,000 VND luc 08:20. SD: 800,000 VND", true, "BIDV SmartBanking", TransactionType.EXPENSE, 40_000L),
+            SmsCase("com.vivo.message", "BIDV", "TK 2151****09 GD: +300,000 VND luc 19:10. SD: 1,100,000 VND", true, "BIDV SmartBanking", TransactionType.INCOME, 300_000L),
+            SmsCase("com.samsung.android.messaging", "Techcombank", "Bien dong so du: -60,000 VND tai Circle K. So du: 2,000,000 VND", true, "Techcombank", TransactionType.EXPENSE, 60_000L),
+            SmsCase("com.google.android.apps.messaging", "TCB", "Bien dong so du: +400,000 VND Nhan tien luong part-time.", true, "Techcombank", TransactionType.INCOME, 400_000L),
+            SmsCase("com.vivo.message", "Tin nhắn", "MoMo: Bạn đã chuyển thành công 50.000đ đến Vietcombank.", true, "MoMo", TransactionType.EXPENSE, 50_000L),
+            SmsCase("com.google.android.apps.messaging", "MoMo", "Bạn vừa nhận được +90.000đ từ TRAN THI B.", true, "MoMo", TransactionType.INCOME, 90_000L),
+            SmsCase("com.google.android.apps.messaging", "Vietcombank", "Ma OTP xac thuc giao dich la 123456. Khong chia se cho bat ky ai.", false),
+            SmsCase("com.vivo.message", "MBBANK", "Uu dai HOT: Nhan voucher giam gia 100.000d khi thanh toan QR!", false),
+            SmsCase("com.google.android.apps.messaging", "Mẹ", "Con nhận được 2.000.000đ mẹ gửi chưa?", false),
+            SmsCase("com.android.mms", "0981234567", "Toi nay an lau 150.000d nhe, chuyen khoan sau cung duoc.", false)
+        )
+        for (c in smsCases) {
+            val res = NotificationParser.parse(c.pkg, c.title, c.body)
+            if (c.expectedValid) {
+                assertTrue("Expected valid SMS for: ${c.title} | ${c.body}", res is ParseResult.ValidTransaction)
+                val rec = (res as ParseResult.ValidTransaction).record
+                assertEquals(c.expectedBank, rec.bankName)
+                assertEquals(c.expectedType, rec.type)
+                assertEquals(c.expectedAmount, rec.amountVnd)
+            } else {
+                assertTrue("Expected blocked SMS noise for: ${c.title} | ${c.body}", res is ParseResult.FilteredNoise)
+            }
+        }
+
+        // OTT/SMS 60s deduplication (same-bank blocked within 60s, cross-bank & >60s allowed)
+        val baseTime = 1_700_000_000_000L
+        val momoExpense = TransactionRecord(
+            id = "tx-momo-1",
+            bankName = "MoMo",
+            packageName = "com.mservice.momotransfer",
+            type = TransactionType.EXPENSE,
+            amountVnd = 50_000L,
+            note = "Chuyen tien den VCB",
+            timestampMillis = baseTime
+        )
+        val momoSmsDuplicate = momoExpense.copy(
+            id = "tx-momo-sms",
+            packageName = "com.vivo.message",
+            timestampMillis = baseTime + 15_000L
+        )
+        val vcbIncomeSameAmount = TransactionRecord(
+            id = "tx-vcb-1",
+            bankName = "Vietcombank",
+            packageName = "com.VCB",
+            type = TransactionType.INCOME,
+            amountVnd = 50_000L,
+            note = "Nhan tu MoMo",
+            timestampMillis = baseTime + 2_000L
+        )
+        val momoLaterTx = momoExpense.copy(
+            id = "tx-momo-later",
+            timestampMillis = baseTime + 61_000L
+        )
+        val recent = listOf(momoExpense)
+        assertTrue(NotificationParser.isDuplicateTransaction(momoSmsDuplicate, recent))
+        assertFalse(NotificationParser.isDuplicateTransaction(vcbIncomeSameAmount, recent))
+        assertFalse(NotificationParser.isDuplicateTransaction(momoLaterTx, recent))
     }
 
     @Test

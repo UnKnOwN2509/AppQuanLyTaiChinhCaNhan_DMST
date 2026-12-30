@@ -34,6 +34,8 @@ object CognitivePauseNotifier {
     const val NOTIF_ID_SERVICE = 1003
     const val NOTIF_ID_TX_UPDATE = 1004
 
+    private val txNotifCounter = java.util.concurrent.atomic.AtomicInteger(0)
+
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -189,7 +191,8 @@ object CognitivePauseNotifier {
             .setContentIntent(openAppIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(NOTIF_ID_TX_UPDATE, notification)
+        val notifId = NOTIF_ID_TX_UPDATE + (txNotifCounter.getAndIncrement() and 0x1F)
+        NotificationManagerCompat.from(context).notify(notifId, notification)
     }
 
     fun showMorningSummary(context: Context, message: String) {

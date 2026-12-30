@@ -182,11 +182,11 @@ App Android **SafeSpend** và bản mô phỏng [`mvp-preview.html`](mvp-preview
 ### 6.2 Cấu trúc mã nguồn chính
 - [`index.html`](index.html) — **Landing Page sản phẩm SafeSpend** (Vấn đề → Giải pháp UVP → Bảng giá 3 gói → Tải APK + SHA-256 + hướng dẫn Play Protect → Phễu Thị trường & BMC → Link Google Form phản hồi MVP).
 - [`mvp-preview.html`](mvp-preview.html) — **Bản MVP tương tác 4 tab** (`Tổng quan → Lịch sử → Nâng cấp → Cài đặt`) kèm bảng mô phỏng demo (`+ / - tiền` tùy nhập, qua ngày mới `00:00`, qua tháng mới Refill, `+30 ngày` qua chu kỳ mới & tự động mở thử Plus 7 ngày, nút xuất CSV làm mờ khi chưa có Pro).
-- [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release v2.3-MVP đã ký (R8, `2.342.060` bytes)**.
-  - **SHA-256 APK:** `F6AD6D660F686E1F7FCB82651D5E443F208BCF2F053026BBE11C9DCCCC1BC4A5`
-  - **Signer Cert SHA-256:** `526636a04b1e198e9aa9ee1e9ae9fbfc004bd6227e8e07739233959a189b4677` (`CN=SafeSpend MVP, OU=CH2021, O=HUST`)
+- [`releases/SafeSpend.apk`](releases/SafeSpend.apk) — **Bản cài đặt Android Release v2.3-MVP (R8, `2.342.060` bytes)**.
+  - **SHA-256 APK:** `5E65DBD0DEBD99039E2E760CAD8FBF315A37181D38659695619BD517D143EECF`
+  - **Signer Cert SHA-256:** `2513c5a5fc7c0666fc9e37cfaf08fbc70e5e4e003abab639bd6d5c0579e2b2ba` (`C=US, O=Android, CN=Android Debug`)
 - [`SafeSpendAndroid/`](SafeSpendAndroid) — **Ứng dụng Android gốc** (`com.dmst.luongngay`, Kotlin + Jetpack Compose + Material 3, `minSdk = 28`, `targetSdk = 35`):
-  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/tin rác & trích xuất biến động số dư `6` ngân hàng/ví VN (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`), hỗ trợ chữ hoa `Đ/VNĐ` và các câu thông báo có từ đệm.
+  - `domain/NotificationParser.kt` — Bộ lọc chặn OTP/tin rác & trích xuất biến động số dư **OTT + SMS** cho `6` ngân hàng/ví VN (`Vietcombank`, `VietinBank iPay`, `BIDV SmartBanking`, `Techcombank`, `MB Bank`, `MoMo`), hỗ trợ mẫu chuyển tiền MoMo/liên ngân hàng, chống trùng cùng ngân hàng `60s` (`isDuplicateTransaction`) & giữ nguyên hai giao dịch chéo ngân hàng trên cùng máy.
   - `domain/BudgetCalculator.kt` — Tính Pin ngày, gộp `fixedCostsVnd`, tự cộng thu nhập thêm `cycleExtraIncomeVnd`, chuyển tiền dư / hỏi trừ nợ & hỏi xác nhận Refill chu kỳ mới, Burn-rate không giới hạn trần `100%` (cảnh báo dư nợ), đề xuất tiết kiệm `10%` & cơ chế Streak `30 ngày` mở Plus miễn phí `7 ngày` (ẩn Streak khi đang dùng thử).
   - `ui/components/VndMoneyField.kt` — Ô nhập tiền tự động thêm dấu chấm phân cách hàng nghìn (`1.500.000đ`).
   - `data/BudgetRepository.kt` — Lưu trữ cục bộ `100%` (`SharedPreferences`), khởi tạo lịch sử rỗng, quản lý gói `Free / Plus / Pro` + dùng thử Plus 7 ngày từ Streak, xử lý `resolvePendingDebt`, `dismissRefillConfirmPrompt`, Hũ tiết kiệm mục tiêu, xuất CSV & hàm `resetAllDataToFreshInstall`.

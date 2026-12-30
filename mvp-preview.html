@@ -159,6 +159,7 @@
       grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px;
     }
+    .hidden { display: none !important; }
     .nav-btn {
       background: none;
       border: none;
@@ -263,14 +264,14 @@
         <div id="huActions" class="row" style="gap:6px;"></div>
       </div>
 
-      <div class="top-appbar">
+      <div id="topAppBar" class="top-appbar">
         <span id="appBarTitle" class="flex-title">SafeSpend • Pin Tài Chính</span>
         <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="showOnboardingModal()">🔒 100% Cục bộ</button>
       </div>
 
       <div id="tabContent" class="content"></div>
 
-      <div class="bottom-nav">
+      <div id="bottomNav" class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab(0, this)">🔋<span>Tổng quan</span></button>
         <button class="nav-btn" onclick="switchTab(1, this)">🧾<span>Lịch sử</span></button>
         <button class="nav-btn" onclick="switchTab(2, this)">👑<span>Nâng cấp</span></button>
@@ -335,6 +336,22 @@ const PLUS_TRIAL_DAYS = 7;
 function initialState() {
   return {
     tab: 0,
+    onboardingCompleted: false,
+    onboardingStep: 1,
+    permissions: {
+      notifListener: false,
+      usageStats: false,
+      postNotif: false,
+      overlay: false,
+      batteryOpt: false
+    },
+    obDraft: {
+      allow: 4500000,
+      fixed: 2000000,
+      refill: 1,
+      tenPct: false,
+      prior: 0
+    },
     tier: 'FREE', // FREE | PLUS | PRO (purchased tier)
     plusTrialDays: 0,
     refillConfirmPrompt: false,
@@ -533,10 +550,223 @@ function dismissRefillPrompt(openEditor) {
   render();
 }
 
+function computeOnboardingPreview(draft) {
+  const cycleLength = state.cycleLength;
+  const refillDay = Math.max(1, Math.min(cycleLength, Number(draft.refill) || 1));
+  const currentDay = Math.max(1, Math.min(cycleLength, state.day));
+  const cycleElapsed = currentDay >= refillDay
+    ? Math.max(1, Math.min(cycleLength, currentDay - refillDay + 1))
+    : Math.max(1, Math.min(cycleLength, cycleLength - refillDay + currentDay + 1));
+  const remDays = Math.max(1, cycleLength - cycleElapsed + 1);
+  const allow = Math.max(0, Number(draft.allow) || 0);
+  const fixed = Math.max(0, Number(draft.fixed) || 0);
+  const prior = Math.max(0, Number(draft.prior) || 0);
+  const suggested10 = Math.floor(allow * 0.1);
+  const applied10 = (draft.tenPct && hasPlus()) ? suggested10 : 0;
+  const budgetAfterFixed = Math.max(0, allow - fixed);
+  const pool = Math.max(0, budgetAfterFixed - applied10);
+  const remBeforeToday = Math.max(0, pool - prior);
+  const daily = remBeforeToday <= 0 ? 0 : Math.max(10000, Math.round(remBeforeToday / remDays));
+  return { refillDay, remDays, suggested10, daily };
+}
+
+function togglePerm(key) {
+  state.permissions[key] = !state.permissions[key];
+  render();
+}
+
+function grantAllPerms(shouldRender = true) {
+  Object.keys(state.permissions).forEach(k => { state.permissions[k] = true; });
+  if (shouldRender) render();
+}
+
+function goToOnboardingStep(step) {
+  state.onboardingStep = step;
+  render();
+}
+
+function selectObPreset(amount) {
+  state.obDraft.allow = amount;
+  state.obDraft.fixed = 2000000;
+  render();
+}
+
+function updateOnboardingPreview() {
+  const allowEl = document.getElementById('obAllow');
+  const fixedEl = document.getElementById('obFixed');
+  const refillEl = document.getElementById('obRefill');
+  const priorEl = document.getElementById('obPrior');
+  const tenEl = document.getElementById('obTenPct');
+  if (allowEl) state.obDraft.allow = parseMoney(allowEl);
+  if (fixedEl) state.obDraft.fixed = parseMoney(fixedEl);
+  if (refillEl) state.obDraft.refill = Math.max(1, Math.min(31, Number(refillEl.value) || 1));
+  if (priorEl) state.obDraft.prior = parseMoney(priorEl);
+  if (tenEl) state.obDraft.tenPct = tenEl.checked;
+  const p = computeOnboardingPreview(state.obDraft);
+  const tenNode = document.getElementById('obTenPctVal');
+  const dailyNode = document.getElementById('obDailyPreview');
+  const subNode = document.getElementById('obSubPreview');
+  if (tenNode) tenNode.textContent = fmt(p.suggested10);
+  if (dailyNode) dailyNode.textContent = `${fmt(p.daily)} / ngày`;
+  if (subNode) subNode.textContent = `Nạp ngân sách ngày ${p.refillDay} • Còn ${p.remDays} ngày tới lần nạp tiếp theo`;
+}
+
+function completeOnboarding(useDefaults) {
+  if (useDefaults) {
+    state.monthlyAllowance = 4500000;
+    state.fixedCosts = 2000000;
+    state.refillDay = 1;
+    state.enableTenPercent = false;
+    state.priorSpent = 0;
+  } else {
+    updateOnboardingPreview();
+    state.monthlyAllowance = Math.max(0, Number(state.obDraft.allow) || 4500000);
+    state.fixedCosts = Math.max(0, Number(state.obDraft.fixed) || 0);
+    state.refillDay = Math.max(1, Math.min(31, Number(state.obDraft.refill) || 1));
+    state.enableTenPercent = !!(state.obDraft.tenPct && hasPlus());
+    state.priorSpent = Math.max(0, Number(state.obDraft.prior) || 0);
+  }
+  state.onboardingCompleted = true;
+  state.tab = 0;
+  switchTab(0);
+}
+
+function reopenOnboarding() {
+  state.obDraft = {
+    allow: state.monthlyAllowance,
+    fixed: state.fixedCosts,
+    refill: state.refillDay,
+    tenPct: state.enableTenPercent,
+    prior: state.priorSpent
+  };
+  state.onboardingStep = 1;
+  state.onboardingCompleted = false;
+  hideBanner();
+  render();
+}
+
+function ensureAppEntered() {
+  if (!state.onboardingCompleted) {
+    state.onboardingCompleted = true;
+    grantAllPerms(false);
+    document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === state.tab));
+    const titles = ['SafeSpend • Pin Tài Chính', 'Lịch Sử Thu Chi', 'SafeSpend Plus & Pro', 'Cài Đặt'];
+    document.getElementById('appBarTitle').textContent = titles[state.tab] || titles[0];
+  }
+}
+
 function render() {
   updateWidget();
   const s = snapshot();
   const c = document.getElementById('tabContent');
+  const topBar = document.getElementById('topAppBar');
+  const bottomNav = document.getElementById('bottomNav');
+
+  if (!state.onboardingCompleted) {
+    topBar.classList.add('hidden');
+    bottomNav.classList.add('hidden');
+    const permsMeta = [
+      { key: 'notifListener', title: '1. Đọc thông báo biến động số dư', desc: 'Tự động cập nhật thu/chi từ VCB, VietinBank, BIDV, Techcombank, MB, MoMo.' },
+      { key: 'usageStats', title: '2. Nhận diện mở ứng dụng ngân hàng', desc: 'Kích hoạt Khoảng dừng nhận thức đúng lúc bạn mở app chuẩn bị quét QR.' },
+      { key: 'postNotif', title: '3. Thông báo nổi (Heads-up)', desc: 'Cho phép hiển thị thông báo nổi ở mép trên khi mở app ngân hàng.' },
+      { key: 'overlay', title: '4. Thẻ nổi ở mép trên (Khuyên dùng)', desc: 'Đảm bảo thẻ nhắc 2 nút luôn hiện rõ trên mọi dòng máy Android khi quét QR.' },
+      { key: 'batteryOpt', title: '5. Cho phép chạy nền không giới hạn pin', desc: 'Giữ dịch vụ theo dõi & Widget Pin tài chính luôn cập nhật ổn định.' }
+    ];
+    const allGranted = permsMeta.every(p => state.permissions[p.key]);
+    if (state.onboardingStep === 1) {
+      c.innerHTML = `
+        <div class="row" style="margin-top:4px;gap:10px;">
+          <div style="width:40px;height:40px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💳</div>
+          <div class="flex-title">
+            <div style="font-size:16px;font-weight:800;color:#0f172a;">SafeSpend • Pin Tài Chính Cá Nhân</div>
+            <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;">Bước 1/2: Cấp các quyền cần thiết</div>
+          </div>
+        </div>
+        <div class="progress-track" style="height:8px;"><div class="progress-fill" style="width:50%;background:#16a34a;"></div></div>
+        <div class="card" style="background:#dcfce7;border-color:#86efac;">
+          <div style="font-size:11.5px;color:#166534;line-height:1.45;">
+            🔒 Xử lý 100% cục bộ trên máy, không quảng cáo và không gửi dữ liệu ra máy chủ: chỉ đọc biến động (+/- tiền) từ ngân hàng, tự động chặn OTP và tin nhắn riêng tư.
+          </div>
+        </div>
+        ${permsMeta.map(p => {
+          const ok = state.permissions[p.key];
+          return `
+            <div class="card" style="padding:11px 12px;">
+              <div class="row space-between">
+                <div class="flex-title">
+                  <div style="font-size:12px;font-weight:700;color:#0f172a;">${p.title}</div>
+                  <div style="font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.35;">${p.desc}</div>
+                </div>
+                ${ok
+                  ? `<span class="badge" style="background:#dcfce7;color:#16a34a;">✓ Đã bật</span>`
+                  : `<button class="btn btn-outline" style="padding:6px 10px;color:#1d4ed8;border-color:#93c5fd;" onclick="togglePerm('${p.key}')">Cấp quyền</button>`}
+              </div>
+            </div>`;
+        }).join('')}
+        ${!allGranted ? `<button class="btn btn-outline" style="width:100%;color:#1d4ed8;" onclick="grantAllPerms(true)">⚡ Bật nhanh cả 5 quyền (Demo)</button>` : ''}
+        <button class="btn btn-green" style="width:100%;padding:12px;font-size:13px;" onclick="goToOnboardingStep(2)">Tiếp tục thiết lập mức chi tiêu</button>
+        <div style="font-size:11px;color:#64748b;text-align:center;">Bạn luôn có thể bật hoặc chỉnh lại toàn bộ quyền bất kỳ lúc nào ở tab Cài đặt.</div>
+      `;
+    } else {
+      const p = computeOnboardingPreview(state.obDraft);
+      const canPlus = hasPlus();
+      c.innerHTML = `
+        <div class="row" style="margin-top:4px;gap:10px;">
+          <div style="width:40px;height:40px;border-radius:12px;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💳</div>
+          <div class="flex-title">
+            <div style="font-size:16px;font-weight:800;color:#0f172a;">SafeSpend • Pin Tài Chính Cá Nhân</div>
+            <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;">Bước 2/2: Ngân sách tháng, ngày Refill &amp; tiết kiệm</div>
+          </div>
+        </div>
+        <div class="progress-track" style="height:8px;"><div class="progress-fill" style="width:100%;background:#16a34a;"></div></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12.5px;font-weight:800;color:#0f172a;">Chọn nhanh hoặc nhập ngân sách tháng</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            ${[[3500000,'3,5 triệu'],[4500000,'4,5 triệu'],[5500000,'5,5 triệu']].map(([amt,lbl]) => `
+              <button class="btn ${state.obDraft.allow === amt ? 'btn-blue' : 'btn-outline'}" onclick="selectObPreset(${amt})">${lbl}</button>
+            `).join('')}
+          </div>
+          <label style="font-size:11px;color:#64748b;">Tổng ngân sách / trợ cấp tháng (đ)
+            <input id="obAllow" type="text" inputmode="numeric" value="${fmtDigits(state.obDraft.allow)}" oninput="formatMoneyInput(this);updateOnboardingPreview()"/>
+          </label>
+          <div style="background:#eff6ff;border-radius:12px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#1d4ed8;">Đề xuất trích tiết kiệm 10%: <span id="obTenPctVal">${fmt(p.suggested10)}</span>/tháng</div>
+            ${canPlus ? `
+              <label style="font-size:11px;color:#334155;display:flex;align-items:center;gap:6px;margin-top:4px;">
+                <input id="obTenPct" type="checkbox" ${state.obDraft.tenPct ? 'checked' : ''} onchange="updateOnboardingPreview()"/>
+                Bật để tự động trừ 10% khỏi quỹ chi tiêu tháng &amp; Burn-rate.
+              </label>` : `
+              <div style="font-size:10.5px;color:#64748b;margin-top:3px;line-height:1.35;">
+                Tự động trích 10% mở khóa ở gói SafeSpend Plus (hoặc mở Plus miễn phí 7 ngày khi đạt Streak 30 ngày).
+              </div>`}
+          </div>
+          <label style="font-size:11px;color:#64748b;">Chi cố định hằng tháng (trọ, điện, nước, mạng…)
+            <input id="obFixed" type="text" inputmode="numeric" value="${fmtDigits(state.obDraft.fixed)}" oninput="formatMoneyInput(this);updateOnboardingPreview()"/>
+          </label>
+          <label style="font-size:11px;color:#64748b;">Ngày nạp ngân sách mới hằng tháng (1–31)
+            <input id="obRefill" type="number" min="1" max="31" value="${state.obDraft.refill}" oninput="updateOnboardingPreview()"/>
+          </label>
+          <label style="font-size:11px;color:#64748b;">Đã chi trước đó trong tháng (nếu tải giữa tháng)
+            <input id="obPrior" type="text" inputmode="numeric" value="${fmtDigits(state.obDraft.prior)}" oninput="formatMoneyInput(this);updateOnboardingPreview()"/>
+          </label>
+        </div>
+        <div class="card" style="background:#dcfce7;border-color:#86efac;">
+          <div style="font-size:11px;font-weight:700;color:#14532d;">Hôm nay bạn có thể tiêu an toàn (dự kiến)</div>
+          <div id="obDailyPreview" style="font-size:22px;font-weight:900;color:#16a34a;margin:2px 0;">${fmt(p.daily)} / ngày</div>
+          <div id="obSubPreview" style="font-size:11px;color:#166534;">Nạp ngân sách ngày ${p.refillDay} • Còn ${p.remDays} ngày tới lần nạp tiếp theo</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-outline" style="flex:1;padding:11px;" onclick="goToOnboardingStep(1)">Quay lại</button>
+          <button class="btn btn-green" style="flex:2;padding:11px;font-size:12.5px;" onclick="completeOnboarding(false)">Hoàn tất &amp; Bắt đầu</button>
+        </div>
+        <button class="btn" style="background:none;color:#64748b;padding:4px;" onclick="completeOnboarding(true)">Bỏ qua, giữ mức mặc định</button>
+      `;
+    }
+    return;
+  }
+
+  topBar.classList.remove('hidden');
+  bottomNav.classList.remove('hidden');
 
   if (state.tab === 0) {
     c.innerHTML = `
@@ -820,12 +1050,15 @@ function render() {
             ${state.monitorEnabled ? 'Đang chạy nền' : 'Chưa chạy'}
           </span>
         </div>
-        <div class="perm-row"><span>1. Thông báo nổi (Heads-up)</span><b style="color:#16a34a;">✓ Đã bật</b></div>
-        <div class="perm-row"><span>2. Thẻ nổi mép trên (Overlay)</span><b style="color:#16a34a;">✓ Đã bật</b></div>
-        <div class="perm-row"><span>3. Đọc thông báo biến động số dư</span><b style="color:#16a34a;">✓ Đã bật</b></div>
-        <div class="perm-row"><span>4. Truy cập dữ liệu sử dụng</span><b style="color:#16a34a;">✓ Đã bật</b></div>
-        <div class="perm-row"><span>5. Không tối ưu hóa pin</span><b style="color:#16a34a;">✓ Đã bật</b></div>
-        <button class="btn btn-green" style="width:100%;margin-top:6px;" onclick="triggerBankOpen('MB Bank')">Thử hiện thẻ nhắc ngay</button>
+        <div class="perm-row"><span>1. Đọc thông báo biến động số dư</span><button class="btn btn-outline" style="padding:3px 8px;font-size:10.5px;color:${state.permissions.notifListener ? '#16a34a' : '#ea580c'};" onclick="togglePerm('notifListener')">${state.permissions.notifListener ? '✓ Đã bật' : 'Bật ngay'}</button></div>
+        <div class="perm-row"><span>2. Nhận diện mở app ngân hàng</span><button class="btn btn-outline" style="padding:3px 8px;font-size:10.5px;color:${state.permissions.usageStats ? '#16a34a' : '#ea580c'};" onclick="togglePerm('usageStats')">${state.permissions.usageStats ? '✓ Đã bật' : 'Bật ngay'}</button></div>
+        <div class="perm-row"><span>3. Thông báo nổi (Heads-up)</span><button class="btn btn-outline" style="padding:3px 8px;font-size:10.5px;color:${state.permissions.postNotif ? '#16a34a' : '#ea580c'};" onclick="togglePerm('postNotif')">${state.permissions.postNotif ? '✓ Đã bật' : 'Bật ngay'}</button></div>
+        <div class="perm-row"><span>4. Thẻ nổi mép trên (Overlay)</span><button class="btn btn-outline" style="padding:3px 8px;font-size:10.5px;color:${state.permissions.overlay ? '#16a34a' : '#ea580c'};" onclick="togglePerm('overlay')">${state.permissions.overlay ? '✓ Đã bật' : 'Bật ngay'}</button></div>
+        <div class="perm-row"><span>5. Không tối ưu hóa pin</span><button class="btn btn-outline" style="padding:3px 8px;font-size:10.5px;color:${state.permissions.batteryOpt ? '#16a34a' : '#ea580c'};" onclick="togglePerm('batteryOpt')">${state.permissions.batteryOpt ? '✓ Đã bật' : 'Bật ngay'}</button></div>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn btn-green" style="flex:1;" onclick="triggerBankOpen('MB Bank')">Thử hiện thẻ nhắc ngay</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="reopenOnboarding()">Mở lại Onboarding</button>
+        </div>
       </div>
 
       <div class="card">
@@ -914,6 +1147,7 @@ function addManualTx() {
 }
 
 function simCustomTx(type) {
+  ensureAppEntered();
   const amt = parseMoney(document.getElementById('simAmount'));
   const bank = document.getElementById('simSource').value;
   if (amt <= 0) {
@@ -945,6 +1179,7 @@ function notifyPostTx(tx) {
 }
 
 function triggerBankOpen(bank) {
+  ensureAppEntered();
   if (!state.monitorEnabled) {
     alert('Khoảng dừng nhận thức đang tạm tắt trong Cài đặt!');
     return;
@@ -993,6 +1228,7 @@ function activateTier(t) {
 }
 
 function simOverspend() {
+  ensureAppEntered();
   const s = snapshot();
   const amt = Math.round(Math.max(10000, s.todayAllowance) * 1.5);
   applyTx('Techcombank', 'EXPENSE', amt, 'Liên hoan vượt 150% pin ngày');
@@ -1061,11 +1297,13 @@ function rolloverOneDayInternal() {
 }
 
 function simMidnight() {
+  ensureAppEntered();
   rolloverOneDayInternal();
   render();
 }
 
 function simNextMonth() {
+  ensureAppEntered();
   let guard = 0;
   do {
     const refilled = rolloverOneDayInternal();
@@ -1076,6 +1314,7 @@ function simNextMonth() {
 }
 
 function simAdvance30Days() {
+  ensureAppEntered();
   const s = snapshot();
   const leftover = s.netRemaining;
   const carry = leftover > 0 ? leftover : 0;
@@ -1117,10 +1356,10 @@ function exportCsvDemo() {
 }
 
 function resetAll() {
-  if (!confirm('Xóa sạch lịch sử giao dịch, hũ tiết kiệm và đưa gói về Free như vừa mới tải app?')) return;
+  if (!confirm('Xóa sạch lịch sử giao dịch, hũ tiết kiệm và đưa gói về Free + Onboarding như vừa mới tải app?')) return;
   state = initialState();
   hideBanner();
-  switchTab(0);
+  render();
 }
 
 function showOnboardingModal() {

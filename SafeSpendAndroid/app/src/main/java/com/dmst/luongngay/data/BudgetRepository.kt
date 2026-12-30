@@ -220,9 +220,16 @@ class BudgetRepository private constructor(private val appContext: Context) {
         }
     }
 
+    @Synchronized
     fun processIncomingNotification(packageName: String, title: String, body: String): ParseResult {
         val result = NotificationParser.parse(packageName, title, body, _uiState.value.bankApps)
         if (result is ParseResult.ValidTransaction) {
+            if (NotificationParser.isDuplicateTransaction(result.record, _uiState.value.transactions)) {
+                return ParseResult.FilteredNoise(
+                    "Trùng giao dịch OTT/SMS trong 60 giây (${result.record.bankName})",
+                    result.record.note
+                )
+            }
             updateState { current ->
                 val (newBudgetState, finalRecord) =
                     BudgetCalculator.applyTransaction(current.budgetState, result.record)

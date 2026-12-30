@@ -13,6 +13,7 @@ class BankNotificationListenerService : NotificationListenerService() {
         val notification = sbn?.notification ?: return
         val packageName = sbn.packageName ?: return
         if (packageName == applicationContext.packageName) return
+        if ((notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
 
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -20,9 +21,10 @@ class BankNotificationListenerService : NotificationListenerService() {
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
         val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             ?.joinToString(" ") { it.toString() }
-        val body = bigText?.takeIf { it.isNotBlank() }
-            ?: text?.takeIf { it.isNotBlank() }
-            ?: textLines.orEmpty()
+        val body = listOfNotNull(bigText, text, textLines)
+            .filter { it.isNotBlank() }
+            .maxByOrNull { it.length }
+            .orEmpty()
 
         if (title.isBlank() && body.isBlank()) return
 
